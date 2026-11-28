@@ -57,6 +57,6 @@ public struct SidebarDragSpecimen: View {
 
     /// A lone terminal's card: its row and the hairline round it (`TerminalRowView`).
     private static func card(_ metrics: SidebarMetrics, _ tokens: ThemeTokens) -> CGFloat {
-        metrics.rowHeight + 2 * CGFloat(tokens.metrics.borderWidth)
+        metrics.rowHeight
     }
 }

@@ -26,7 +26,7 @@ struct CardSurface<Content: View>: View {
         if metrics.cards {
             let shape = RoundedRectangle(cornerRadius: metrics.cardRadius)
             content
-                .padding(metrics.cardPad + tokens.metrics.borderWidth)
+                .padding(metrics.cardPad)
                 .background {
                     if let fill {
                         shape.fill(fill)

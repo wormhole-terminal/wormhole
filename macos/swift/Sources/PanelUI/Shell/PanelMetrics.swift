@@ -3,6 +3,7 @@
 // theme come from the tokens; only what the GPUI app fixes in code is here.
 
 import CoreGraphics
+import DesignSystem
 
 enum PanelMetrics {
     /// The room between the tab bar and the first card (`PANEL_LIST_TOP`).
@@ -10,7 +11,7 @@ enum PanelMetrics {
     /// A card: its distance from the panel's sides, its padding, its corner and the gap under it.
     static let cardMargin: CGFloat = 10
     static let cardPad: CGFloat = 4
-    static let cardRadius: CGFloat = 12
+    static var cardRadius: CGFloat { Metric.cardRadius }
     static let cardGap: CGFloat = 8
     /// How far in a band's or row's content starts inside the card's padding (`CARD_INSET`).
     static let inset: CGFloat = 8

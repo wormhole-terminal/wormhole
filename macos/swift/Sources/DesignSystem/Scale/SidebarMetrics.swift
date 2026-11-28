@@ -51,7 +51,7 @@ public struct SidebarMetrics: Sendable, Equatable {
         self.cards = cards
         (rowHeight, tile, tileGap) =
             switch density {
-            case .regular: (48, Metric.tile, 10)
+            case .regular: (48, Metric.tile, Space._3)
             case .compact: (32, Metric.tileMini, 8)
             case .dense: (26, Metric.tileSmall, 8)
             }
@@ -66,7 +66,7 @@ public struct SidebarMetrics: Sendable, Equatable {
             }
         cardPad = pad
         (marginLeading, marginTrailing) = margins.sides(own: margin, in: .sidebar)
-        cardRadius = dense ? 8 : 12
+        cardRadius = dense ? 8 : Metric.cardRadius
         let gap: CGFloat = dense ? 4 : 8
         cardGap = gap
         listTop = margins.top(own: Space._1)

@@ -1,5 +1,5 @@
-// One card of the panel: `card` fill and `card.edge` outline, 12 round, 4 of padding, 10 in from the panel's sides
-// and 8 apart (`style::card_segment` at the regular density). Every tab is a stack of these.
+// One card of the panel: `card` fill (and on Liquid Glass its `card.edge` outline), rounded as every card of the window
+// is, 4 of padding, 10 in from the panel's sides and 8 apart (`style::card_segment` at the regular density). Every tab is a stack of these.
 
 import DesignSystem
 import SwiftUI
@@ -8,6 +8,7 @@ struct PanelCard<Content: View>: View {
     @ViewBuilder let content: Content
     @Environment(\.tokens) private var tokens
     @Environment(\.columnMargins) private var margins
+    @Environment(\.cardGlass) private var glass
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PanelMetrics.cardRadius, style: .continuous)
@@ -15,7 +16,8 @@ struct PanelCard<Content: View>: View {
         VStack(spacing: 0) { content }
             .padding(PanelMetrics.cardPad)
             .background(tokens.card, in: shape)
-            .overlay { shape.strokeBorder(tokens.cardEdge, lineWidth: tokens.metrics.borderWidth) }
+            // As the sidebar's cards: a card is its fill, and keeps its hairline on Liquid Glass only.
+            .overlay { if glass { shape.strokeBorder(tokens.cardEdge, lineWidth: tokens.metrics.borderWidth) } }
             .marked("panel.card")
             .padding(.leading, sides.leading)
             .padding(.trailing, sides.trailing)
@@ -52,7 +54,8 @@ struct EmptyNote: View {
         Text(text)
             .font(tokens.font(.body))
             .foregroundStyle(tokens.textMuted)
-            .padding(.horizontal, Space._3)
+            // On the card's content line, where a band's title and a row's icon start.
+            .padding(.horizontal, PanelMetrics.inset)
             .padding(.vertical, Space._2)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

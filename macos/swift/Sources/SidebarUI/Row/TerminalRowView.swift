@@ -40,7 +40,7 @@ struct TerminalRowView: View {
     /// The row lifted out of the list as a card of its own (`style::card_lifted`): no gestures, frames or menus of its own, so
     /// the list's drop lines never see it.
     private var liftedFace: some View {
-        content.padding(tokens.metrics.borderWidth)
+        content
             .background(shape.fill(isSelected ? tokens.sidebarRowSelected : tokens.card))
             .overlay { shape.strokeBorder(isSelected ? tokens.sidebarRowSelected : tokens.cardEdge, lineWidth: tokens.metrics.borderWidth) }
             .shadow(color: tokens.shadow, radius: Space._3, y: Space._1)
@@ -57,8 +57,6 @@ struct TerminalRowView: View {
                     .transition(.opacity)
             }
         }
-        // The card's hairline takes room of its own, as the GPUI card's border does: a lone card is 48 + 2 high.
-        .padding(solo ? tokens.metrics.borderWidth : 0)
         .background {
             // In a group's card the picked row gets a glass of its own; alone, its card's.
             if glass && (solo || isSelected) { shape.fill(.clear).glassEffect(.regular, in: shape) }

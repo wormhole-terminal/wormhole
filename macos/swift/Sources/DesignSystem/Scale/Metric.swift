@@ -19,6 +19,10 @@ public enum Metric {
     public static var titleRow: CGFloat { ScaleValue.of("metric.titleRow", 38) }
     /// The status bar's height (`STATUS_BAR_H`).
     public static var statusBar: CGFloat { ScaleValue.of("metric.statusBar", 28) }
+    /// The corner of the window's cards: a card of the sidebar and of the panel, the terminal's card and a split's
+    /// panes, so the three columns round alike where they stand side by side (the theme's `radius_lg` is the menus' and
+    /// popovers'; the GPUI app rounds its side cards 12 and its terminal 10).
+    public static var cardRadius: CGFloat { ScaleValue.of("metric.cardRadius", 12) }
     /// The inset from a column's edge to its content, shared by header, rows and search (`EDGE_INSET`).
     public static var edgeInset: CGFloat { ScaleValue.of("metric.edgeInset", 12) }
     /// The lead column of a row: a status glyph, a chevron (`ITEM_LEAD_W`).

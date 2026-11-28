@@ -17,7 +17,7 @@ struct PaneFrame<Header: View, Content: View>: View {
     @Environment(\.paneBacking) private var backing
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: gaps ? tokens.metrics.radiusLg : 0, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: gaps ? Metric.cardRadius : 0, style: .continuous)
         VStack(spacing: 0) {
             header()
             // The grid's own padding is the pane's inset: its text stands under the header's tile.
