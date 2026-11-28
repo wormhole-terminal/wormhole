@@ -1,6 +1,6 @@
 // The divider between two panes: a handle straddling their shared edge (it lies in the gap itself when the
 // panes are their own surfaces) with the hairline along the edge, which takes `resize.handle.hover` under the
-// pointer after a short rest and `resize.handle.active` while dragged, with a grabber pill across it. A
+// pointer after a short rest and `resize.handle.active` while dragged, with a slim grabber pill along it. A
 // row split's divider is vertical and drags sideways, a column split's horizontal. Double-click equalizes
 // (`style::pane_divider`).
 
@@ -11,23 +11,21 @@ import WorkspaceModel
 
 enum DividerLook { case rest, hot, dragging }
 
-/// The grabber of an edge that is dragged: a pill across it, `PaneMetrics.grabber` long. The split's dividers draw it, and
-/// the window's column handles where the columns' cards stand a gap apart, so every such edge shows the same thing.
+/// The grabber of an edge that is dragged: a slim pill along it, `PaneMetrics.grabber` long and half a gap wide, so in a
+/// gap it stands clear of the card on either side (the owner's pick, 2026-11-28: one that filled the gap touched both).
+/// The split's dividers draw it, and the window's column handles where the columns' cards stand a gap apart, so every
+/// such edge shows the same thing.
 public struct DividerGrabber: View {
     let vertical: Bool
-    let thickness: CGFloat
     let colour: Color
-    @Environment(\.tokens) private var tokens
 
-    /// A grabber of an edge that runs top to bottom (`vertical`) or across, `thickness` wide across the edge.
-    public init(vertical: Bool, thickness: CGFloat, colour: Color) {
-        (self.vertical, self.thickness, self.colour) = (vertical, thickness, colour)
-    }
+    /// A grabber of an edge that runs top to bottom (`vertical`) or across.
+    public init(vertical: Bool, colour: Color) { (self.vertical, self.colour) = (vertical, colour) }
 
     public var body: some View {
-        RoundedRectangle(cornerRadius: tokens.metrics.radiusChip)
+        Capsule()
             .fill(colour)
-            .frame(width: vertical ? thickness : PaneMetrics.grabber, height: vertical ? PaneMetrics.grabber : thickness)
+            .frame(width: vertical ? PaneMetrics.grabberWidth : PaneMetrics.grabber, height: vertical ? PaneMetrics.grabber : PaneMetrics.grabberWidth)
     }
 }
 
@@ -54,7 +52,7 @@ struct PaneDividerView: View {
             // With gaps no hairline is drawn, only the grabber.
             Rectangle().fill(gaps ? .clear : line)
                 .frame(width: vertical ? tokens.metrics.borderWidth : nil, height: vertical ? nil : tokens.metrics.borderWidth)
-            if look != .rest { DividerGrabber(vertical: vertical, thickness: thickness, colour: line).transition(.opacity) }
+            if look != .rest { DividerGrabber(vertical: vertical, colour: line).transition(.opacity) }
         }
         .frame(width: vertical ? thickness : nil, height: vertical ? nil : thickness)
         .marked("column.divider")

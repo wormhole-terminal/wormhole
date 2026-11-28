@@ -19,6 +19,8 @@ enum PaneMetrics {
     /// A divider's handle straddles the edge this wide (`RESIZE_HANDLE_W`); its grabber is a pill this long.
     static let handle: CGFloat = 8
     static let grabber: CGFloat = 32
+    /// The grabber's own width: half the gap, so it stands a quarter of the gap clear of each side.
+    static let grabberWidth: CGFloat = gap / 2
     /// The pane being dragged by its header stays in place, lifted (`DRAG_LIFT_OPACITY`).
     static let dragLift: Double = 0.4
     /// The drop line round the zone the pointer is on (`DROP_LINE_W`).

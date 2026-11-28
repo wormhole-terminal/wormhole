@@ -109,7 +109,7 @@ enum GalleryUses {
             "border", "metrics.border_width", "metrics.radius_lg",
         ]),
         TokenUse(id: "column.divider", label: "column divider", area: .chrome, tokens: [
-            "border", "metrics.border_width", "metrics.radius_chip", "resize.handle.active", "resize.handle.hover",
+            "border", "metrics.border_width", "resize.handle.active", "resize.handle.hover",
         ]),
         TokenUse(id: "find", label: "find in scrollback", area: .chrome, tokens: [
             "border", "border.focus", "find.match.current", "input.background", "metrics.border_width",

@@ -35,7 +35,7 @@ struct ColumnHandle: View {
                 if hot || dragging {
                     let colour = dragging ? tokens.resizeHandleActive : tokens.resizeHandleHover
                     if inGap {
-                        DividerGrabber(vertical: true, thickness: Chrome.resizeHandle, colour: colour).transition(.opacity)
+                        DividerGrabber(vertical: true, colour: colour).transition(.opacity)
                     } else {
                         Rectangle().fill(colour).frame(width: tokens.metrics.borderWidth)
                     }
