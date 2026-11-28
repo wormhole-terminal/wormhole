@@ -40,7 +40,9 @@ struct PaneHeader<Menu: View>: View {
         .font(tokens.font(.caption).weight(.medium))
         .foregroundStyle(focused ? tokens.textPrimary : tokens.textMuted)
         .padding(.leading, gaps ? PaneMetrics.inset : Space._3)
-        .padding(.trailing, Space._1)
+        // A pane that is its own card keeps its last button as far from its edge as its tile from the other: a face half a
+        // step in reads as a second line beside the title row's buttons, which end on the card's edge.
+        .padding(.trailing, gaps ? PaneMetrics.inset : Space._1)
         .frame(height: gaps ? PaneMetrics.gapHeader : PaneMetrics.rowHeader)
         .overlay(alignment: .bottom) { rules }
         .contentShape(Rectangle())
