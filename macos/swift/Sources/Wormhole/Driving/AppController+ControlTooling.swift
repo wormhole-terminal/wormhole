@@ -25,6 +25,7 @@ extension AppController {
         window?.contentView?.layoutSubtreeIfNeeded()
         // While inspect mode picks, `hover` and `click` are the inspector's (they highlight and pin), as in GPUI's devctl.
         if await runInspect(command: command, argument: argument) { return }
+        if runRulers(command: command, argument: argument) { return }
         if await runPointer(command: command, argument: argument) { return }
         if await runTooling(command: command, argument: argument) { return }
         if await runDevTools(command: command, argument: argument) { return }

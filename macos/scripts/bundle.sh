@@ -14,6 +14,8 @@
 #   WORMHOLE_UPDATE_URL, WORMHOLE_UPDATE_CHANNEL   where the app looks for updates; default packaging/beta.env's
 #                            UPDATE_BASE_URL and UPDATE_CHANNEL; baked into the library.
 #   BUILD_NUMBER             CFBundleVersion; default the version's X.Y.Z.
+#   WORMHOLE_DEVELOPER_TOOLS 1: the bundle has the Developer menu (Inspector, Rulers), as a debug build does; read by
+#                            Package.swift. For a bundle to work in on this Mac; a published one is built without it.
 # The version is the bridge's (VERSION_MANIFEST in beta.env): CFBundleShortVersionString is X.Y.Z, and WormholeVersion, which the
 # updater reads, is the whole of it ("2.0.0-beta.1"). A provisioning profile is not used: the beta's App ID has none.
 #

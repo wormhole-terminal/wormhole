@@ -2,6 +2,7 @@
 // disabled, the numbered terminals. Pure, so a test reads it without a window. An action the app has no
 // implementation for yet is greyed, never left out; a hidden one is an action whose feature is off.
 
+import DesignSystem
 import Foundation
 import PlatformModel
 import WorkspaceModel
@@ -66,10 +67,8 @@ enum MenuStateMaker {
         menu.split = facts.isSplit
         // Quit and End All Terminals and Session Hosts are for persistent terminals (`persistent_only`).
         menu.persistent = facts.flagsOn.contains("persistent_terminals")
-        // The Developer menu (Inspector) is a debug build's.
-        #if DEBUG
-            menu.debug = true
-        #endif
+        // The Developer menu (Inspector, Rulers) is a build's that has the developer's tools.
+        menu.debug = DeveloperTools.isOn
 
         menu.disabled.formUnion(keymap.entries.filter { $0.isLive && !facts.implemented.contains($0.id) }.map(\.id))
         if selected == nil { menu.disabled.formUnion(["closeTerminal", "pinTerminal", "splitRight", "splitDown"]) }

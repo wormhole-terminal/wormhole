@@ -13,6 +13,10 @@ let ffiLinked = FileManager.default.fileExists(atPath: Context.packageDirectory 
 /// cost a measurable share there (plan 3.2), and nothing in these targets relies on them.
 let hotLoopSettings: [SwiftSetting] = [.unsafeFlags(["-enforce-exclusivity=unchecked"])]
 
+/// A release build with the developer's tools (the Developer menu: Inspector, Rulers), which a debug build always has:
+/// `WORMHOLE_DEVELOPER_TOOLS=1` in the environment of the build, for a bundle to work in. A published one is built without.
+let developerToolsSettings: [SwiftSetting] = Context.environment["WORMHOLE_DEVELOPER_TOOLS"] == "1" ? [.define("DEVELOPER_TOOLS")] : []
+
 var targets: [Target] = [
     // The packed frame, the `FrameSource` seam and its synthetic implementation. Foundation only.
     .target(name: "TerminalCore", swiftSettings: hotLoopSettings),
@@ -28,7 +32,7 @@ var targets: [Target] = [
     .testTarget(name: "WindowsTests", dependencies: ["WindowsModel", "WorkspaceModel"]),
     // Tokens and shared components (SwiftUI). Knows nothing of terminals. `themes.json` is every bundled
     // theme's resolved tokens, written from `wormhole-core` by `macos/scripts/dump-themes.sh`.
-    .target(name: "DesignSystem", dependencies: ["WordsModel"], resources: [.copy("Resources/themes.json")]),
+    .target(name: "DesignSystem", dependencies: ["WordsModel"], resources: [.copy("Resources/themes.json")], swiftSettings: developerToolsSettings),
     // The sidebar's list, rows and header.
     .target(name: "SidebarUI", dependencies: ["WorkspaceModel", "DesignSystem", "WordsModel", "PanesModel"]),
     // Title rows, status bar, right panel and the window that holds them with the terminal view.

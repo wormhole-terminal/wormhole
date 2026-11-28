@@ -1,15 +1,17 @@
 // The app's own actions: its secondary windows, quitting and where it keeps its files.
 
 import AppKit
+import DesignSystem
 import PlatformModel
 
 extension ActionRouter {
     func appActions() -> [ActionID: Handler] {
         var actions = ownActions()
-        // Developer ▸ Inspector (⇧⌥⌘I): a debug build's, as the GPUI app's is.
-        #if DEBUG
+        // Developer ▸ Inspector (⇧⌥⌘I) and Rulers: a build with the developer's tools has them (`DeveloperTools`).
+        if DeveloperTools.isOn {
             actions["inspector"] = { [unowned self] in Inspector.shared.toggle(beside: app.window) }
-        #endif
+            actions[ActionID(rawValue: Rulers.action)] = { [unowned self] in Rulers.toggle(in: NSApp.keyWindow ?? app.window) }
+        }
         return actions
     }
 
