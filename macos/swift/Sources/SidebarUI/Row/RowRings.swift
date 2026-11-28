@@ -24,11 +24,18 @@ struct RowFlash: View {
 
 struct OpenMenuRing: ViewModifier {
     let hovering: Bool
+    /// The shape to outline as the picked row is outlined, where the list marks its pick that way: the row whose menu is
+    /// open then wears the same line, not a second, heavier ring round the first. Nil: the focus ring.
+    var outline: RoundedRectangle?
     @State private var open = false
+    @Environment(\.tokens) private var tokens
 
     func body(content: Content) -> some View {
         content
-            .keyboardFocusRing(open, radius: Radius.row)
+            .keyboardFocusRing(open && outline == nil, radius: Radius.row)
+            .overlay {
+                if open, let outline { outline.strokeBorder(tokens.borderFocus, lineWidth: tokens.metrics.borderWidth).allowsHitTesting(false) }
+            }
             .onReceive(NotificationCenter.default.publisher(for: NSMenu.didBeginTrackingNotification)) { _ in if hovering { open = true } }
             .onReceive(NotificationCenter.default.publisher(for: NSMenu.didEndTrackingNotification)) { _ in open = false }
     }
@@ -36,5 +43,7 @@ struct OpenMenuRing: ViewModifier {
 
 extension View {
     /// The focus ring while this view's context menu is open; `hovering`: the pointer is over it.
-    func ringWhileMenuOpen(hovering: Bool) -> some View { modifier(OpenMenuRing(hovering: hovering)) }
+    func ringWhileMenuOpen(hovering: Bool, outline: RoundedRectangle? = nil) -> some View {
+        modifier(OpenMenuRing(hovering: hovering, outline: outline))
+    }
 }

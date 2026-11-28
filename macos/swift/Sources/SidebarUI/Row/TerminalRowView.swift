@@ -76,7 +76,8 @@ struct TerminalRowView: View {
         .keyboardFocusRing(keyed == .row(terminal.id), radius: Radius.row)
         .overlay { if let flash = context.flash, flash.id == terminal.id { RowFlash(shape: shape).id(flash.generation) } }
         .contentShape(shape)
-        .ringWhileMenuOpen(hovering: hovering)
+        // Without glass the picked row is outlined; the row whose menu is open takes the same outline.
+        .ringWhileMenuOpen(hovering: hovering, outline: glass ? nil : shape)
         .statusNudge(context.shifts[terminal.id])
         .marked("sidebar.row")
         .onHover { hovering = $0 }
