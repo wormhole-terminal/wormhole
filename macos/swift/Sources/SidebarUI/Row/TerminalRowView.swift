@@ -4,8 +4,8 @@
 // the keycap; a split's line runs behind the tile; a status change washes the row when the person chose that.
 // The picked row is the brightest surface of the list, alone or in a group's card, and nothing of it is tinted (the
 // owner's picks of 2026-11-28 from the row studies, on trial). On Liquid Glass it keeps its glass under that fill and
-// the glass's rim is its edge (variant C). Without, it is outlined in the focus colour, as a split's focused pane is,
-// and no other card has an outline: a card is its fill (variant A).
+// the glass's rim is its edge (variant C). Without, no card has an outline, the picked one neither: a card is its
+// fill (variant A, less the blue outline he then asked to take off).
 
 import DesignSystem
 import SwiftUI
@@ -27,6 +27,7 @@ struct TerminalRowView: View {
     @Environment(\.keyedStop) private var keyed
     @Environment(\.reduceMotion) private var reduceMotion
     @Environment(\.cardGlass) private var glass
+    @Environment(\.ownCard) private var ownCard
 
     private var terminal: TerminalSummary { row.terminal }
     private var inset: CGFloat { metrics.rowInset + (solo ? metrics.cardPad : 0) }
@@ -64,20 +65,14 @@ struct TerminalRowView: View {
             shape.fill(fill)
             if let part = row.splitMarks.bracket { SplitLine(part: part, x: inset + metrics.tile / 2) }
         }
-        .overlay {
-            if glass {
-                // The picked glass has its own rim.
-                if solo && !isSelected { shape.strokeBorder(tokens.cardEdge, lineWidth: tokens.metrics.borderWidth) }
-            } else if isSelected {
-                shape.strokeBorder(tokens.borderFocus, lineWidth: tokens.metrics.borderWidth)
-            }
-        }
+        // On glass a card keeps its hairline, but the picked one, whose rim is the glass's. Without glass no card has an
+        // outline: a card is its fill, and the picked one the brightest.
+        .overlay { if glass && solo && !isSelected { shape.strokeBorder(tokens.cardEdge, lineWidth: tokens.metrics.borderWidth) } }
         .overlay { StatusWash(state: tileState, count: reduceMotion ? 0 : context.shifts[terminal.id]?.count ?? 0, enabled: look.statusMotion == .wash, shape: shape) }
         .keyboardFocusRing(keyed == .row(terminal.id), radius: Radius.row)
         .overlay { if let flash = context.flash, flash.id == terminal.id { RowFlash(shape: shape).id(flash.generation) } }
         .contentShape(shape)
-        // Without glass the picked row is outlined; the row whose menu is open takes the same outline.
-        .ringWhileMenuOpen(hovering: hovering, outline: glass ? nil : shape)
+        .ringWhileMenuOpen(hovering: hovering, shape: shape)
         .statusNudge(context.shifts[terminal.id])
         .marked("sidebar.row")
         .onHover { hovering = $0 }
@@ -119,6 +114,8 @@ struct TerminalRowView: View {
         .padding(.vertical, metrics.density.twoLines ? Space._1 : 0)
         .frame(maxWidth: .infinity, minHeight: metrics.rowHeight, alignment: .leading)
         .contentShape(Rectangle())
+        // The picked row in a card of the person's own colour lies on the list's bright fill over that colour.
+        .environment(\.tokens, isSelected ? ownCard?.picked ?? tokens : tokens)
     }
 
     /// With Status dot off every tile is the quiet one (`row/tile.rs` `tile_parts`).

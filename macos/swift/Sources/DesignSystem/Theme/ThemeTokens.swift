@@ -28,6 +28,12 @@ public struct ThemeTokens: Sendable, Equatable {
         syntax[key] ?? key.split(separator: ".").first.flatMap { syntax[String($0)] } ?? syntax["variable"]
     }
 
+    /// These tokens with `colours` in place of their own: for a surface the theme has no rule for (a card in a colour
+    /// the person chose), whose text must be made to read on it.
+    public func replacing(_ colours: [String: RGBA]) -> ThemeTokens {
+        ThemeTokens(terminal: terminal, metrics: metrics, ui: ui.merging(colours) { _, new in new }, syntax: syntax, translucent: translucent)
+    }
+
     /// Every UI token name, sorted: what the Studio and tests walk.
     public var names: [String] { ui.keys.sorted() }
 

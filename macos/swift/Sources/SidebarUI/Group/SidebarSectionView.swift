@@ -27,12 +27,17 @@ struct SidebarSectionView: View {
     }
 
     private func groupCard(_ head: GroupHead) -> some View {
-        CardSurface(wash: head.wash(tokens)?.color) {
+        // A colour of the person's own fills the card as it is, and the card's text follows it. Fading it out across the
+        // card leaves no one ground to read on, so with "Fade group colours" it washes the card as a named one does.
+        let own = look.fadesGroupColours ? nil : head.ownFill
+        return CardSurface(wash: own == nil ? head.wash(tokens)?.color : nil, fill: own?.color) {
             VStack(spacing: 0) {
                 GroupHeadView(section: section, head: head, mark: head.mark(tokens)?.color, context: context)
                     .id(SidebarStop.group(head.id))
                 GroupRows(section: section, head: head) { row in rowView(row, solo: false).id(SidebarStop.row(row.id)) }
             }
+            .environment(\.tokens, own.map { GroupWash.tokens(on: $0, tokens) } ?? tokens)
+            .environment(\.ownCard, own.map { OwnCard(fill: $0, window: tokens) })
         }
         .dropFrame(.card(head.id))
         .popover(isPresented: popoverBinding(head.id), arrowEdge: .bottom) {
@@ -80,6 +85,28 @@ struct SidebarSectionView: View {
     private func rowView(_ row: SidebarRow, solo: Bool) -> some View {
         TerminalRowView(row: row, isSelected: row.id == context.selected, solo: solo, context: context)
     }
+}
+
+/// A card filled with a colour of the person's own, as its rows see it: the colour, and the window's tokens the card's
+/// own were made from.
+struct OwnCard {
+    let fill: RGBA
+    let window: ThemeTokens
+
+    /// The tokens of the picked row in the card: it lies on the list's bright fill over the card's colour (white on a
+    /// light theme, a veil the colour shows through on a dark one), and its text reads on that.
+    var picked: ThemeTokens {
+        guard let bright = window.rgba(named: "control.selected") else { return window }
+        return GroupWash.tokens(on: bright.over(fill), window)
+    }
+}
+
+extension EnvironmentValues {
+    /// Set inside a card that is filled with a colour of the person's own (`GroupWash.tokens(on:)`).
+    @Entry var ownCard: OwnCard?
+}
+
+extension SidebarSectionView {
 
     private func popoverBinding(_ group: GroupID) -> Binding<Bool> {
         Binding(get: { context.popover == group }, set: { if !$0 { dismissPopover() } })

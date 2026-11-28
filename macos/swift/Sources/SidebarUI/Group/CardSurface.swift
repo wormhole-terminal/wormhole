@@ -8,14 +8,17 @@ import SwiftUI
 
 struct CardSurface<Content: View>: View {
     let wash: Color?
+    /// A colour the card is filled with, whole and as it is, in place of the card's fill and a wash: a group's own.
+    let fill: Color?
     let content: Content
     @Environment(\.tokens) private var tokens
     @Environment(\.sidebarMetrics) private var metrics
     @Environment(\.sidebarLook) private var look
     @Environment(\.cardGlass) private var glass
 
-    init(wash: Color? = nil, @ViewBuilder content: () -> Content) {
+    init(wash: Color? = nil, fill: Color? = nil, @ViewBuilder content: () -> Content) {
         self.wash = wash
+        self.fill = fill
         self.content = content()
     }
 
@@ -25,8 +28,12 @@ struct CardSurface<Content: View>: View {
             content
                 .padding(metrics.cardPad + tokens.metrics.borderWidth)
                 .background {
-                    if glass { shape.fill(.clear).glassEffect(.regular, in: shape) } else { shape.fill(tokens.card) }
-                    if let wash { shape.fill(washStyle(wash)) }
+                    if let fill {
+                        shape.fill(fill)
+                    } else {
+                        if glass { shape.fill(.clear).glassEffect(.regular, in: shape) } else { shape.fill(tokens.card) }
+                        if let wash { shape.fill(washStyle(wash)) }
+                    }
                 }
                 // Without glass a card is its fill; only the picked row has an outline (`TerminalRowView`).
                 .overlay { if glass { shape.strokeBorder(tokens.cardEdge, lineWidth: tokens.metrics.borderWidth) } }

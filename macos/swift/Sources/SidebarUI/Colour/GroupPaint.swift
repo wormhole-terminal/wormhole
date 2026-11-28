@@ -15,6 +15,11 @@ extension GroupHead {
     /// The colour the group's card is washed with (at `GroupWash.peak`, or faded from it).
     public func wash(_ tokens: ThemeTokens) -> RGBA? { mark(tokens).map { GroupWash.tint($0, tokens) } }
 
+    /// The colour the person chose for the group, exactly as chosen, when it is one of their own: its card is filled with
+    /// that, as dark or as light as it is (the owner, 2026-11-28: "the user should be free to choose"), and the card's text
+    /// is made to read on it (`GroupWash.tokens(on:)`). Nil for a named colour, which washes the card in the theme's hues.
+    public var ownFill: RGBA? { color == nil ? customColor.flatMap(RGBA.init(groupHex:)) : nil }
+
     /// The group's colour as the line under the title row (Increase Contrast): a named colour or the person's own.
     public func titleLine(_ tokens: ThemeTokens) -> RGBA? { mark(tokens).map { GroupWash.titleLine($0, tokens) } }
 

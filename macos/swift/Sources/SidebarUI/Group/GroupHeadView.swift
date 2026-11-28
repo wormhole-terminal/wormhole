@@ -63,7 +63,7 @@ struct GroupHeadView: View {
         .onTapGesture { context.send(.toggleGroup(head.id)) }
         .marked("sidebar.band")
         .onHover { hovering = $0 }
-        .ringWhileMenuOpen(hovering: hovering)
+        .ringWhileMenuOpen(hovering: hovering, shape: RoundedRectangle(cornerRadius: Radius.row))
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { context.frames.heads[head.id] = $0 }
         .keyboardFocusRing(keyed == .group(head.id), radius: Radius.row)
         .animation(summaryAnimation, value: head.isFolded)

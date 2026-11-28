@@ -16,6 +16,9 @@ enum GroupWash {
 
     /// The least a colour is kept from the surfaces it is drawn on: the 3:1 WCAG asks of a mark that isn't text.
     static let markContrast = 3.0
+    /// How much more contrast the text gets on a colour of the person's own than the theme's surfaces ask (4.5 becomes
+    /// 7, WCAG's AAA for text).
+    static let ownStep = 2.5
     /// The least chroma a colour has in a theme whose palette is nearly grey: below it "Teal" and "Green" could not
     /// be told apart.
     static let chromaMin = 0.08
@@ -55,6 +58,23 @@ enum GroupWash {
             if reads(at(mid)) { hi = mid } else { lo = mid }
         }
         return at(hi)
+    }
+
+    /// The text of a card filled with `fill`, a colour the theme has no rule for: each of the theme's text colours moved
+    /// along its lightness as far as it takes to read there (the contrasts `text` asks), and the hover of a row in it as
+    /// strong as the theme's own, in that text's colour. A colour is never bent to suit the text; the text follows it.
+    static func tokens(on fill: RGBA, _ tokens: ThemeTokens) -> ThemeTokens {
+        var own: [String: RGBA] = [:]
+        for (name, ratio) in text + [("text.faint", markContrast)] {
+            // A step more than on the theme's own surfaces, which were chosen with their text: here the ground is anyone's.
+            own[name] = tokens.rgba(named: name)?.readable(on: fill, ratio: ratio + ownStep)
+        }
+        if let ink = own["text.primary"] {
+            for name in ["state.hover", "sidebar.row.hover", "band", "band.hover"] {
+                own[name] = tokens.rgba(named: name).map { ink.withAlpha($0.alpha) }
+            }
+        }
+        return tokens.replacing(own)
     }
 
     /// `color` as it is, unless it is hard to see on the window or the sidebar: then moved along its lightness just far

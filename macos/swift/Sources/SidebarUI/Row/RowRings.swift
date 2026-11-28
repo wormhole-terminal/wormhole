@@ -1,8 +1,8 @@
 // Two things a row or a head wears for a while: the highlight of a row that just moved to another group (600 ms, fading
-// out; `MOVE_FLASH`) and the focus ring while its context menu is open (`row/mod.rs`, `group_head.rs`: the same
-// `focus_ring` as a keyboard stop, so it is the shared `keyboardFocusRing`, hidden in a window behind, in Increase
-// Contrast's width). A SwiftUI `.contextMenu` reports no state, so the ring follows AppKit's menu tracking while the
-// pointer is over the row.
+// out; `MOVE_FLASH`) and the mark of the one whose context menu is open. The GPUI app rings it as a keyboard stop
+// (`row/mod.rs`, `group_head.rs`); here it keeps the fill it has under the pointer, which the menu took away: the owner
+// wanted no outline on the list's rows but the keyboard's own (2026-11-28). A SwiftUI `.contextMenu` reports no state, so
+// the mark follows AppKit's menu tracking while the pointer is over the row.
 
 import AppKit
 import DesignSystem
@@ -24,26 +24,22 @@ struct RowFlash: View {
 
 struct OpenMenuRing: ViewModifier {
     let hovering: Bool
-    /// The shape to outline as the picked row is outlined, where the list marks its pick that way: the row whose menu is
-    /// open then wears the same line, not a second, heavier ring round the first. Nil: the focus ring.
-    var outline: RoundedRectangle?
+    /// The row's or the head's own shape.
+    let shape: RoundedRectangle
     @State private var open = false
     @Environment(\.tokens) private var tokens
 
     func body(content: Content) -> some View {
         content
-            .keyboardFocusRing(open && outline == nil, radius: Radius.row)
-            .overlay {
-                if open, let outline { outline.strokeBorder(tokens.borderFocus, lineWidth: tokens.metrics.borderWidth).allowsHitTesting(false) }
-            }
+            .overlay { if open { shape.fill(tokens.stateHover).allowsHitTesting(false) } }
             .onReceive(NotificationCenter.default.publisher(for: NSMenu.didBeginTrackingNotification)) { _ in if hovering { open = true } }
             .onReceive(NotificationCenter.default.publisher(for: NSMenu.didEndTrackingNotification)) { _ in open = false }
     }
 }
 
 extension View {
-    /// The focus ring while this view's context menu is open; `hovering`: the pointer is over it.
-    func ringWhileMenuOpen(hovering: Bool, outline: RoundedRectangle? = nil) -> some View {
-        modifier(OpenMenuRing(hovering: hovering, outline: outline))
+    /// The hover's fill for as long as this view's context menu is open; `hovering`: the pointer is over it.
+    func ringWhileMenuOpen(hovering: Bool, shape: RoundedRectangle) -> some View {
+        modifier(OpenMenuRing(hovering: hovering, shape: shape))
     }
 }
