@@ -15,10 +15,12 @@ enum Chrome {
     static let glyph: CGFloat = 16
     /// The one standard inset from a column's edge to its content.
     static let edgeInset: CGFloat = 12
-    /// The terminal's grid padding, and the surface's inset from the window's edge, the sidebar, the panel and
-    /// the status bar: the two make the edge inset, so the text lines up with the traffic lights.
-    static let terminalPad: CGFloat = 4
-    static let surfaceInset: CGFloat = edgeInset - terminalPad
+    /// The terminal's grid padding (`MetalRenderer.padding`): one step in from its card's edge, clear of the card's corner.
+    /// The GPUI app keeps 4, which reads as a second line drawn beside the card's edge.
+    static let terminalPad: CGFloat = 8
+    /// The terminal card's inset from the window's edge, the sidebar, the panel and the status bar; with the one fill,
+    /// every card's (`WindowLook.margins`).
+    static let surfaceInset: CGFloat = 8
     /// The traffic lights start 12 in; three 12 pt ones 8 apart span 52 unless macOS draws them larger.
     static let lightsX: CGFloat = 12
     static let assumedLightsSpan: CGFloat = 52
@@ -34,8 +36,9 @@ enum Chrome {
     /// What the toggle takes from the row it floats over.
     static let panelToggleSlot: CGFloat = panelToggleRight + hit
     /// The terminal row's padding beside an open sidebar and an open panel, and at an edge with neither
-    /// lights nor toggle.
-    static let besideColumn: CGFloat = 4
+    /// lights nor toggle. Beside the sidebar it is the grid's: the breadcrumb's own pad is as wide as the card's inset, so
+    /// its first part stands over the terminal's first column.
+    static let besideColumn: CGFloat = terminalPad
     static let besidePanel: CGFloat = panelToggleRight
     static let titleRowPad: CGFloat = panelToggleRight
     /// A resize handle straddles its hairline this wide.

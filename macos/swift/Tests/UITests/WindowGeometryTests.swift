@@ -1,4 +1,5 @@
 import CoreGraphics
+import DesignSystem
 import Testing
 
 @testable import WindowUI
@@ -42,9 +43,18 @@ import Testing
         let rest = TitlePads.at(rest: facts, sidebarInFlow: false, panelInFlow: false)
         #expect(rest == TitlePads(leading: 112, trailing: 34))
         #expect(rest.sliding(.sidebar, offset: 0) == rest)
-        #expect(rest.sliding(.sidebar, offset: 350) == TitlePads(leading: 4, trailing: 34 + 350))
+        #expect(rest.sliding(.sidebar, offset: 350) == TitlePads(leading: 8, trailing: 34 + 350))
         #expect(rest.sliding(.sidebar, offset: 20).leading + 20 == rest.leading)
         #expect(rest.sliding(.panel, offset: 360) == TitlePads(leading: 112, trailing: 366))
+    }
+
+    @Test func withTheOneDistanceTheTitleRowsEndOnTheirCards() {
+        // The terminal card stands 8 from the panel and the panel's card 8 from the window: the last button's face ends there.
+        let one = ColumnMargins(edge: 8)
+        #expect(TitlePads.at(rest: facts, sidebarInFlow: true, panelInFlow: true, margins: one) == TitlePads(leading: 8, trailing: 8))
+        #expect(TitlePads.at(rest: facts, sidebarInFlow: true, panelInFlow: false, margins: one) == TitlePads(leading: 8, trailing: 36))
+        // Without it the rows keep the GPUI app's pads.
+        #expect(TitlePads.at(rest: facts, sidebarInFlow: true, panelInFlow: true) == TitlePads(leading: 8, trailing: 6))
     }
 
     @Test func aSidebarComingInCarriesTheTerminalWithoutResizingIt() {

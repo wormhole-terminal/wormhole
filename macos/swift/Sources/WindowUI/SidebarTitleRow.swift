@@ -11,6 +11,7 @@ import WordsModel
 import WorkspaceModel
 
 struct SidebarTitleRow: View {
+    @Environment(\.columnMargins) private var margins
     let facts: WindowFacts
     let send: @MainActor (WorkspaceAction) -> Void
     /// "New terminal with ▸", under a right-click of the +.
@@ -32,7 +33,8 @@ struct SidebarTitleRow: View {
             .contextMenu { menu }
         }
         .padding(.leading, facts.collapseX + Chrome.hit + Chrome.afterToggle)
-        .padding(.trailing, Chrome.titleRowPad)
+        // With the one distance the + ends on the edge of the card under it.
+        .padding(.trailing, margins.sides(own: Chrome.titleRowPad, in: .sidebar).trailing)
         .frame(height: Chrome.titleHeight)
         .background(WindowDragArea())
     }

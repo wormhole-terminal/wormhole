@@ -62,7 +62,7 @@ struct WindowBody: View {
                         send(action)
                         // A panel the button closed had the keys in a note or a list: the terminal takes them (`toggle_notes`).
                         if case .togglePanel = action, !hub.state.panelVisible { hub.focus.focusTerminal() }
-                    })
+                    }, toggleRight: look.margins.panelToggleRight)
             }
             // The status bar fades in and out (Reduce Motion cuts); the terminal resizes once, when it is gone.
             .animation(animates ? Motion.fade : nil, value: look.statusBar)
@@ -102,7 +102,7 @@ struct WindowBody: View {
         let panelColumn = PaneFrames.Column(
             width: panelWidth, shown: panelShown, inFlow: panelSlide.inFlow, sliding: panelSlide.sliding)
         let frames = PaneFrames(
-            window: window, sidebar: sidebarColumn, panel: panelColumn, facts: facts,
+            window: window, sidebar: sidebarColumn, panel: panelColumn, facts: facts, margins: look.margins,
             ruleWidth: look.drawsColumnDividers ? colours.dividerWidth : 0)
         return ZStack(alignment: .topLeading) {
             TerminalColumn(hub: hub, pads: frames.pads)
@@ -134,13 +134,16 @@ struct WindowBody: View {
 
     /// The hairlines and the handles over them, along a column that is in.
     @ViewBuilder private func edges(_ frames: PaneFrames, window: CGFloat, fit: ColumnFit) -> some View {
+        // With the one distance the + and the first tab stand on their column's edge (`TitlePads`): the handles start under
+        // the title rows, so those buttons' whole faces take the press and not the grip.
+        let top = look.margins.edge == nil ? 0 : Chrome.titleHeight
         if let edge = frames.sidebarEdge {
             if frames.ruleWidth > 0 { colours.divider.frame(width: frames.ruleWidth).offset(x: edge) }
-            handle(.sidebar, at: edge, window: window, fit: fit)
+            handle(.sidebar, at: edge, top: top, window: window, fit: fit)
         }
         if let edge = frames.panelEdge {
             if frames.ruleWidth > 0 { colours.divider.frame(width: frames.ruleWidth).offset(x: edge - frames.ruleWidth) }
-            handle(.panel, at: edge, window: window, fit: fit)
+            handle(.panel, at: edge, top: top, window: window, fit: fit)
         }
     }
 

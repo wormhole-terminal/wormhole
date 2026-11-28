@@ -18,6 +18,8 @@ struct WindowControls: View {
     /// Under Zen mode the panel's button is the way out: it says so, and a click leaves Zen mode instead of opening a panel.
     let leaveZen: (() -> Void)?
     let send: @MainActor (WorkspaceAction) -> Void
+    /// The panel toggle's distance from the window's right edge (`ColumnMargins.panelToggleRight`).
+    var toggleRight = Chrome.panelToggleRight
 
     var body: some View {
         // Centred in the 38 pt row, as the GPUI app's buttons are.
@@ -35,7 +37,7 @@ struct WindowControls: View {
                 if let leaveZen { leaveZen() } else { send(.togglePanel) }
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.trailing, Chrome.panelToggleRight)
+            .padding(.trailing, toggleRight)
         }
         .frame(height: Chrome.titleHeight)
         .frame(maxHeight: .infinity, alignment: .top)

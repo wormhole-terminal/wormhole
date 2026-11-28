@@ -168,9 +168,9 @@ public final class MetalRenderer {
     public var cell: TerminalCell { scene.fonts.cell }
     public var scale: Double { configuration.scale }
 
-    /// The pane's padding around the grid in points (`PADDING_X` and `PADDING_Y`, `terminal_view/mod.rs`): the grid is
-    /// drawn that far from the left, top and bottom edges.
-    public static let padding: CGFloat = 4
+    /// The pane's padding around the grid in points (`PADDING_X` and `PADDING_Y`, `terminal_view/mod.rs`, which are 4): the
+    /// grid is drawn that far from the left, top and bottom edges. One step, so the text's edge is not taken for the card's.
+    public static let padding: CGFloat = 8
 
     /// The padding in pixels, which `encode` leaves clear.
     var paddingPixels: Int { Int((Self.padding * CGFloat(scale)).rounded()) }

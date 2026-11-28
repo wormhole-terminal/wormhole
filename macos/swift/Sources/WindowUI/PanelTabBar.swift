@@ -23,6 +23,7 @@ struct PanelTabBar: View {
     @Namespace private var selection
     @Environment(\.chrome) private var colours
     @Environment(\.reduceMotion) private var reduceMotion
+    @Environment(\.columnMargins) private var margins
 
     /// The quick spring the selection and the tabs' tint move on.
     static let spring = Animation.spring(Spring(mass: 1, stiffness: 400, damping: 30))
@@ -36,8 +37,9 @@ struct PanelTabBar: View {
         }
         .animation(reduceMotion ? nil : Self.spring, value: tab)
         .animation(reduceMotion ? nil : Self.spring, value: badges)
-        .padding(.leading, Chrome.titleRowPad)
-        .padding(.trailing, Chrome.panelToggleSlot)
+        // With the one distance the first tab starts on the card's edge under it, and the toggle's room ends on its other edge.
+        .padding(.leading, margins.sides(own: Chrome.titleRowPad, in: .panel).leading)
+        .padding(.trailing, margins.panelToggleSlot)
         .frame(height: Chrome.titleHeight)
         .background(WindowDragArea())
         // Each tab a tab, the shown one selected (GPUI's `Role::Tab` with `aria_selected`, `window/chrome.rs`): SwiftUI gives no

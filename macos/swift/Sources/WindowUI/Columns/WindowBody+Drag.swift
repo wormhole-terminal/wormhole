@@ -8,7 +8,8 @@ import WordsModel
 import WorkspaceModel
 
 extension WindowBody {
-    func handle(_ edge: PaneLayout.Edge, at x: CGFloat, window: CGFloat, fit: ColumnFit) -> some View {
+    /// `top` is where the handle starts: under the title rows where a button stands on the column's edge.
+    func handle(_ edge: PaneLayout.Edge, at x: CGFloat, top: CGFloat, window: CGFloat, fit: ColumnFit) -> some View {
         let isSidebar = edge == .sidebar
         let width = isSidebar ? fit.sidebarWidth : fit.panelWidth
         return ColumnHandle(
@@ -17,6 +18,7 @@ extension WindowBody {
             reset: { reset(edge) },
             step: { delta in set(edge, width: width + (isSidebar ? delta : -delta), window: window) }
         )
+        .padding(.top, top)
         .offset(x: x - Chrome.resizeHandle / 2)
     }
 

@@ -5,6 +5,7 @@
 // is never sized until a column has landed: its PTY resizes once.
 
 import CoreGraphics
+import DesignSystem
 
 struct PaneFrames: Equatable {
     /// How the columns stand: their widths at rest, how far in each is (0...1), whether it is in the layout
@@ -40,15 +41,15 @@ struct PaneFrames: Equatable {
     let panelEdge: CGFloat?
     let ruleWidth: CGFloat
 
-    init(window: CGFloat, sidebar: Column, panel: Column, facts: WindowFacts, ruleWidth: CGFloat) {
+    init(window: CGFloat, sidebar: Column, panel: Column, facts: WindowFacts, margins: ColumnMargins = .own, ruleWidth: CGFloat) {
         let slot = max(window - sidebar.inLayout - panel.inLayout, PaneLayout.terminalMin)
         contentWidth = slot
         slotX = sidebar.inLayout
         carry = sidebar.offset
         slotVisible = slot - panel.offset
-        var pads = TitlePads.at(rest: facts, sidebarInFlow: sidebar.inFlow, panelInFlow: panel.inFlow)
-        if sidebar.sliding { pads = pads.sliding(.sidebar, offset: sidebar.offset) }
-        if panel.sliding { pads = pads.sliding(.panel, offset: panel.offset) }
+        var pads = TitlePads.at(rest: facts, sidebarInFlow: sidebar.inFlow, panelInFlow: panel.inFlow, margins: margins)
+        if sidebar.sliding { pads = pads.sliding(.sidebar, offset: sidebar.offset, margins: margins) }
+        if panel.sliding { pads = pads.sliding(.panel, offset: panel.offset, margins: margins) }
         self.pads = pads
         sidebarVisible = sidebar.visible
         panelVisible = panel.visible

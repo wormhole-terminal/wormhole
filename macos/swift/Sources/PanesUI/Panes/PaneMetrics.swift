@@ -7,8 +7,9 @@ enum PaneMetrics {
     static let gap: CGFloat = 8
     /// How far the tile stands from such a pane's top and left, and its text from the sides (`PANE_INSET`).
     static let inset: CGFloat = 8
-    /// The terminal grid's own padding; the text pad is what is left of the inset (`TERMINAL_PAD`).
-    static let terminalPad: CGFloat = 4
+    /// The terminal grid's own padding (`MetalRenderer.padding`: the whole inset, where the GPUI app's `TERMINAL_PAD` is
+    /// half of it); the text pad is what is left of the inset.
+    static let terminalPad: CGFloat = 8
     static let textPad: CGFloat = inset - terminalPad
     /// The status tile of a pane's header (`TILE_TITLE`).
     static let tile: CGFloat = 18

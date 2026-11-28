@@ -13,6 +13,7 @@ struct RightPanel: View {
     /// was built, so while that body is built it still holds the tab that was left.
     @State private var before: PanelTab?
     @Environment(\.reduceMotion) private var reduceMotion
+    @Environment(\.columnMargins) private var margins
 
     static let contentIn = Animation.timingCurve(0.2, 0, 0, 1, duration: 0.14)
     static let contentSlide: CGFloat = 10
@@ -26,7 +27,7 @@ struct RightPanel: View {
                         spoken: { hub.spokenTab(named: $0.rawValue) }, tip: { controller.host.keyed($0.title, action: MenuStateMaker.tabAction($0).rawValue) })
                 // The Notes tab's one action sits in the strip beside the panel toggle (`stash_button`).
                 .overlay(alignment: .trailing) {
-                    if tab == .notes { StashPromptButton(controller: controller).padding(.trailing, Chrome.panelToggleSlot) }
+                    if tab == .notes { StashPromptButton(controller: controller).padding(.trailing, margins.panelToggleSlot) }
                 }
             PanelBody(tabName: tab.rawValue, controller: controller)
                 .id(tab)

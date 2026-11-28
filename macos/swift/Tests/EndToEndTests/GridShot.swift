@@ -25,7 +25,7 @@ struct RGB: Hashable, CustomStringConvertible {
 
 /// A `shot` of the selected terminal as the renderer drew it (the pane: the grid and its padding), read back from its texture,
 /// with the cells' places in it. The cell's size and the scale come from `state` (`cell=WxHpx scale=S`), the padding is the
-/// renderer's (`MetalRenderer.padding`, 4 pt).
+/// renderer's (`MetalRenderer.padding`, 8 pt).
 struct GridShot {
     let width: Int
     let height: Int
@@ -35,7 +35,7 @@ struct GridShot {
     private let padding: Int
 
     /// The renderer's padding in points (`MetalRenderer.padding`).
-    private static let paddingPoints = 4
+    private static let paddingPoints = 8
 
     init?(png: URL, state: String) {
         guard let cellText = Instance.value("cell", in: state)?.replacingOccurrences(of: "px", with: ""),
