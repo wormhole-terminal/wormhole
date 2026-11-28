@@ -46,8 +46,17 @@ struct GroupPopover: View {
             ForEach(Array(actions.enumerated()), id: \.offset) { _, action in item(action.title, action.run) }
         }
         .padding(Space._3)
-        .frame(width: Self.width)
-        .onAppear { name = head.name; focused = true; record() }
+        // At least `width`, and as wide as its widest line: the row of swatches with the picker is wider, and in a fixed
+        // width it was centred and cut off at both ends, with every line above and below it.
+        .frame(minWidth: Self.width)
+        .fixedSize(horizontal: true, vertical: false)
+        .onAppear {
+            name = head.name
+            focused = true
+            // The whole name is selected, so typing replaces it.
+            FieldEditing.selectAll()
+            record()
+        }
         .onChange(of: name) { record() }
         .onChange(of: head.color) { record() }
         .onPopoverClose { commit(); PopoverRecord.forget(by: mark) }

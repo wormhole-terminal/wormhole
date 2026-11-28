@@ -36,7 +36,7 @@ struct RenameField: View {
                 text = name
                 focused = true
                 // The whole name is selected, so typing replaces it.
-                DispatchQueue.main.async { NSApp.sendAction(#selector(NSText.selectAll(_:)), to: nil, from: nil) }
+                FieldEditing.selectAll()
             }
             .accessibilityLabel(Words.text("sidebar-rename-field", fallback: "Name"))
     }
