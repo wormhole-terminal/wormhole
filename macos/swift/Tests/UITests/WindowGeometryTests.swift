@@ -20,6 +20,8 @@ import Testing
         // Wider lights push it right, keeping the 12 pt gap; full screen puts its glyph on the 12 pt edge.
         #expect(WindowFacts(isFullScreen: false, lightsEnd: 82).collapseX == 94)
         #expect(WindowFacts(isFullScreen: true).collapseX == 6)
+        // With the one distance it stands on the sidebar card's edge, as the panel toggle does on the panel card's.
+        #expect(WindowFacts(isFullScreen: true, edge: 8).collapseX == 8)
     }
 
     @Test func panelYieldsFirstThenHides() {

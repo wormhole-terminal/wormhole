@@ -18,10 +18,8 @@ struct PaneFrame<Header: View, Content: View>: View {
         let shape = RoundedRectangle(cornerRadius: gaps ? tokens.metrics.radiusLg : 0, style: .continuous)
         VStack(spacing: 0) {
             header()
+            // The grid's own padding is the pane's inset: its text stands under the header's tile.
             content()
-                // A pane that is its own box keeps its text off the box's edge, under the header's tile.
-                .padding(.horizontal, gaps ? PaneMetrics.textPad : 0)
-                .padding(.bottom, gaps ? PaneMetrics.textPad : 0)
                 .opacity(focused ? 1 : PaneMetrics.dim)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }

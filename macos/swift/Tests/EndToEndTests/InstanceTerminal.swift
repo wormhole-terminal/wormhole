@@ -48,7 +48,7 @@ extension Instance {
         }
     }
 
-    /// The middle of a cell of the selected terminal in the window's points: its text area, the 4 pt padding, and the cell's
+    /// The middle of a cell of the selected terminal in the window's points: its text area, the 8 pt padding (`MetalRenderer.padding`), and the cell's
     /// size from `state` (`cell=WxHpx scale=S`). Nil when one of them is not there.
     func cellPoint(row: Int, column: Int) async -> CGPoint? {
         let state = await reply("state")
@@ -57,7 +57,7 @@ extension Instance {
         else { return nil }
         let sides = cell.split(separator: "x").compactMap { Double($0) }
         guard sides.count == 2 else { return nil }
-        let padding = 4.0
+        let padding = 8.0
         return CGPoint(
             x: frame.minX + padding + (Double(column) + 0.5) * sides[0] / scale, y: frame.minY + padding + (Double(row) + 0.5) * sides[1] / scale)
     }

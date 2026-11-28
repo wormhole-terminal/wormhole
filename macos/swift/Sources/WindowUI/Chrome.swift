@@ -1,5 +1,6 @@
-// The window chrome's measurements, each the GPUI app's own (`style/scale.rs`, `window/chrome.rs`), named as
-// they are there so the two can be compared line by line. Not on the 4-pt grid on purpose.
+// The window chrome's measurements, the GPUI app's own (`style/scale.rs`, `window/chrome.rs`) and named as they are
+// there so the two can be compared line by line, but for the terminal's padding, which says where it departs. Not on
+// the 4-pt grid on purpose.
 
 import CoreGraphics
 import WorkspaceModel
@@ -13,7 +14,8 @@ enum Chrome {
     static let hit: CGFloat = 28
     /// A title row button's glyph (its 24 pt face is the shared `IconButton`'s `inTitleRow`).
     static let glyph: CGFloat = 16
-    /// The one standard inset from a column's edge to its content.
+    /// The GPUI app's one inset from a column's edge to its content: what the status bar and, without the one distance,
+    /// the title rows' glyphs stand on. The terminal's text is `surfaceInset + terminalPad` in.
     static let edgeInset: CGFloat = 12
     /// The terminal's grid padding (`MetalRenderer.padding`): one step in from its card's edge, clear of the card's corner.
     /// The GPUI app keeps 4, which reads as a second line drawn beside the card's edge.
@@ -33,8 +35,6 @@ enum Chrome {
     static let afterCollapse: CGFloat = 8
     /// The panel toggle's distance from the window's right edge: its glyph ends on the 12 pt edge.
     static let panelToggleRight: CGFloat = edgeInset - (hit - glyph) / 2
-    /// What the toggle takes from the row it floats over.
-    static let panelToggleSlot: CGFloat = panelToggleRight + hit
     /// The terminal row's padding beside an open sidebar and an open panel, and at an edge with neither
     /// lights nor toggle. Beside the sidebar it is the grid's: the breadcrumb's own pad is as wide as the card's inset, so
     /// its first part stands over the terminal's first column.

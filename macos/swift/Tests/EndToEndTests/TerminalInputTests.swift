@@ -103,7 +103,7 @@ extension EndToEnd {
             app.expect(await app.pasteboard() == address, "Copy Link copied the address")
             app.expect(await app.reply("notice chip"), contains: "Copied")
 
-            // ⌘-click in the 4 pt padding left of the link's first cell: nothing is opened (`launches` lists what would be).
+            // ⌘-click in the 8 pt padding left of the link's first cell: nothing is opened (`launches` lists what would be).
             await app.send(["click \(Int(frame.minX) + 1) \(Int(cell.y)) cmd"])
             let none = await app.reply("launches")
             app.expect(!none.contains(address), "nothing opened from the padding:\n\(none)")

@@ -9,11 +9,13 @@ struct WindowFacts: Equatable {
     var isFullScreen = false
     /// From the window's left edge; the lights' span is measured because later macOS versions draw them larger.
     var lightsEnd = Chrome.lightsX + Chrome.assumedLightsSpan
+    /// The one distance the window's cards keep (`ColumnMargins.edge`), when it has one; the root view fills it in.
+    var edge: CGFloat?
 
     /// The collapse button starts here: after the lights, and where it is at least `collapseX`. Without lights
-    /// it mirrors the panel toggle, its glyph on the 12 pt edge.
+    /// it mirrors the panel toggle: on the sidebar card's edge with the one distance, else its glyph on the 12 pt edge.
     var collapseX: CGFloat {
-        isFullScreen ? Chrome.panelToggleRight : max(Chrome.collapseX, lightsEnd + Chrome.afterLights)
+        isFullScreen ? edge ?? Chrome.panelToggleRight : max(Chrome.collapseX, lightsEnd + Chrome.afterLights)
     }
     /// What the button takes from a row it sits over, and the gap after it.
     var collapseSlot: CGFloat { collapseX + Chrome.hit + Chrome.afterCollapse }

@@ -45,7 +45,7 @@ public struct WorkspaceRootView: View {
     public var body: some View {
         let look = dress.look
         WindowBody(
-            hub: hub, widths: $widths, facts: facts,
+            hub: hub, widths: $widths, facts: WindowFacts(isFullScreen: facts.isFullScreen, lightsEnd: facts.lightsEnd, edge: look.margins.edge),
             sidebarSlide: sidebarSlide, panelSlide: panelSlide, drag: $drag, animates: !reduceMotion
         )
         .background(WindowBackdrop())

@@ -1,7 +1,7 @@
 // The terminal's column: its colour from the title row down, the title row across the top and the terminal area
-// as a rounded surface below it, inset 8 pt from the column's sides and bottom so the grid's text (4 pt of
-// padding) stands on the window's 12 pt edge and lines up with the traffic lights. The inset also keeps a program
-// that paints every cell clear of the window's own corners. The surface is clipped, never sized, while a column
+// as a rounded surface below it, inset 8 pt from the column's sides and bottom; the grid's text stands another 8 pt
+// inside it (`MetalRenderer.padding`), one step from the card's edge. The inset also keeps a program that paints
+// every cell clear of the window's own corners. The surface is clipped, never sized, while a column
 // slides over it. An open diff or file of the right panel takes the title row and the surface in turn
 // (`TerminalStage`, `TitleSlot`); the panes stay alive under it.
 

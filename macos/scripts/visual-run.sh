@@ -42,8 +42,9 @@ sleep 5
 g "onboarding close" "resize 1320 820" "reduce-transparency on" > /dev/null
 s "size 1320x820" "reduce-transparency on" "panel" > /dev/null
 # shellcheck disable=SC2054 # the commas are in the values visual-compare.py parses (`722,84`)
-# Swift's shot is the pane as drawn: its padding (4 pt, 8 px at scale 2: `MetalRenderer.padding`) around the grid, which GPUI's crop leaves out.
-# The size is Swift's grid (its `state`), whole cells of 16.8 x 36; the ruler scene shows GPUI's grid is the same.
+# Swift's shot is the pane as drawn: its padding (8 pt, 16 px at scale 2: `MetalRenderer.padding`) around the grid, which GPUI's crop leaves out.
+# The size is Swift's grid (its `state`), whole cells of 16.8 x 36. GPUI pads its grid 4 pt, so in a window of the same size its
+# grid is a column wider: the comparison covers the columns both have.
 grid="$(s state | sed -n 's/^grid=\([0-9]*\)x\([0-9]*\) .*/\1 \2/p' | head -1)"
 read -r cols rows <<< "$grid"
 size="$(python3 -c "print(f'{round($cols * 16.8)},{$rows * 36}')")"
@@ -58,11 +59,11 @@ scene() { # <name> <prefix>: the scene in both, then a shot of each
 # search of 4 px around the nominal 722,84; every scene is then compared there with no search.
 scene ruler locate
 shift="$(python3 "$here/visual-compare.py" compare locate-ruler "$ctl_g/locate-ruler.png" "$ctl_s/locate-ruler.png" --out "$scratch/locate" \
-  --origin 722,84 --size "$size" --cell 16.8,36 --swift-origin 8,8 --search 4 | python3 -c 'import json,sys; print(*json.load(sys.stdin)["shift"])')"
+  --origin 722,84 --size "$size" --cell 16.8,36 --swift-origin 16,16 --search 4 | python3 -c 'import json,sys; print(*json.load(sys.stdin)["shift"])')"
 read -r sx sy <<< "$shift"; ox=$(( 722 + sx )) oy=$(( 84 + sy ))
 echo "GPUI grid at ${ox},${oy}"
 # shellcheck disable=SC2054 # the commas are inside the values (x,y pairs), not between elements
-GRID=(--origin "$ox,$oy" --size "$size" --cell 16.8,36 --swift-origin 8,8)
+GRID=(--origin "$ox,$oy" --size "$size" --cell 16.8,36 --swift-origin 16,16)
 
 for mode in dark light; do
   g "appearance $mode" > /dev/null; s "appearance $mode" > /dev/null; sleep 1.5
@@ -76,7 +77,7 @@ for mode in dark light; do
   g "key cmd-f" > /dev/null; g "text line 18" > /dev/null; s "find line 18" > /dev/null; s "key right" > /dev/null; sleep 1
   g "frames 2" > /dev/null; s "frames 2" > /dev/null
   g "shot g$mode-find" > /dev/null; s "shot $ctl_s/g$mode-find.png" > /dev/null
-  python3 "$here/visual-compare.py" compare "$mode-find" "$ctl_g/g$mode-find.png" "$ctl_s/g$mode-find.png" --out "$out" --origin "$ox,$(( oy + 144 ))" --size "${size%,*},$(( rows * 36 - 144 ))" --cell 16.8,36 --swift-origin 8,152 "${REG[@]}" --scene find --first-row 4 > /dev/null
+  python3 "$here/visual-compare.py" compare "$mode-find" "$ctl_g/g$mode-find.png" "$ctl_s/g$mode-find.png" --out "$out" --origin "$ox,$(( oy + 144 ))" --size "${size%,*},$(( rows * 36 - 144 ))" --cell 16.8,36 --swift-origin 16,160 "${REG[@]}" --scene find --first-row 4 > /dev/null
   s "window-shot $ctl_s/g$mode-find-window.png" > /dev/null
   python3 "$here/visual-compare.py" compare "$mode-find-bar" "$ctl_g/g$mode-find.png" "$ctl_s/g$mode-find-window.png" --out "$out" --origin 1750,84 --size 890,108 --cell 16,16 --swift-origin 1750,84 > /dev/null
   g "key escape" > /dev/null; s "key esc" > /dev/null
@@ -117,7 +118,7 @@ for mode in dark light; do
   read -r zc zr zw zh <<< "$zoomed"
   scene text "z$mode"
   python3 "$here/visual-compare.py" compare "$mode-zoom" "$ctl_g/z$mode-text.png" "$ctl_s/z$mode-text.png" --out "$out" --origin "$ox,$oy" \
-    --size "$(python3 -c "print(f'{round($zc * $zw)},{$zr * $zh}')")" --cell "$zw,$zh" --swift-origin 8,8 "${REG[@]}" --scene text > /dev/null
+    --size "$(python3 -c "print(f'{round($zc * $zw)},{$zr * $zh}')")" --cell "$zw,$zh" --swift-origin 16,16 "${REG[@]}" --scene text > /dev/null
   g "key cmd-0" > /dev/null; s "key cmd-0" > /dev/null; sleep 2
 
   # A selection from the left of row 3, column 5 to the right of row 5, column 20 (GPUI by the mouse at the same cells).

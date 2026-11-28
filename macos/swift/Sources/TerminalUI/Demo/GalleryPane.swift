@@ -8,9 +8,10 @@ struct GalleryPane: View {
     let model: GalleryModel
     @Environment(\.tokens) private var tokens
 
-    /// The sample grid: 24 rows of 18 pt, 4 pt from the top and left (`TERMINAL_PAD`).
+    /// The sample grid: 24 rows of 18 pt, the terminal's own padding from the top and left (`MetalRenderer.padding`, which
+    /// this target cannot name).
     private static let cellHeight: CGFloat = 18
-    private static let pad: CGFloat = 4
+    private static let pad: CGFloat = 8
 
     var body: some View {
         let geometry = BlockGeometry(rows: 24, cellHeight: Self.cellHeight, top: Self.pad, gutter: Self.pad)

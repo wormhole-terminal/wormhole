@@ -35,12 +35,16 @@ from pathlib import Path
 
 SOURCES = Path(__file__).resolve().parent.parent / "swift" / "Sources"
 GRID = 4
+# Two positions the app printed to a hundredth are one line when they differ by no more than the rounding can.
+SAME = 0.02
 # The census counts what spaces things: a width of a window or a column is no spacing, a value under one is a share.
 SPACING = (1, 64)
 # What draws no screen of the app: samples, previews, the driving tools, generated bindings, the scales themselves.
 SKIPPED = re.compile(r"(^|/)(StudioUI|Driving|Previews|Samples|WormholeBindings|UniFFISource|Scale)(/|$)")
 CONSTANT = re.compile(r"\b(?:static\s+)?(?:let|var)\s+\w+\s*:\s*CGFloat\s*=\s*(-?\d+(?:\.\d+)?)\s*$")
-WRITTEN = re.compile(r"\.(?:padding|frame|offset)\([^()\n]*?[:(,]\s*(-?\d+(?:\.\d+)?)\s*[,)]|\bspacing:\s*(-?\d+(?:\.\d+)?)\s*[,)]")
+# A call that takes lengths, and each number among its arguments (`.padding(8)`, `.frame(width: 4, height: 8)`).
+CALL = re.compile(r"\.(?:padding|frame|offset)\(([^()\n]*)\)|\bspacing:\s*(-?\d+(?:\.\d+)?)\s*[,)]")
+ARGUMENT = re.compile(r"(?:^|[:,])\s*(-?\d+(?:\.\d+)?)\s*(?=,|$)")
 
 
 class Frame:
@@ -65,7 +69,7 @@ def apart(a: tuple[float, float], b: tuple[float, float]) -> float:
 
 def padded(inner: Frame, line: float, axis: str, frames: list[Frame]) -> bool:
     """Whether `inner` lies in a frame that has an edge on `line`."""
-    return any(outer is not inner and outer.holds(inner) and line in outer.span(axis) for outer in frames)
+    return any(outer is not inner and outer.holds(inner) and min(abs(line - edge) for edge in outer.span(axis)) <= SAME for outer in frames)
 
 
 def number(value: float) -> str:
@@ -101,7 +105,7 @@ def lines(text: str, within: float, scale: float, reach: float, skip: set[str]) 
                         # Padding again: one of them stands inside a frame whose edge is the other's line.
                         if padded(a, pb, axis, frames) or padded(b, pa, axis, frames):
                             continue
-                        if 0 < abs(pa - pb) < within:
+                        if SAME < abs(pa - pb) < within:
                             (low, low_name), (high, high_name) = sorted([(pa, f"{a.name} {side_a}"), (pb, f"{b.name} {side_b}")])
                             misses[(low, high)][0].add(low_name)
                             misses[(low, high)][1].add(high_name)
@@ -127,7 +131,9 @@ def census(show_files: bool) -> int:
             continue
         for at, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             code = line.split("//")[0]
-            values = [m.group(1) for m in CONSTANT.finditer(code)] + [a or b for a, b in WRITTEN.findall(code)]
+            values = [m.group(1) for m in CONSTANT.finditer(code)]
+            for arguments, spacing in CALL.findall(code):
+                values += [spacing] if spacing else ARGUMENT.findall(arguments)
             for value in values:
                 if SPACING[0] <= abs(float(value)) <= SPACING[1]:
                     places[abs(float(value))].append(f"{rel}:{at}")
