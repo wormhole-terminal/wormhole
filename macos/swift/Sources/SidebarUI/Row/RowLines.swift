@@ -13,6 +13,9 @@ struct RowLines: View {
     /// The pointer is over the row: a × takes the end of the first line, so a long name fades out before it.
     let hovering: Bool
     let rename: RowRename?
+    /// Whether the selection colours the row's text and marks. On Liquid Glass it does not: the picked row is told by its
+    /// glass, and its text stays the text's own colour.
+    var tinted = true
     @Environment(\.tokens) private var tokens
     @Environment(\.sidebarMetrics) private var metrics
     @Environment(\.sidebarLook) private var look
@@ -21,17 +24,19 @@ struct RowLines: View {
     @State private var detailCut = false
 
     private var terminal: TerminalSummary { row.terminal }
+    /// The selection as the colours see it.
+    private var washed: Bool { isSelected && tinted }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: Space._2) {
                 name
                 if terminal.isPinned {
-                    RowMark(icon: .pin, isSelected: isSelected).inspectSite("row.pin").motionTransition(.scale(scale: 0.4).combined(with: .opacity))
+                    RowMark(icon: .pin, isSelected: washed).inspectSite("row.pin").motionTransition(.scale(scale: 0.4).combined(with: .opacity))
                 }
-                if terminal.isAgentHidden { RowMark(icon: .lock, isSelected: isSelected, tip: SidebarText.hiddenFromAgents).inspectSite("row.lock") }
+                if terminal.isAgentHidden { RowMark(icon: .lock, isSelected: washed, tip: SidebarText.hiddenFromAgents).inspectSite("row.lock") }
                 if let main = terminal.worktreeOf {
-                    RowMark(icon: .gitFork, isSelected: isSelected, tip: SidebarText.worktree(terminal.title, of: main, at: terminal.folder))
+                    RowMark(icon: .gitFork, isSelected: washed, tip: SidebarText.worktree(terminal.title, of: main, at: terminal.folder))
                         .inspectSite("row.worktree")
                 }
                 Spacer(minLength: 0)
@@ -39,7 +44,7 @@ struct RowLines: View {
             }
             .frame(height: RowGeometry.nameLine)
             if metrics.density.twoLines {
-                SecondLineView(line: row.secondLine, isSelected: isSelected, rolls: look.statusMotion == .lineRoll, cut: $detailCut)
+                SecondLineView(line: row.secondLine, isSelected: washed, rolls: look.statusMotion == .lineRoll, cut: $detailCut)
             }
         }
         .help(nameCut || detailCut ? SidebarText.cut(terminal.title, place: terminal.folder, detail: row.secondLine.text) : "")
@@ -53,7 +58,7 @@ struct RowLines: View {
         } else {
             NameText(
                 name: terminal.title, font: tokens.font(.body).weight(isSelected || terminal.unread ? .semibold : .medium),
-                color: isSelected ? tokens.sidebarRowSelectedText : tokens.textPrimary, reserve: hovering ? RowGeometry.closeRoom : 0,
+                color: washed ? tokens.sidebarRowSelectedText : tokens.textPrimary, reserve: hovering ? RowGeometry.closeRoom : 0,
                 cut: $nameCut)
         }
     }
@@ -62,7 +67,7 @@ struct RowLines: View {
         if showsHints, let number = row.number {
             Keycap(text: "⌘\(number)").transition(.opacity)
         } else {
-            RowDetails(terminal: terminal, marks: row.splitMarks, isSelected: isSelected).opacity(hovering ? 0 : 1)
+            RowDetails(terminal: terminal, marks: row.splitMarks, isSelected: washed).opacity(hovering ? 0 : 1)
         }
     }
 }

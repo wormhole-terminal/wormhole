@@ -2,6 +2,8 @@
 // card of its own (`solo`): the card takes the selection's tint and the hover, the row draws neither. In a group's card
 // (or a split's) the row is a rounded stretch with its own. The pointer shows the × at the line's end; ⌘ held shows
 // the keycap; a split's line runs behind the tile; a status change washes the row when the person chose that.
+// On Liquid Glass the picked row is a brighter, raised piece of glass, alone or in a group's card, and nothing of it is
+// tinted: the lift says which one is on screen (the owner's pick of 2026-11-28, variant C of the row studies).
 
 import DesignSystem
 import SwiftUI
@@ -27,6 +29,8 @@ struct TerminalRowView: View {
     private var terminal: TerminalSummary { row.terminal }
     private var inset: CGFloat { metrics.rowInset + (solo ? metrics.cardPad : 0) }
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: solo ? metrics.cardRadius : metrics.rowRadius) }
+    /// The picked row on Liquid Glass.
+    private var glassPick: Bool { glass && isSelected }
 
     var body: some View {
         if lifted { liftedFace } else { interactive }
@@ -47,7 +51,7 @@ struct TerminalRowView: View {
             Button { context.open(terminal.id) } label: { content }
                 .buttonStyle(.plain)
             if hovering && !showsHints && context.renaming != .terminal(terminal.id) {
-                CloseButton(isSelected: isSelected) { context.closeTerminal(terminal.id) }
+                CloseButton(isSelected: isSelected && !glass) { context.closeTerminal(terminal.id) }
                     .padding(.top, RowGeometry.closeTop).padding(.trailing, inset - (RowGeometry.closeBox - Metric.glyph) / 2)
                     .transition(.opacity)
             }
@@ -55,11 +59,13 @@ struct TerminalRowView: View {
         // The card's hairline takes room of its own, as the GPUI card's border does: a lone card is 48 + 2 high.
         .padding(solo ? tokens.metrics.borderWidth : 0)
         .background {
-            if glass && solo { shape.fill(.clear).glassEffect(.regular, in: shape) }
+            // In a group's card the picked row gets a glass of its own; alone, its card's.
+            if glass && (solo || isSelected) { shape.fill(.clear).glassEffect(.regular, in: shape) }
             shape.fill(fill)
             if let part = row.splitMarks.bracket { SplitLine(part: part, x: inset + metrics.tile / 2) }
         }
-        .overlay { if solo { shape.strokeBorder(isSelected ? tokens.sidebarRowSelected : tokens.cardEdge, lineWidth: tokens.metrics.borderWidth) } }
+        // The picked glass has its own rim.
+        .overlay { if solo && !glassPick { shape.strokeBorder(isSelected ? tokens.sidebarRowSelected : tokens.cardEdge, lineWidth: tokens.metrics.borderWidth) } }
         .overlay { StatusWash(state: tileState, count: reduceMotion ? 0 : context.shifts[terminal.id]?.count ?? 0, enabled: look.statusMotion == .wash, shape: shape) }
         .keyboardFocusRing(keyed == .row(terminal.id), radius: Radius.row)
         .overlay { if let flash = context.flash, flash.id == terminal.id { RowFlash(shape: shape).id(flash.generation) } }
@@ -87,7 +93,10 @@ struct TerminalRowView: View {
 
     /// The card's own fill when alone; the row's when it stands in a group's card (whose fill shows through).
     private var fill: Color {
-        if isSelected { return tokens.sidebarRowSelected }
+        // What a segmented control's chosen segment is filled with (white on a light theme, a strong light veil on a dark
+        // one): over the glass it makes the picked row the brightest surface of the list, as the segment is of its control.
+        // It gets a token of its own if this look stays.
+        if isSelected { return glass ? tokens.controlSelected : tokens.sidebarRowSelected }
         if hovering { return tokens.stateHover }
         return solo && !glass ? tokens.card : .clear
     }
@@ -95,9 +104,9 @@ struct TerminalRowView: View {
     private var content: some View {
         HStack(spacing: metrics.tileGap) {
             StatusTile(state: tileState, agent: terminal.agent, size: metrics.tile, phase: StatusTile.phase(of: terminal.id),
-                       surface: isSelected ? tokens.sidebarRowSelected : tokens.sidebarBackground)
+                       surface: isSelected ? (glass ? tokens.controlSelected : tokens.sidebarRowSelected) : tokens.sidebarBackground)
                 .statusFlare(context.shifts[terminal.id], tile: metrics.tile)
-            RowLines(row: row, isSelected: isSelected, hovering: hovering, rename: rename)
+            RowLines(row: row, isSelected: isSelected, hovering: hovering, rename: rename, tinted: !glass)
         }
         .padding(.horizontal, inset)
         .padding(.vertical, metrics.density.twoLines ? Space._1 : 0)
