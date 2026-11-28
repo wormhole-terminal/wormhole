@@ -20,8 +20,8 @@ final class SplitOpeningTracker {
         func ended(at now: Date) -> Bool { now.timeIntervalSince(began) >= opening.duration }
     }
 
-    /// What the last layout change was: an opening that plays, one that is cut (Reduce Motion, the Motion feature off, or the
-    /// layout only following the area's size), or neither.
+    /// What the last layout change was: an opening that plays, one that is cut (Reduce Motion, the Motion feature off, the
+    /// layout only following the area's size, or another terminal's panes taking the area), or neither.
     enum Change {
         case none, cut, plays(Playing)
 
@@ -73,6 +73,13 @@ final class SplitOpeningTracker {
         // The same pane coming again later (it left the split and was dropped back) is a drop, not this split.
         let asked = split == weighed ? nil : split
         weighed = split
+        // Another terminal's panes, none of which was on screen (the sidebar picked it): shown at once, as the GPUI app
+        // shows it. Under the layout's motion the terminal that left faded out while the one that came faded in, and for
+        // a third of a second two terminals' text lay over each other.
+        if let before, !before.order.contains(where: panes.order.contains) {
+            change = .cut
+            return change
+        }
         guard let motion, let before, before.zoomed == nil, panes.zoomed == nil else { return change }
         let came = panes.unzoomed.map(\.id).filter { id in !before.unzoomed.contains { $0.id == id } }
         guard came.count == 1, let new = came.first, new == asked, panes.unzoomed.count == before.unzoomed.count + 1,

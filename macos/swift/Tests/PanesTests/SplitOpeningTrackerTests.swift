@@ -32,6 +32,19 @@ final class SplitOpeningTrackerTests: XCTestCase {
         guard case .none = tracker.observe(lone, motion: Always(), plays: true, split: 2) else { return XCTFail("a pane left") }
     }
 
+    /// A pick in the sidebar puts another terminal's panes in the area: nothing that was on screen stays, so nothing moves or fades.
+    func testAnotherTerminalsPanesAreCutAndAPaneThatStaysIsNot() {
+        let other = PanesState(shown: [PanePlace(7, PaneRect(0, 0, 100, 50))], focused: 7)
+        let othersSplit = PanesState(shown: [PanePlace(8, PaneRect(0, 0, 50, 50)), PanePlace(9, PaneRect(50, 0, 50, 50))], focused: 8)
+        let tracker = SplitOpeningTracker()
+        _ = tracker.observe(lone, motion: Always(), plays: true, split: nil)
+        XCTAssertTrue(tracker.observe(other, motion: Always(), plays: true, split: nil).isCut, "one terminal for another")
+        XCTAssertTrue(tracker.observe(othersSplit, motion: Always(), plays: true, split: nil).isCut, "a terminal for another's split")
+        XCTAssertTrue(tracker.observe(two, motion: Always(), plays: true, split: nil).isCut, "a split for another's split")
+        // Pane 1 stays while 2 leaves: the layout's own motion, not a cut.
+        XCTAssertFalse(tracker.observe(lone, motion: Always(), plays: true, split: nil).isCut)
+    }
+
     func testWithMotionOffTheSplitIsCutAndWithoutTheCoreNothingIsAsked() {
         let tracker = SplitOpeningTracker()
         _ = tracker.observe(lone, motion: Always(), plays: false, split: nil)
