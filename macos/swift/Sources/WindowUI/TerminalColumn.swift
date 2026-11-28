@@ -27,6 +27,7 @@ struct TerminalColumn: View {
 
     var body: some View {
         let cover = hub.panel.cover
+        let paneCards = look.splitGaps && hub.state.panes.isSplit && cover == nil
         VStack(spacing: 0) {
             PanesUI.TitleSlot {
                 CentreTitle(hub: hub)
@@ -55,7 +56,10 @@ struct TerminalColumn: View {
                 cover == nil ? nil : PanelCoverView(controller: hub.panel).environment(\.fileIcons, PanelBody.icons)
             }
             // At the window's opacity, as the terminal's own background is (GPUI paints the pane translucent over the blur).
-            .background(look.surface(colours.terminalSurface))
+            // A split with gaps is its panes' own cards (`PaneFrame`): the gaps between them show the column's fill, as
+            // the gaps between the window's other cards do, and not a card lying behind them.
+            .background { if !paneCards { look.surface(colours.terminalSurface) } }
+            .environment(\.paneBacking, look.surface(colours.terminalSurface))
             .overlay { NoticeChipHost(center: hub.notices) }
             .clipShape(RoundedRectangle(cornerRadius: colours.radiusLarge))
             // Named for inspect mode, so a measurement of the window has the card the title row and the columns stand around.
