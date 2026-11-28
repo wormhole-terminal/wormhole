@@ -13,7 +13,9 @@ struct MoreMenu: View {
 
     var body: some View {
         let facts = plan.facts
-        Menu {
+        // The shared button, whose whole 28 pt square takes the press: a bare glyph under a plain button style is pressed
+        // only on its three dots, and a press beside them fell through to the row's drag area and moved the window.
+        IconMenuButton(symbol: "ellipsis", label: more(plan)) {
             if plan.draws(.openIn), let folder = facts.folder {
                 let open = OpenInMenu(folder: folder, backend: backend)
                 Section(PanesText.openFolderIn) {
@@ -27,13 +29,8 @@ struct MoreMenu: View {
                 Button(PanesText.splitRight) { actions.split(.row) }.disabled(!actions.canSplit(.row))
                 Button(PanesText.splitDown) { actions.split(.column) }.disabled(!actions.canSplit(.column))
             }
-        } label: {
-            Image(systemName: "ellipsis").font(.system(size: Metric.titleGlyph))
-                .frame(width: Metric.titleControl, height: Metric.titleControl)
         }
-        .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden)
-        .frame(width: Metric.hitMin, height: Metric.hitMin)
-        .help(more(plan)).accessibilityLabel(more(plan))
+        .inTitleRow()
     }
 
     private func more(_ plan: TitlePlan) -> String {

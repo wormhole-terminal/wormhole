@@ -34,7 +34,8 @@ struct PortChips: View {
                 Button(Ports.label(port)) { TitleClicks.openPort(port) }
             }
         } label: {
-            ExtraChip(text: "+\(rest.count)", filled: false)
+            // The chip has no fill: without a shape of its own only its text takes the press, and the row's drag area the rest.
+            ExtraChip(text: "+\(rest.count)", filled: false).contentShape(Rectangle())
         }
         .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
         .help(Ports.moreWords(rest)).accessibilityLabel(Ports.moreWords(rest))

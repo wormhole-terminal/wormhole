@@ -35,6 +35,9 @@ public struct IconMenuButton<Glyph: View, Items: View>: View {
     /// A row's 22 pt face with a 14 pt glyph (`in_row`).
     public func inRow() -> Self { with { $0.face = .row } }
 
+    /// The title rows' 24 pt face with a 16 pt glyph (`in_title_row`).
+    public func inTitleRow() -> Self { with { $0.face = .titleRow } }
+
     /// A chevron beside a button: a face `width` wide and the hit's height, with a 12 pt glyph (`narrow`).
     public func narrow(_ width: CGFloat) -> Self { with { $0.narrowWidth = width } }
 
