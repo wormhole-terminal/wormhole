@@ -44,6 +44,22 @@ struct SidebarSectionView: View {
         .animation(look.foldMotion == "classic" && !reduceMotion ? SidebarMotion.fold : nil, value: head.isFolded)
     }
 
+    /// The list's cards, each with a key that stays its own: a group's section as the core keys it, and a run of terminals
+    /// in no group cut into its cards, each keyed by its first terminal. The core keys a run by where it starts, so a run
+    /// that lost its first terminal to a new group, or was moved, was a new run to SwiftUI: every card of it was taken out
+    /// and faded in again, though none of them had changed.
+    nonisolated static func cards(in sections: [SidebarSection]) -> [SidebarSection] {
+        sections.flatMap { section -> [SidebarSection] in
+            guard section.head == nil else { return [section] }
+            return cards(of: section.rows).map { rows in
+                var card = section
+                card.id = "card-\(rows[0].id)"
+                card.rows = rows
+                return card
+            }
+        }
+    }
+
     /// One card per terminal in no group, but the members of a split that sit together in one.
     nonisolated static func cards(of rows: [SidebarRow]) -> [[SidebarRow]] {
         var cards: [[SidebarRow]] = []

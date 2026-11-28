@@ -99,7 +99,7 @@ public struct SidebarView: View {
         return ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    ForEach(sections) { section in
+                    ForEach(SidebarSectionView.cards(in: sections)) { section in
                         SidebarSectionView(section: section, context: context)
                     }
                     if let band { ExampleBandView(band: band, context: context) }
