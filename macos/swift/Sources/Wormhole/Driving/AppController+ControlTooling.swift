@@ -65,7 +65,13 @@ extension AppController {
             let point = injector.location(numbers[0], numbers[1], in: window)
             // The views the pointer reaches there, deepest first, then what VoiceOver finds there.
             let views = sequence(first: injector.view(at: point, in: window), next: { $0?.superview }).prefix(6).compactMap { $0 }
-            reply("views: " + views.map { "\(type(of: $0))" }.joined(separator: " < ") + "\n"
+            // Each with its frame from the content's top left, fractions kept: a view that lies between two pixels is blurred.
+            let height = window.contentView?.bounds.height ?? 0
+            let frames = views.map { view -> String in
+                let frame = view.convert(view.bounds, to: nil)
+                return "\(type(of: view)) \(Self.points(frame.minX)),\(Self.points(height - frame.maxY)) \(Self.points(frame.width))×\(Self.points(frame.height))"
+            }
+            reply("views: " + frames.joined(separator: " < ") + "\n"
                 + AccessibilityDump.at(point, in: window, levels: numbers.count > 2 ? Int(numbers[2]) : 3))
         case "hosts-list", "host-kill":
             let backend = AuxBackends(app: self).hosts()
@@ -75,6 +81,11 @@ extension AppController {
         default: return false
         }
         return true
+    }
+
+    /// A length in points as a control reply prints it: whole where it is whole, else to a hundredth.
+    static func points(_ value: CGFloat) -> String {
+        value == value.rounded() ? String(Int(value)) : String(format: "%.2f", value)
     }
 
     /// GPUI's `wait-idle`: until no terminal of this window is drawing and the window draws the same picture three looks

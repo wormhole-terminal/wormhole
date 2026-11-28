@@ -23,7 +23,7 @@ extension AppController {
                 .filter { words.isEmpty || $0.site.id == words[0] }
                 .map { (id: $0.site.id, rect: Self.topLeft(content.convert($0.frame, from: nil), in: content)) }
                 .sorted { ($0.rect.minY, $0.rect.minX) < ($1.rect.minY, $1.rect.minX) }
-                .map { "marked \($0.id) \(Int($0.rect.minX)) \(Int($0.rect.minY)) \(Int($0.rect.width)) \(Int($0.rect.height))" }
+                .map { "marked \($0.id) \(Self.points($0.rect.minX)) \(Self.points($0.rect.minY)) \(Self.points($0.rect.width)) \(Self.points($0.rect.height))" }
             reply((["marked n=\(lines.count)\(Inspection.shared.isOn ? "" : " (inspect mode is off: inspect on)")"] + lines).joined(separator: "\n"))
             return true
         }

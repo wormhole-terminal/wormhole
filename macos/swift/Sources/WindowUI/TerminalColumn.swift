@@ -58,6 +58,8 @@ struct TerminalColumn: View {
             .background(look.surface(colours.terminalSurface))
             .overlay { NoticeChipHost(center: hub.notices) }
             .clipShape(RoundedRectangle(cornerRadius: colours.radiusLarge))
+            // Named for inspect mode, so a measurement of the window has the card the title row and the columns stand around.
+            .inspectSite("terminal.card")
             .padding([.horizontal, .bottom], Chrome.surfaceInset)
         }
         .background(look.columnSurface(colours.terminal, colours))
