@@ -8,18 +8,23 @@ import WordsModel
 import WorkspaceModel
 
 extension WindowBody {
-    /// `top` is where the handle starts: under the title rows where a button stands on the column's edge.
-    func handle(_ edge: PaneLayout.Edge, at x: CGFloat, top: CGFloat, window: CGFloat, fit: ColumnFit) -> some View {
+    /// `gap` is the one distance the cards keep, when the window has one: the handle is then the gap between the column's
+    /// card and the terminal's (the column's card ends on the column's edge), from under the title rows, where a button
+    /// stands on that edge, to the cards' bottom.
+    func handle(_ edge: PaneLayout.Edge, at x: CGFloat, gap: CGFloat?, window: CGFloat, fit: ColumnFit) -> some View {
         let isSidebar = edge == .sidebar
         let width = isSidebar ? fit.sidebarWidth : fit.panelWidth
+        let middle = x + (gap ?? 0) / 2 * (isSidebar ? 1 : -1)
         return ColumnHandle(
             label: isSidebar ? Words.text("window-resize-sidebar", fallback: "Resize sidebar") : Words.text("window-resize-panel", fallback: "Resize panel"), width: width,
             drag: { move(edge, pointer: $0, window: window, from: width) },
             reset: { reset(edge) },
-            step: { delta in set(edge, width: width + (isSidebar ? delta : -delta), window: window) }
+            step: { delta in set(edge, width: width + (isSidebar ? delta : -delta), window: window) },
+            inGap: gap != nil
         )
-        .padding(.top, top)
-        .offset(x: x - Chrome.resizeHandle / 2)
+        .padding(.top, gap == nil ? 0 : Chrome.titleHeight)
+        .padding(.bottom, gap ?? 0)
+        .offset(x: middle - Chrome.resizeHandle / 2)
     }
 
     private func reset(_ edge: PaneLayout.Edge) {

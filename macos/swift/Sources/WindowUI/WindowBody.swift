@@ -135,15 +135,15 @@ struct WindowBody: View {
     /// The hairlines and the handles over them, along a column that is in.
     @ViewBuilder private func edges(_ frames: PaneFrames, window: CGFloat, fit: ColumnFit) -> some View {
         // With the one distance the + and the first tab stand on their column's edge (`TitlePads`): the handles start under
-        // the title rows, so those buttons' whole faces take the press and not the grip.
-        let top = look.margins.edge == nil ? 0 : Chrome.titleHeight
+        // the title rows, so those buttons' whole faces take the press and not the grip, and lie in the gap beside the edge.
+        let gap = look.margins.edge
         if let edge = frames.sidebarEdge {
             if frames.ruleWidth > 0 { colours.divider.frame(width: frames.ruleWidth).offset(x: edge) }
-            handle(.sidebar, at: edge, top: top, window: window, fit: fit)
+            handle(.sidebar, at: edge, gap: gap, window: window, fit: fit)
         }
         if let edge = frames.panelEdge {
             if frames.ruleWidth > 0 { colours.divider.frame(width: frames.ruleWidth).offset(x: edge - frames.ruleWidth) }
-            handle(.panel, at: edge, top: top, window: window, fit: fit)
+            handle(.panel, at: edge, gap: gap, window: window, fit: fit)
         }
     }
 

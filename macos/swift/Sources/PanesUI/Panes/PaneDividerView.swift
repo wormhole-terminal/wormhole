@@ -11,6 +11,26 @@ import WorkspaceModel
 
 enum DividerLook { case rest, hot, dragging }
 
+/// The grabber of an edge that is dragged: a pill across it, `PaneMetrics.grabber` long. The split's dividers draw it, and
+/// the window's column handles where the columns' cards stand a gap apart, so every such edge shows the same thing.
+public struct DividerGrabber: View {
+    let vertical: Bool
+    let thickness: CGFloat
+    let colour: Color
+    @Environment(\.tokens) private var tokens
+
+    /// A grabber of an edge that runs top to bottom (`vertical`) or across, `thickness` wide across the edge.
+    public init(vertical: Bool, thickness: CGFloat, colour: Color) {
+        (self.vertical, self.thickness, self.colour) = (vertical, thickness, colour)
+    }
+
+    public var body: some View {
+        RoundedRectangle(cornerRadius: tokens.metrics.radiusChip)
+            .fill(colour)
+            .frame(width: vertical ? thickness : PaneMetrics.grabber, height: vertical ? PaneMetrics.grabber : thickness)
+    }
+}
+
 struct PaneDividerView: View {
     let axis: SplitAxis
     let gaps: Bool
@@ -34,12 +54,7 @@ struct PaneDividerView: View {
             // With gaps no hairline is drawn, only the grabber.
             Rectangle().fill(gaps ? .clear : line)
                 .frame(width: vertical ? tokens.metrics.borderWidth : nil, height: vertical ? nil : tokens.metrics.borderWidth)
-            if look != .rest {
-                RoundedRectangle(cornerRadius: tokens.metrics.radiusChip)
-                    .fill(line)
-                    .frame(width: vertical ? thickness : PaneMetrics.grabber, height: vertical ? PaneMetrics.grabber : thickness)
-                    .transition(.opacity)
-            }
+            if look != .rest { DividerGrabber(vertical: vertical, thickness: thickness, colour: line).transition(.opacity) }
         }
         .frame(width: vertical ? thickness : nil, height: vertical ? nil : thickness)
         .marked("column.divider")
