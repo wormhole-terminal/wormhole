@@ -49,7 +49,7 @@ public struct WorkspaceRootView: View {
             sidebarSlide: sidebarSlide, panelSlide: panelSlide, drag: $drag, animates: !reduceMotion
         )
         .background(WindowBackdrop())
-        .background(WindowReader(facts: $facts))
+        .background(WindowReader(facts: $facts, lightsX: look.margins.edge ?? Chrome.lightsX))
         .background(FocusHolder(focus: hub.focus))
         // A new window starts with the keys in its terminal, as the GPUI app's does (SwiftUI would give them to the first list).
         .task { hub.focus.focusTerminal() }

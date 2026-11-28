@@ -22,6 +22,9 @@ import Testing
         #expect(WindowFacts(isFullScreen: true).collapseX == 6)
         // With the one distance it stands on the sidebar card's edge, as the panel toggle does on the panel card's.
         #expect(WindowFacts(isFullScreen: true, edge: 8).collapseX == 8)
+        // The lights start on the card's edge then, and the button keeps its 12 pt after them.
+        #expect(WindowFacts(lightsEnd: 60, edge: 8).collapseX == 72)
+        #expect(WindowFacts(lightsEnd: 68, edge: 8).collapseX == 80)
     }
 
     @Test func panelYieldsFirstThenHides() {
