@@ -20,6 +20,8 @@ struct TerminalHost: NSViewRepresentable {
     var isCurrent: @MainActor () -> Bool = { true }
     /// A pane made after its terminal was shown is in the window now (`Container.arrived`).
     var arrived: @MainActor () -> Void = {}
+    /// A button went down on the terminal (`MetalTerminalView.onPress`).
+    var pressed: @MainActor () -> Void = {}
 
     func makeNSView(context: Context) -> Container {
         let host = Container(overlay: overlay, menu: menu)
@@ -35,6 +37,7 @@ struct TerminalHost: NSViewRepresentable {
         guard isCurrent() else { return }
         guard let wanted = views.view(for: id) else { return host.show(nil) }
         host.show(wanted, takesKeys: { views.takesKeys() })
+        wanted.onPress = pressed
         // The pane is painted at the window's opacity, as every surface is (`WindowLook.surface`).
         wanted.backgroundOpacity = Double(opacity)
     }

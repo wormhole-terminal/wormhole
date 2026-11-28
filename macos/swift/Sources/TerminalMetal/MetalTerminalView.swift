@@ -35,6 +35,8 @@ public final class MetalTerminalView: NSView {
     public var onPointerRow: ((Int?) -> Void)?
     /// Typing, a paste or the wheel: the view is not where the last ⌘↑ / ⌘↓ left it (the block cursor is forgotten).
     public var onInput: (() -> Void)?
+    /// A button went down on the view, which takes the keys with it: the window focuses the pane it is in.
+    public var onPress: (() -> Void)?
     /// Find's bar is open: the matches among the viewport rows are painted after each frame (`+Find`).
     public var findActive = false { didSet { if findActive != oldValue { refreshFound() } } }
     /// Width the grid leaves free on the right for the minimap, which takes the scroll bar's place (`+Minimap`).

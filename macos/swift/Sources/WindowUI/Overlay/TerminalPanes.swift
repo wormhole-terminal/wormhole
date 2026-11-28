@@ -52,7 +52,10 @@ struct TerminalSurface: View {
                     TerminalHost(
                         views: hub.terminals, id: id, overlay: overlay, opacity: look.effectiveOpacity, menu: { hub.actions.terminalMenu(id) },
                         isCurrent: { hub.restarts[id, default: 0] == restart },
-                        arrived: { hub.focus.focusTerminal() })
+                        arrived: { hub.focus.focusTerminal() },
+                        // A press in a pane of a split takes the keys there; the pane is the focused one then, as a press
+                        // on its header makes it. Without this the outline stayed on one pane while another was typed into.
+                        pressed: { if hub.state.selected != id { hub.send(.select(id)) } })
                     TerminalMarks(overlay: overlay, showsMinimap: look.minimap)
                     FoldMarkers(
                         markers: overlay.markers, geometry: overlay.blockGeometry ?? BlockGeometry(rows: 0, cellHeight: 0, gutter: 0),

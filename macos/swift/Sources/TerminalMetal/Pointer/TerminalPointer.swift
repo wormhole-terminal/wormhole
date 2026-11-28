@@ -40,6 +40,7 @@ extension MetalTerminalView {
 
     private func press(_ button: PointerButton, _ event: NSEvent) {
         window?.makeFirstResponder(self)
+        onPress?()
         endComposition()
         let point = location(event)
         pointer.lastPoint = point
