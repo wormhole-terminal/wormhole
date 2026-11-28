@@ -1,7 +1,7 @@
 // A card of the list (`style/rows/card.rs`): the card's fill and hairline edge in the card's corner, and a group's colour
 // washed over it: evenly at `WASH_PEAK`, or, with "Fade group colours", from the peak at the card's left edge down to
-// `WASH_FAR` at `WASH_SPAN` of its width. Without cards (the person turned them off) it draws nothing and only sets the
-// lines in by the sidebar's margin.
+// `WASH_FAR` at `WASH_SPAN` of its width. The hairline edge is drawn on Liquid Glass only. Without cards (the person
+// turned them off) it draws nothing and only sets the lines in by the sidebar's margin.
 
 import DesignSystem
 import SwiftUI
@@ -28,7 +28,8 @@ struct CardSurface<Content: View>: View {
                     if glass { shape.fill(.clear).glassEffect(.regular, in: shape) } else { shape.fill(tokens.card) }
                     if let wash { shape.fill(washStyle(wash)) }
                 }
-                .overlay { shape.strokeBorder(tokens.cardEdge, lineWidth: tokens.metrics.borderWidth) }
+                // Without glass a card is its fill; only the picked row has an outline (`TerminalRowView`).
+                .overlay { if glass { shape.strokeBorder(tokens.cardEdge, lineWidth: tokens.metrics.borderWidth) } }
                 .clipShape(shape)
                 .marked("sidebar.card")
         } else {
