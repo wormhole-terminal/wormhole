@@ -28,7 +28,6 @@ struct GroupSwitcherView: View {
                 ForEach(model.cards) { card in
                     // A pinned group with nothing in it is somewhere to start a terminal: its card has a +.
                     SetCardView(card: card, set: model.sets[card.id], actions: actions, open: { go(.set(card.id)) }, add: card.pinned && card.count == 0 ? addAction(card) : nil)
-                        .nativeContextMenu { model.sets[card.id].groupID.flatMap(actions.groupMenu) }
                 }
                 Divider()
                 footer
@@ -154,6 +153,8 @@ struct SetCardView: View {
         .overlay { shape.strokeBorder(card.current ? tokens.primary.opacity(Self.ring) : tokens.cardEdge, lineWidth: card.current ? tokens.metrics.focusRingWidth : tokens.metrics.borderWidth) }
         .contentShape(shape)
         .onTapGesture(perform: open)
+        // A right-click opens the popover the name opens, as on the group's head in the list.
+        .onSecondaryClick(set.groupID != nil && actions.groupPopover != nil ? { editing = true } : nil)
         .onChange(of: actions.renameAsk?.count) { if let group = set.groupID, group == actions.renameAsk?.group { editing = true } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(PanesText.cardLabel(card.label, count: card.count, current: card.current, alert: card.alert))

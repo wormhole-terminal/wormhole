@@ -1,6 +1,6 @@
 // The list under the keys: ↑ ↓ ← → move the cursor and fold or open groups, ⌥↑ ⌥↓ go to the ends, letters jump by name,
 // Return opens a terminal and gives it the keyboard, Space shows it and keeps the keyboard in the list (browsing); on a
-// group head either folds it (`SidebarWalk` decides each move). ⌃↩ opens the menu of the row or head the keys are on.
+// group head either folds it (`SidebarWalk` decides each move). ⌃↩ opens the menu of the row the keys are on, or the head's popover.
 // Esc ends a drag in flight.
 
 import SwiftUI
@@ -14,11 +14,11 @@ extension SidebarView {
         }
         keysLead = true
         let at = walk.index(of: cursor)
-        // ⌃↩: the menu of the row or head the keys are on (`view::focus`: the list's menu key).
+        // ⌃↩: the menu of the row the keys are on, the popover of the head (`view::focus`: the list's menu key).
         if press.key == .return, press.modifiers.contains(.control), let at {
             switch walk.items[at].stop {
             case .row(let id): link.rowMenu(id, rowFrames.frames[id] ?? .zero)
-            case .group(let id): link.groupMenu(id, rowFrames.heads[id] ?? .zero)
+            case .group(let id): popover = id
             }
             return .handled
         }

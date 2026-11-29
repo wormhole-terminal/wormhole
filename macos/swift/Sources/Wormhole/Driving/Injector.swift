@@ -155,6 +155,8 @@ final class Injector {
             self.menu = menu
             return menu
         }
+        // A view that answers the click with an action of its own (a group's popover) has no menu to keep.
+        if (hit as? SecondaryClickCatcher)?.click() == true { return nil }
         send(.rightMouseDown, point, window)
         send(.rightMouseUp, point, window)
         return nil

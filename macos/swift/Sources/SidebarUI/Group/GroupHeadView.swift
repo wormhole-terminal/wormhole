@@ -2,7 +2,8 @@
 // the folder under it (after the name in Dense); a dot of the group's colour before the name where there is no card to wash;
 // at the right a chevron that turns when the group folds, a + under the pointer, and, folded, its terminals' tiles, their
 // count and a dot while one needs input or failed. A group with nothing in it says "No terminals". The whole head folds
-// and opens it; the name opens the group's popover (its folder shows as a tooltip) and turns into a field to rename it.
+// and opens it; the name and a right-click open the group's popover (its folder shows as a tooltip), and the name turns into
+// a field to rename it.
 // To VoiceOver the head is a container named by the core's words (name, colour, folder, count, open or folded), with what a
 // pointer can press as buttons in it, as GPUI's head is (`groups.rs`): the name ("Edit group …"), the chevron ("Fold group
 // …") and the + ("New terminal in …"), which stays in the tree while VoiceOver runs since it shows only under the pointer.
@@ -63,14 +64,14 @@ struct GroupHeadView: View {
         .onTapGesture { context.send(.toggleGroup(head.id)) }
         .marked("sidebar.band")
         .onHover { hovering = $0 }
-        .ringWhileMenuOpen(hovering: hovering, shape: RoundedRectangle(cornerRadius: Radius.row))
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { context.frames.heads[head.id] = $0 }
         .keyboardFocusRing(keyed == .group(head.id), radius: Radius.row)
         .animation(summaryAnimation, value: head.isFolded)
         .opacity(context.drag.lifts(.group(head.id)) ? DragLift.opacity : 1)
         .dragSource(.group(head.id), hooks: context.drag)
         .dropFrame(.head(head.id))
-        .nativeContextMenu { context.hooks.groupMenu(head.id) }
+        // A right-click opens the popover the name opens, not a menu of the same items: the owner wanted one (2026-11-29).
+        .onSecondaryClick { context.openPopover(head.id) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(head.spoken)
         .accessibilityHint(Words.text("sidebar-group-head-hint", fallback: "Folds or opens the group"))
