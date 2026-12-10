@@ -124,21 +124,19 @@ import Testing
     }
 
     @Test @MainActor func hotkeyDecisionsHoldWithoutTheSystem() throws {
-        var pressed: [HotkeyController.Action] = []
+        var presses = 0
         // A test instance registers nothing with the system, but decides as the real one does.
-        let key = HotkeyController(policy: PlatformPolicy(background: true)) { pressed.append($0) }
-        key.apply(spec: "shift-cmd-space", action: "toggle_app")
+        let key = HotkeyController(policy: PlatformPolicy(background: true)) { presses += 1 }
+        key.apply(spec: "shift-cmd-space")
         #expect(key.shown == "shift-cmd-space" && key.error == nil)
         key.press()
-        #expect(pressed == [.toggleApp])
+        #expect(presses == 1)
         key.pause(true)
         #expect(key.paused && key.shown == "shift-cmd-space", "held off by a recording, still shown as it would be")
         key.pause(false)
-        key.apply(spec: "", action: "quick_panel")
+        key.apply(spec: "")
         #expect(key.shown == nil, "no hotkey set: nothing shown")
-        key.press()
-        #expect(pressed == [.toggleApp, .quickPanel])
-        key.apply(spec: "not a key", action: "quick_panel")
+        key.apply(spec: "not a key")
         #expect(key.error != nil && key.shown == nil)
     }
 }

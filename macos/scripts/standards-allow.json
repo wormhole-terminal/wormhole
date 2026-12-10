@@ -1,5 +1,4 @@
 {
- "any-view Sources/PlatformUI/QuickPanel/QuickPanelController.swift": 2,
  "file-soft Sources/TerminalMetal/MetalRenderer.swift": 1,
  "func-size Sources/SidebarUI/Icons/SVGPath.swift": 1,
  "func-size Sources/TerminalCore/Mock/MockGallery.swift": 1,

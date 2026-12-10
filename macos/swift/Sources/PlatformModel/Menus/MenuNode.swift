@@ -14,7 +14,7 @@ public enum MenuCommand: Hashable, Sendable {
     case openInProfile(Int)
     case moveToProfile(Int)
     case context(ContextAction)
-    /// From the status item, the Dock menu and the quick panel.
+    /// From the status item and the Dock menu.
     case ambient(AmbientCommand)
 }
 

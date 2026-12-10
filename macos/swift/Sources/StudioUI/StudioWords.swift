@@ -125,7 +125,6 @@ enum StudioWords {
     static var gallerySelected: String { text("studio-gallery-uses-selected", "uses the selected token") }
     static var showPalette: String { text("studio-gallery-show-palette", "Show the palette") }
     static var showSheet: String { text("studio-gallery-show-sheet", "Show the shortcut sheet") }
-    static var showQuickPanel: String { text("studio-gallery-show-quick-panel", "Show the quick panel") }
     static var turnCount: String { text("studio-gallery-turn-count", "Turn the counts over") }
     static var countsBeforeAfter: String {
         text("studio-gallery-counts-before-after", "A count turns over by the system’s own transition, which cannot be held half way: before and after.")

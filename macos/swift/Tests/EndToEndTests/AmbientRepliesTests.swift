@@ -1,35 +1,10 @@
 import Foundation
 import Testing
 
-/// The menu bar extra's and the quick panel's rows that act on terminals, run as choosing them would (`ambient-run`, `quick-*`:
-/// a test instance makes no status item and shows no panel; the item drawn and the hotkey stay a person's): a reply typed in
-/// the quick panel reaches the waiting terminal, a project row opens or shows its terminal, a project's action runs only
+/// The menu bar extra's rows that act on a project, run as choosing them would (`ambient-run`: a test instance makes no
+/// status item; the item drawn stays a person's): a project row opens or shows its terminal, a project's action runs only
 /// once the project is trusted.
 extension EndToEnd {
-    @Test("Reply in the quick panel types the answer into the waiting terminal and presses Return")
-    @MainActor func quickPanelReply() async throws {
-        try await Instance.with(shell: .agent("codex")) { app in
-            await app.send(["key cmd-t"])
-            let two = Listing(await app.until("rows") { Listing($0).live.count == 2 })
-            guard let waiting = two.live.first, let other = two.live.last else { return }
-            try await app.report(agent: "codex", event: "PermissionRequest", terminal: waiting, becomes: "needsInput")
-            await app.send(["select \(other)"])
-            // ⌘⏎ on a waiting row opens Reply in place; ⏎ sends it (status_item/quick_panel/mod.rs:3).
-            await app.send(["quick-open"])
-            // The waiting row is the one ⌘⏎ answers: down the list until it does.
-            var said = await app.reply("quick-key cmd-enter")
-            for _ in 0..<6 where !said.contains("answering tab") {
-                await app.send(["quick-key down"])
-                said = await app.reply("quick-key cmd-enter")
-            }
-            app.expect(said, contains: "answering tab \(waiting)")
-            await app.send(["quick-text yes-from-the-panel"])
-            app.expect(await app.reply("quick-key enter"), contains: "not answering")
-            await app.send(["select \(waiting)"])
-            await app.screen(showing: "yes-from-the-panel")
-        }
-    }
-
     @Test("a project's row opens a terminal in it, and shows that one when it is open; its action runs only once trusted")
     @MainActor func ambientProjectRows() async throws {
         try await Instance.with(shell: .zsh, auth: "allow") { app in

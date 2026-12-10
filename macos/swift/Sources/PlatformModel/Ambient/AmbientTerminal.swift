@@ -1,4 +1,4 @@
-// A sidebar terminal of any window, as the ambient surfaces (status item, Dock menu, quick panel) show it
+// A sidebar terminal of any window, as the ambient surfaces (status item, Dock menu) show it
 // (`notify::Terminal`): facts as values, so the window feeds them and the surfaces never read a terminal.
 
 import Foundation

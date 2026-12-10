@@ -42,15 +42,14 @@ Send commands with `printf 'cmd\n' > /tmp/manual-ctl/cmd.tmp && mv /tmp/manual-c
    banner gone.
 7. End the agent's turn (`hook 1 claude Stop`). **Expect** a finished banner with Open and Show Changes; Open brings the terminal's window forward.
 
-## Status item, quick panel, hotkey (PL04, PL05, PL02)
+## Status item, hotkey (PL04, PL02)
 
 8. Look at the menu bar extra with the waiting agent. **Expect** its icon in the mode chosen in Settings → Notifications (a count, a dot
    or the animation), and its menu: Needs input with the terminal, its Reply row, Working, Do (New terminal, Open folder…, the project's actions).
 9. In Settings → Hotkey record ⌃⌥Space. **Expect** it taken; try ⌘Space. **Expect** "macOS uses ⌘Space for Spotlight" under the field and the old key kept.
-10. With another app in front press ⌃⌥Space. **Expect** the quick panel over that app: Needs input first, then Working; ↓ moves, ⌘↩ on a
-    Needs input row opens Reply on it, typing and Return send the text to that terminal, Esc closes it and gives the keys back.
-11. Press ⌃⌥Space again with the panel open. **Expect** it to close. Quit the other app's own use of the key if it owns it: **expect** the
-    registration error under the recorder row (not shown yet; the log says why).
+10. With another app in front press ⌃⌥Space. **Expect** Wormhole to come forward; pressed again, it hides.
+11. Quit the other app's own use of the key if it owns it: **expect** the registration error under the recorder row (not shown yet; the
+    log says why).
 
 ## Dock (PL06) and bell (T14)
 

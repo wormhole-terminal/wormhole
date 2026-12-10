@@ -28,7 +28,7 @@ extension AppController {
         menus = MenuController(app: self)
         menus?.start()
         ambient = AmbientController(app: self)
-        hotkey = HotkeyController(policy: policy) { [weak self] in self?.ambient?.hotkeyPressed($0) }
+        hotkey = HotkeyController(policy: policy) { [weak self] in self?.ambient?.toggleApp() }
         applier.applyAmbient()
         startRealParts()
         if let directory = options.devctl {

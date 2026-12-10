@@ -32,7 +32,7 @@ enum GalleryCatalog {
         Specimen("windows", "Windows", "session hosts, the first run's card, Licenses, About", area: .ambient, column: .both),
         Specimen("system", "System controls", "tooltip, menu, question and scroll bar, drawn by macOS", area: .settings, column: .right),
         Specimen("sketch", "Window sketch", "the first run's 'How much to show' presets, Zen to Everything", area: .ambient, column: .both),
-        Specimen("palette", "Command palette", "the palette and the shortcut sheet on the scrim, the menu bar's quick panel", area: .ambient, column: .both),
+        Specimen("palette", "Command palette", "the palette and the shortcut sheet on the scrim", area: .ambient, column: .both),
         Specimen("readouts", "Readouts", "a resize handle and its width, the grid's size, a command block", area: .ambient, column: .both),
         Specimen("fonts", "Font picker", "search, the families in their own faces, the preview and what the font draws", area: .settings, column: .right),
         Specimen("terminal", "Terminal", "16 ANSI, text, selection, cursor", area: nil, column: .left),

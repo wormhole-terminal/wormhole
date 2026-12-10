@@ -1,4 +1,4 @@
-// Hotkey's scene (`hotkey_preview.rs`): the shortcut as key caps and what it opens.
+// Hotkey's scene (`hotkey_preview.rs`): the shortcut as key caps and what it does.
 
 import DesignSystem
 import SettingsModel
@@ -10,7 +10,6 @@ struct HotkeyScene: View {
     var body: some View {
         let t = PreviewTheme.tokens(model)
         let spec = model.value("hotkey").string ?? ""
-        let opensPanel = (model.value("hotkey_action").string ?? "quick_panel") == "quick_panel"
         VStack(spacing: Space._3) {
             HStack(spacing: Space._1) {
                 ForEach(Array(KeySpecText.caps(spec).enumerated()), id: \.offset) { _, cap in
@@ -20,11 +19,7 @@ struct HotkeyScene: View {
                 if spec.isEmpty { Text(SettingsText.recorderNone).foregroundStyle(t.textFaint) }
             }
             Image(systemName: "arrow.down").foregroundStyle(t.textFaint)
-            Label(
-                opensPanel
-                    ? Words.text("settings-hotkey-quick-panel", fallback: "Quick panel")
-                    : Words.text("settings-hotkey-show-or-hide-wormhole", fallback: "Show or hide Wormhole"),
-                systemImage: opensPanel ? "rectangle.and.text.magnifyingglass" : "macwindow")
+            Label(Words.text("settings-hotkey-show-or-hide-wormhole", fallback: "Show or hide Wormhole"), systemImage: "macwindow")
                 .textRole(.body).foregroundStyle(t.textPrimary)
         }
         .foregroundStyle(t.textPrimary)

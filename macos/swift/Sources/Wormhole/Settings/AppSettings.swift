@@ -28,9 +28,10 @@ enum AppSettings {
     }
 
     #if WITH_UNIFFI
-        /// A build that baked its channel in (the beta) has one channel, so the row that picks it is not there, and must not install a
-        /// global `wh`, which would replace the shipped app's (`/usr/local/bin/wh`): the Command line tool row is not there either.
-        private static var hiddenRows: Set<String> { AuxBridge.bakedChannel() == nil ? [] : ["update-channel", "cli-tool"] }
+        /// The rows this app has no use for. What the hotkey does is not a choice here: it shows or hides the app. A build that baked
+        /// its channel in (the beta) has one channel, so the row that picks it is not there, and must not install a global `wh`, which
+        /// would replace the shipped app's (`/usr/local/bin/wh`): the Command line tool row is not there either.
+        private static var hiddenRows: Set<String> { AuxBridge.bakedChannel() == nil ? ["hotkey-action"] : ["hotkey-action", "update-channel", "cli-tool"] }
     #endif
 
     private static func makeBare(app: AppController) -> SettingsModel {

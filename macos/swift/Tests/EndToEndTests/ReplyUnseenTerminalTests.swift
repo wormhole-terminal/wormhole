@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// Reply (a banner's or the quick panel's, run as choosing it would: `ambient-run reply`) to a terminal that runs without
+/// Reply (a banner's, without the banner: `type-reply`) to a terminal that runs without
 /// a view: a launch starts every restored terminal's program and makes a view only for the one it shows. GPUI types the
 /// reply into the terminal wherever it is (`window/control/terminals.rs:231-239`). Audit 8: PL03.
 extension EndToEnd {
@@ -16,7 +16,7 @@ extension EndToEnd {
             let back = Listing(await app.until("rows") { Listing($0).live.count == 2 && Listing($0).selected == second })
             app.expect(back.selected == second, "the terminal shown at the quit is the one shown again:\n\(back.text)")
             // The first terminal has not been shown in this run: its program runs, and nothing has made it a view.
-            app.expect(await app.reply("ambient-run reply \(first) sent-unseen"), contains: "ambient-run reply")
+            app.expect(await app.reply("type-reply \(first) sent-unseen"), contains: "type-reply \(first)")
             // `cat` says a submitted line again: there twice, the answer was typed and Return was pressed after it.
             await app.send(["select \(first)"])
             await app.until("screen") { $0.components(separatedBy: "sent-unseen").count >= 3 }

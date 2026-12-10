@@ -1,4 +1,4 @@
-// What choosing a row of the menu bar extra, the Dock's menu or the quick panel does (`status_item::run_command`): the app's, so a
+// What choosing a row of the menu bar extra or the Dock's menu does (`status_item::run_command`): the app's, so a
 // test instance, which makes none of those surfaces, can run the same commands (`ambient-run`). Open Folder… asks for a folder and
 // opens a terminal in it; a project opens its terminal, the one already in its folder when there is one; an action runs in that
 // terminal, in a window of the profile shown.
@@ -18,7 +18,6 @@ extension AppController {
             hub.send(.newTerminal)
         case .newWindow: openNewWindow()
         case .openTab(let tab): show(terminal: Int(tab))
-        case .reply(let tab, let text): typeReply(text, into: tab)
         case .jumpToWaiting: jump(toWaiting: true)
         case .openSettings: showSettings()
         case .checkForUpdates: aux.showUpdates()

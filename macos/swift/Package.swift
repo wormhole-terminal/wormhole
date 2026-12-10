@@ -97,7 +97,7 @@ var targets: [Target] = [
     // The macOS edge as plain values and pure logic: the keymap (core's table as data), the menu bar and context
     // menus, notifications, the ambient surfaces, the folder picker's model, Touch ID's protocol. Foundation only.
     .target(name: "PlatformModel", dependencies: ["WordsModel", "WorkspaceModel"], resources: [.copy("Resources/keymap.json")]),
-    // AppKit and UserNotifications around it: menus, hotkey, banners, status item, Dock, quick panel, picker panel.
+    // AppKit and UserNotifications around it: menus, hotkey, banners, status item, Dock, picker panel.
     .target(name: "PlatformUI", dependencies: ["PlatformModel", "DesignSystem", "WordsModel", "AppLogging"]),
     .testTarget(name: "PlatformTests", dependencies: ["PlatformModel", "PlatformUI", "DesignSystem"]),
     // The Theme Studio's logic: a theme file as a draft, resolved by Rust, with undo, contrast and versions.

@@ -46,7 +46,7 @@ final class SettingsApplier {
     func applyAmbient() {
         app.ambient?.apply(model.backend.values) { _ in true }
         let values = model.backend.values
-        app.hotkey?.apply(spec: values["hotkey"]?.string ?? "", action: values["hotkey_action"]?.string ?? "")
+        app.hotkey?.apply(spec: values["hotkey"]?.string ?? "")
         app.bindJumpKey(values["jump_waiting_key"]?.string ?? "")
     }
 
@@ -74,7 +74,7 @@ final class SettingsApplier {
             automation: model.host.flags().contains { $0.key == "automation" && $0.on },
             motion: model.host.flags().contains { $0.key == "motion" && $0.on })
         app.ambient?.apply(values, changed: changed)
-        if changed("hotkey", "hotkey_action") { app.hotkey?.apply(spec: values["hotkey"]?.string ?? "", action: values["hotkey_action"]?.string ?? "") }
+        if changed("hotkey") { app.hotkey?.apply(spec: values["hotkey"]?.string ?? "") }
         if changed("jump_waiting_key") { app.bindJumpKey(values["jump_waiting_key"]?.string ?? "") }
         // The server also reads the Probes' flag, the folds' flag and "Never hide lines" again with them.
         if changed("agent_access", "control_write", "feature_flags", "never_hide_lines") {

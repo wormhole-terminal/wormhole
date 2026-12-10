@@ -58,8 +58,6 @@ final class AppController: NSObject, NSApplicationDelegate {
     var settingsController: SettingsWindowController?
     var settingsApplier: SettingsApplier?
     var notices: NoticeFeed?
-    /// The quick panel driven without its window by the control folder (`quick-open`).
-    var quickDriver: QuickPanelModel?
     var hooks: HookHost?
     /// Files and folders macOS asked this app to open that are still waiting for the windows and the socket (`SystemOpen.swift`).
     var systemOpens: [URL] = []

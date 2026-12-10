@@ -106,6 +106,6 @@ public enum StatusMenu {
         .item(MenuItem(
             .ambient(.openTab(terminal.tab)), terminal.name.trimmingCharacters(in: .whitespaces).isEmpty ? Words.text("platform-status-untitled", fallback: "Untitled") : terminal.name,
             icon: .status(StatusGlyph(terminal)), trailing: AmbientWording.elapsed(terminal.state, since: max(0, now.timeIntervalSince(terminal.since))),
-            subtitle: terminal.detail(withAgent: true)))
+            subtitle: terminal.detail))
     }
 }

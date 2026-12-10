@@ -1,4 +1,4 @@
-// Reply, from a banner (`NoticeFeed`) or the quick panel (`run(ambient:)`): the one place both go through. The answer
+// Reply, from a banner (`NoticeFeed`). The answer
 // goes to the terminal's workspace in the core, which trims it, sends nothing when nothing is left, pastes it the way the
 // program takes a paste and presses Return 60 ms later, "the program reads the paste first"
 // (`notifications/respond.rs:82-85`, `window/control/terminals.rs:231-239`, `window/feature_terminals.rs:19-33`). The core

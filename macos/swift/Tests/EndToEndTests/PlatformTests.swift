@@ -2,8 +2,8 @@ import Foundation
 import Testing
 
 /// What reaches the app from the system, driven through the seams a test instance has instead: a folder or a `.command` opened
-/// with it (`open-url`), a second launch, `SIGTERM`, the menu bar extra's, the Dock's and the quick panel's rows (`ambient`,
-/// `quick-*`, `ambient-run`), and the notice chip and banners (`notice`, `notify-sim`, `notice-log`: logged, never shown).
+/// with it (`open-url`), a second launch, `SIGTERM`, the menu bar extra's and the Dock's rows (`ambient`,
+/// `ambient-run`), and the notice chip and banners (`notice`, `notify-sim`, `notice-log`: logged, never shown).
 extension EndToEnd {
     @Test("a folder and a .command opened with the app become terminals there; a web address and a missing file are refused")
     @MainActor func openedFromTheSystem() async throws {
@@ -40,7 +40,7 @@ extension EndToEnd {
         }
     }
 
-    @Test("a waiting agent in a folded group is listed by the menu bar extra, the Dock and the quick panel, and their rows run")
+    @Test("a waiting agent in a folded group is listed by the menu bar extra and the Dock, and their rows run")
     @MainActor func ambientRows() async throws {
         try await Instance.with(shell: .agent("codex")) { app in
             await app.send(["key cmd-t"])
@@ -51,11 +51,7 @@ extension EndToEnd {
             let grouped = Listing(await app.until("rows") { !Listing($0).groups.isEmpty })
             if let group = grouped.groups.first?.id { await app.send(["fold \(group)"]) }
 
-            let listed = await app.until("ambient") { $0.contains("badge needs_you=1") }
-            app.expect(listed, contains: "quick")
-            let quick = await app.reply("quick-open")
-            app.expect(quick, contains: "query=\"\"")
-            app.expect(await app.reply("quick-key escape"), contains: "closed")
+            await app.until("ambient") { $0.contains("badge needs_you=1") }
 
             await app.send(["select \(other)", "ambient-run jump-to-waiting"])
             await app.until("rows") { Listing($0).selected == waiting }

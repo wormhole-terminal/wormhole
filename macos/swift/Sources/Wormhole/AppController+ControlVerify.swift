@@ -1,9 +1,8 @@
 // The control folder's commands that show what a surface would say without a pointer, a key window or a system surface:
 // the palette's rows for a query (and running its first result as ↩ does), the shortcut sheet's sections, the actions
 // the keymap lists that nothing implements yet, the words of another language, a command a moment from now (to catch an
-// animation half way) and what the menu bar extra, the Dock and the quick panel would list for the terminals the core
-// has. The models are the real ones; only the NSStatusItem, the Dock tile and the panel (never made in `--background`)
-// are left out.
+// animation half way) and what the menu bar extra and the Dock would list for the terminals the core has. The models are
+// the real ones; only the NSStatusItem and the Dock tile (never made in `--background`) are left out.
 
 import AppKit
 import Foundation
@@ -26,7 +25,7 @@ extension AppController {
             let wanted = Keymap.shared.entries.filter { $0.stage == .now && !$0.debugOnly }
             let missing = wanted.filter { !router.implemented.contains($0.id) }
             reply("keymap now=\(wanted.count) implemented=\(wanted.count - missing.count) missing=\(missing.count)\n" + missing.map { $0.id.rawValue }.joined(separator: " "))
-        case "ambient": reply(ambientText(query: argument))
+        case "ambient": reply(ambientText)
         case "after":
             // `after <ms> <command>`: a command a moment from now, so a shot can catch an animation half way.
             let words = argument.split(separator: " ", maxSplits: 1).map(String.init)
@@ -60,8 +59,8 @@ extension AppController {
         reply("palette-run \(found.title)")
     }
 
-    /// The status item's menu and icon, the Dock's menu and badge and the quick panel's rows for the terminals as they are.
-    private func ambientText(query: String) -> String {
+    /// The status item's menu and icon and the Dock's menu and badge for the terminals as they are.
+    private var ambientText: String {
         let terminals = ambientTerminals
         var snapshot = StatusSnapshot()
         snapshot.terminals = terminals
@@ -72,8 +71,7 @@ extension AppController {
         let status = StatusMenu.build(snapshot, now: Date())
         let counts = AmbientCounts(of: terminals)
         return "icon \(status.icon)\n" + MenuDump.lines(status.menu, depth: 1) + "dock\n" + MenuDump.lines(DockMenu.build(terminals, now: Date()), depth: 1)
-            + "badge needs_you=\(DockBadgeMode.needsYou.label(for: counts) ?? "none") needs_you_done=\(DockBadgeMode.needsYouDone.label(for: counts) ?? "none")\n"
-            + "quick\n" + QuickPanelRows.rows(terminals, ambientItems, query: query).map { "  \($0)" }.joined(separator: "\n")
+            + "badge needs_you=\(DockBadgeMode.needsYou.label(for: counts) ?? "none") needs_you_done=\(DockBadgeMode.needsYouDone.label(for: counts) ?? "none")"
     }
 
     private static func line(_ row: PaletteRow) -> String {

@@ -2,9 +2,10 @@
 // everything up to the last system call:
 //   `question` says what a test instance holds instead of a sheet (`PendingQuestions`); `question confirm|cancel|also [n]|<place>`
 //   presses a button. Only the control folder does this; the control socket (`wh`) cannot answer a question.
-//   `ambient-run <row>` runs what choosing a row of the menu bar extra, the Dock or the quick panel does.
-//   `hotkey` says what the global key is (spec, action, held off, error, what the menus show); `hotkey-press` presses it (what
-//   the key would do is said, and done); `hotkey-pause on|off` is the Settings recorder holding it off.
+//   `ambient-run <row>` runs what choosing a row of the menu bar extra or the Dock does; `type-reply <terminal> <text>` is a
+//   banner's Reply to that terminal, without the banner.
+//   `hotkey` says what the global key is (spec, held off, error, what the menus show); `hotkey-press` presses it; `hotkey-pause
+//   on|off` is the Settings recorder holding it off.
 //   `open-url <file URL>...` is what macOS does for a double-clicked `.command`, Open With or a folder on the Dock icon; `second-launch
 //   [hide]` a second launch's Activate; `welcome-dock [cursor|logo]` where the welcome's ship docks; `launches` what the instance
 //   would have opened (an advisory link in the browser, say).
@@ -75,19 +76,16 @@ extension AppController {
             #endif
         case "hotkey":
             guard let key = hotkey else { reply("error: no hotkey in this instance"); return true }
-            reply("hotkey spec=\(key.applied ?? "-") action=\(key.action) paused=\(key.paused) error=\(key.error ?? "-") shown=\(key.shown ?? "-")")
+            reply("hotkey spec=\(key.applied ?? "-") paused=\(key.paused) error=\(key.error ?? "-") shown=\(key.shown ?? "-")")
         case "hotkey-press":
             guard let key = hotkey else { reply("error: no hotkey in this instance"); return true }
             key.press()
-            reply("hotkey-press \(key.action)")
+            reply("hotkey-press")
         case "hotkey-pause":
             hotkey?.pause(argument == "on")
             reply("hotkey-pause \(argument)")
-        case "quick-open", "quick-key", "quick-text", "quick-state":
-            // The quick panel's model driven without its window (a test instance shows none): what it lists, its keys, Reply.
-            reply(driveQuickPanel(command, argument))
         case "ambient-run":
-            // A row of the menu bar extra, the Dock's menu or the quick panel, run as choosing it would (a test instance makes none).
+            // A row of the menu bar extra or the Dock's menu, run as choosing it would (a test instance makes none).
             let words = argument.split(separator: " ", maxSplits: 1).map(String.init)
             let rest = words.count > 1 ? words[1] : ""
             let parts = rest.split(separator: " ", maxSplits: 1).map(String.init)
@@ -96,15 +94,19 @@ extension AppController {
                 case "new-terminal": .newTerminal
                 case "new-window": .newWindow
                 case "open-tab": Int64(rest).map { .openTab($0) }
-                case "reply": parts.count == 2 ? Int64(parts[0]).map { .reply(tab: $0, text: parts[1]) } : nil
                 case "jump-to-waiting": .jumpToWaiting
                 case "open-project": rest.isEmpty ? nil : .openProject(path: rest)
                 case "run-action": parts.count == 2 ? .runAction(root: parts[0], id: parts[1]) : nil
                 default: nil
                 }
-            guard let command else { reply("error: ambient-run new-terminal|new-window|open-tab <id>|reply <id> <text>|jump-to-waiting|open-project <path>|run-action <root> <id>"); return true }
+            guard let command else { reply("error: ambient-run new-terminal|new-window|open-tab <id>|jump-to-waiting|open-project <path>|run-action <root> <id>"); return true }
             run(ambient: command)
             reply("ambient-run \(argument)")
+        case "type-reply":
+            let words = argument.split(separator: " ", maxSplits: 1).map(String.init)
+            guard words.count == 2, let tab = Int64(words[0]) else { reply("error: type-reply <terminal> <text>"); return true }
+            typeReply(words[1], into: tab)
+            reply("type-reply \(tab)")
         case "open-url":
             // What macOS does for a double-clicked `.command`, Open With or a folder on the Dock icon: `application(_:open:)`.
             let urls = argument.split(separator: " ").compactMap { URL(string: String($0)) }
@@ -120,34 +122,5 @@ extension AppController {
         default: return false
         }
         return true
-    }
-}
-
-extension AppController {
-    /// `quick-open [query]`, `quick-key up|down|enter|escape|cmd-enter`, `quick-text <text>` (the query, or the reply while answering)
-    /// and `quick-state`, over a model of the panel that sends what it is asked for as the status item's rows do.
-    fileprivate func driveQuickPanel(_ command: String, _ argument: String) -> String {
-        if command == "quick-open" {
-            let model = QuickPanelModel()
-            model.send = { [weak self] in self?.run(ambient: $0) }
-            model.close = { [weak self] in self?.quickDriver = nil }
-            (model.terminals, model.items) = (ambientTerminals, ambientItems)
-            model.query = argument
-            quickDriver = model
-        }
-        guard let model = quickDriver else { return "error: no quick panel open (quick-open)" }
-        switch command {
-        case "quick-key":
-            let keys: [String: QuickPanelModel.Key] = ["up": .up, "down": .down, "enter": .enter, "escape": .escape, "cmd-enter": .commandReturn]
-            guard let key = keys[argument] else { return "error: quick-key up|down|enter|escape|cmd-enter" }
-            model.press(key)
-            if let again = quickDriver { (again.terminals, again.items) = (ambientTerminals, ambientItems) }
-        case "quick-text": if model.answering == nil { model.query = argument } else { model.reply = argument }
-        default: break
-        }
-        guard let model = quickDriver else { return "\(command) \(argument)\nclosed" }
-        let rows = model.rows.enumerated().map { index, row in "\(index == model.selectedIndex ? ">" : " ") \(row)" }.joined(separator: "\n")
-        let answering = model.answering.map { "answering tab \($0.tab): \($0.question) reply=\(model.reply.debugDescription)" } ?? "not answering"
-        return "\(command) \(argument)\nquery=\(model.query.debugDescription) \(answering) height=\(Int(model.height))\nhints=\(model.footerHints.map { "\($0.keys) \($0.label)" }.joined(separator: " | "))\n\(rows)"
     }
 }

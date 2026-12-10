@@ -6,7 +6,7 @@ import Testing
 
 @testable import PlatformUI
 
-/// Renders the quick panel, the folder picker, the shortcut recorder and the status icon over a stand-in window, per
+/// Renders the folder picker, the shortcut recorder and the status icon over a stand-in window, per
 /// theme and contrast, so a person can look at them beside the GPUI app's screenshots. A PNG cannot show motion.
 @MainActor @Suite(.serialized) struct PlatformSnapshotTests {
     private static let folder = URL(
@@ -51,47 +51,6 @@ import Testing
         let png = try #require(rep.representation(using: .png, properties: [:]))
         try FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
         try png.write(to: Self.folder.appendingPathComponent("\(name).png"))
-    }
-
-    // MARK: quick panel
-
-    private func quickModel(query: String = "", answering: Bool = false) -> QuickPanelModel {
-        let model = QuickPanelModel()
-        let now = Date()
-        model.now = now
-        var diff = AmbientTerminal(session: 4, name: "diff perf", state: .needsYou, since: now - 125, source: .agent, who: "Claude Code", message: "Approve cargo test -p wormhole-core?")
-        diff.folder = "ref-repo"
-        var tests = AmbientTerminal(session: 3, name: "sidebar polish", state: .working, since: now - 252, source: .agent, who: "Claude Code", message: "Editing sidebar/row.rs")
-        tests.branch = "main"
-        var build = AmbientTerminal(session: 5, name: "rate limits", state: .done, since: now - 720, source: .agent, who: "Claude Code", changed: 7)
-        build.folder = "ref-repo"
-        var failed = AmbientTerminal(session: 7, name: "cargo build", state: .failed, since: now - 90, command: "cargo build", took: 38, exit: 101)
-        failed.folder = "terminal"
-        model.terminals = [
-            diff, AmbientTerminal(session: 8, name: "prod", state: .needsYou, since: now - 300, command: "ssh prod"), tests, build, failed,
-            AmbientTerminal(session: 1, name: "zsh", state: .idle, folder: "ref-repo"),
-        ]
-        model.items = [.newTerminal(cwd: "/Users/wanderer/Projects/terminal"), .openFolder, .action(.init(project: "api-server", root: "/src/api", id: "test", title: "test"))]
-        model.hotkey = "⇧⌘Space"
-        model.query = query
-        if answering { model.select(model.rows[1]); model.commandReturn() }
-        return model
-    }
-
-    @Test func quickPanelImages() throws {
-        for theme in Self.themes {
-            let model = quickModel()
-            try write(QuickPanelView(model: model), named: "quick-panel", theme: theme, size: CGSize(width: 760, height: 620))
-        }
-        for theme in ["wormhole.dark", "wormhole.light"] {
-            try write(QuickPanelView(model: quickModel(query: "diff")), named: "quick-panel-query", theme: theme, size: CGSize(width: 760, height: 360))
-            try write(QuickPanelView(model: quickModel(query: "zzq")), named: "quick-panel-none", theme: theme, size: CGSize(width: 760, height: 260))
-            try write(QuickPanelView(model: quickModel(answering: true)), named: "quick-panel-reply", theme: theme, size: CGSize(width: 760, height: 620))
-            try write(QuickPanelView(model: quickModel()), named: "quick-panel", theme: theme, contrast: true, size: CGSize(width: 760, height: 620))
-        }
-        let empty = QuickPanelModel()
-        empty.items = [.newTerminal(cwd: nil), .openFolder]
-        try write(QuickPanelView(model: empty), named: "quick-panel-empty", theme: "wormhole.dark", size: CGSize(width: 760, height: 320))
     }
 
     // MARK: folder picker

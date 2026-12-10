@@ -2,7 +2,7 @@ import Foundation
 import PlatformModel
 import Testing
 
-/// The ambient surfaces' rules (`notify::listing`, `menubar::model`, `quick_panel::rows`).
+/// The ambient surfaces' rules (`notify::listing`, `menubar::model`).
 @Suite struct AmbientTests {
     static let now = Date(timeIntervalSince1970: 1_000_000)
 
@@ -62,15 +62,14 @@ import Testing
         #expect(AmbientWording.took(3700) == "1h" && AmbientWording.took(90_000) == "1d")
         #expect(AmbientWording.clock(3723) == "1:02:03" && AmbientWording.duration(252) == "4m 12s")
         let diff = sample[0]
-        #expect(diff.detail(withAgent: true) == "Claude Code · Approve cargo test?")
-        #expect(diff.detail(withAgent: false) == "Approve cargo test?")
-        #expect(sample[3].detail(withAgent: false) == "cargo build · after 38s")
-        #expect(sample[1].isBell && sample[1].detail(withAgent: true) == "Bell")
+        #expect(diff.detail == "Claude Code · Approve cargo test?")
+        #expect(sample[3].detail == "cargo build · after 38s")
+        #expect(sample[1].isBell && sample[1].detail == "Bell")
         var failed = Self.terminal(9, "x", .failed)
         failed.command = "cargo build"
         failed.exit = 101
         failed.took = 38
-        #expect(failed.detail(withAgent: true) == "cargo build · exit 101 · after 38s")
+        #expect(failed.detail == "cargo build · exit 101 · after 38s")
     }
 
     @Test func theStatusMenuListsTheSections() {
@@ -149,54 +148,5 @@ import Testing
         #expect(AmbientSections.nextWaiting([4, 7, 9], after: 9) == 4)
         #expect(AmbientSections.nextWaiting([4, 7, 9], after: 5) == 4)
         #expect(AmbientSections.nextWaiting([], after: nil) == nil)
-    }
-
-    // MARK: the quick panel's rows
-
-    private func shape(_ rows: [QuickPanelRow]) -> [String] {
-        rows.map { row in
-            switch row {
-            case .label(let title, let count): "[\(title)\(count.map { " \($0)" } ?? "")]"
-            case .note(let text): "(\(text))"
-            case .terminal(let terminal): terminal.name
-            case .action(let item): item.title
-            }
-        }
-    }
-
-    private let items: [QuickPanelDo] = [
-        .newTerminal(cwd: nil), .openFolder, .action(.init(project: "api-server", root: "/src/api-server", id: "test", title: "test")),
-    ]
-
-    @Test func withoutAQueryItShowsTheMenusSectionsThenDo() {
-        #expect(shape(QuickPanelRows.rows(sample, items, query: "")) == [
-            "[Needs input 2]", "prod", "diff perf", "[Working 1]", "tests", "[Recent 1]", "build", "[Do]", "New terminal",
-            "Open folder…", "Run test",
-        ])
-    }
-
-    @Test func nothingWaitingSaysSo() {
-        let shown = shape(QuickPanelRows.rows([Self.terminal(1, "idle", .idle)], items, query: " "))
-        #expect(Array(shown.prefix(3)) == ["[Needs input 0]", "(Nothing needs input)", "[Do]"])
-    }
-
-    @Test func aQueryFindsTerminalsOfAnyStateAndThingsToDo() {
-        let terminals = [Self.terminal(1, "diff perf", .needsYou), Self.terminal(2, "diff idle", .idle)]
-        #expect(shape(QuickPanelRows.rows(terminals, items, query: "diff")) == ["[Terminals 2]", "diff perf", "diff idle"])
-        #expect(shape(QuickPanelRows.rows(terminals, items, query: "api")) == ["[Do]", "Run test"])
-        #expect(shape(QuickPanelRows.rows(terminals, items, query: "zebra")) == ["(Nothing matches)"])
-    }
-
-    @Test func onlyTerminalsAndActionsTakeTheSelectionAndOnlyWaitingOnesTakeAReply() {
-        let waiting = QuickPanelRow.terminal(Self.terminal(1, "a", .needsYou))
-        let working = QuickPanelRow.terminal(Self.terminal(2, "b", .working))
-        #expect(waiting.selectable && working.selectable && QuickPanelRow.action(.openFolder).selectable)
-        #expect(!QuickPanelRow.label("Do", count: nil).selectable && !QuickPanelRow.note("x").selectable)
-        #expect(waiting.waiting != nil && working.waiting == nil)
-    }
-
-    @Test func doItemsCarryTheKeysOfTheApp() {
-        #expect(items[0].keys(.bundled) == "⇧⌘N" && items[1].keys(.bundled) == "⌘O" && items[2].keys(.bundled) == nil)
-        #expect(items[2].detail == "action · api-server" && items[0].command == .newTerminal)
     }
 }

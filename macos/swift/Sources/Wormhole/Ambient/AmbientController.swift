@@ -1,6 +1,6 @@
-// The surfaces outside the window that say what the terminals are doing: the menu bar extra, the Dock badge and
-// menu, and the hotkey's quick panel. Each is the platform edge's own controller; this feeds them the terminals
-// as the workspace has them and carries their choices back. A test instance (`--background`) never makes them:
+// The surfaces outside the window that say what the terminals are doing: the menu bar extra and the Dock badge and
+// menu. Each is the platform edge's own controller; this feeds them the terminals as the workspace has them and
+// carries their choices back. A test instance (`--background`) never makes them:
 // nothing of it shows in the menu bar, the Dock or over another app (`PlatformPolicy`).
 
 import AppKit
@@ -21,7 +21,6 @@ final class AmbientController {
     private var listedActions: [StatusSnapshot.Action] = []
     private var listedRecent: [StatusSnapshot.Recent] = []
     var animatesIcon = false { didSet { if animatesIcon != oldValue { pushStatus() } } }
-    private let quick: QuickPanelController
     unowned let app: AppController
 
     init?(app: AppController) {
@@ -29,28 +28,16 @@ final class AmbientController {
         self.app = app
         status = StatusItemController(policy: app.policy)
         dock = DockController(policy: app.policy)
-        quick = QuickPanelController { [weak app] in (app?.ambientTerminals ?? [], app?.ambientItems ?? []) }
         let route: (MenuCommand) -> Void = { [weak app] in app?.router.dispatch($0) }
         status.dispatcher.handler = route
         dock.dispatcher.handler = route
-        quick.model.send = { [weak self] in self?.run($0) }
         follow()
     }
 
     /// The Dock's menu, which the app delegate hands back to the system.
     func dockMenu() -> NSMenu { dock.dockMenu() }
 
-    func toggleQuickPanel() { quick.toggle { run(.showApp) } }
-
-    /// The global key was pressed (`HotkeyController`): what Settings says it does.
-    func hotkeyPressed(_ action: HotkeyController.Action) {
-        switch action {
-        case .quickPanel: toggleQuickPanel()
-        case .toggleApp: toggleApp()
-        }
-    }
-
-    /// The key's other action: bring the app forward, or hide it when it already is.
+    /// The global key was pressed (`HotkeyController`): bring the app forward, or hide it when it already is.
     func toggleApp() { NSApp.isActive ? NSApp.hide(nil) : NSApp.activate() }
 
     func run(_ command: AmbientCommand) { app.run(ambient: command) }
@@ -90,12 +77,6 @@ extension AppController {
 
     /// The projects worked in lately, for the status item's list.
     var ambientRecent: [StatusSnapshot.Recent] { recents.roots(of: windowsHost.profile).map { .init(name: RecentProjects.name($0), path: $0) } }
-
-    /// What the quick panel's Do section offers: a new terminal where the one in front is, Open folder…, the project's actions.
-    var ambientItems: [QuickPanelDo] {
-        let folder = hub.state.all.first { $0.id == hub.state.selected }?.folder.map { HomeFolder.expanding($0) }
-        return [.newTerminal(cwd: folder), .openFolder] + ambientActions.map(QuickPanelDo.action)
-    }
 
     /// Every terminal of every window as the ambient surfaces list them, those in folded groups too (GPUI's `tab_facts` walks
     /// every session).

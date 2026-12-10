@@ -68,7 +68,7 @@ extension AppController {
         case "notice": reply(postNotice(argument)); return true
         // `onboarding <welcome|folder|look|agents|primer|close>`, as the GPUI app's devctl: the intro window at that step, or closed.
         case "onboarding" where !argument.isEmpty: aux.showOnboarding(step: argument)
-        case "about", "licenses", "hosts", "trust", "access", "updates", "onboarding", "quick-panel": runAux(command)
+        case "about", "licenses", "hosts", "trust", "access", "updates", "onboarding": runAux(command)
         case "host":
             // What the bar's buttons do, for the selected terminal: retry, new, end, end-hard.
             guard let id = hub.state.selected else {
@@ -161,8 +161,7 @@ extension AppController {
         case "trust": aux.showTrust()
         case "access": aux.showAccess()
         case "updates": aux.showUpdates()
-        case "onboarding": aux.showOnboarding(firstRun: false)
-        default: ambient?.toggleQuickPanel()
+        default: aux.showOnboarding(firstRun: false)
         }
     }
 

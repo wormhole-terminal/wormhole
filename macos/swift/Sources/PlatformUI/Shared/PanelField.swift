@@ -1,4 +1,4 @@
-// The text field of the floating panels (quick panel, folder picker). SwiftUI's `TextField` hands ↑ ↓ ⇥ and Esc
+// The text field of the folder picker's floating panel. SwiftUI's `TextField` hands ↑ ↓ ⇥ and Esc
 // to the focus system, so a panel's keys would never arrive; an `NSTextField` reports them as editing commands the
 // owner can take first, and the system's own field keeps input methods, dictation and the spelling of the keys.
 // Text, placeholder and caret take the theme's colours; a ghost completion shows grey after the caret.

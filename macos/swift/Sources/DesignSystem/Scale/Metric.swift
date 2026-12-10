@@ -44,7 +44,7 @@ public enum Metric {
     public static var tile: CGFloat { ScaleValue.of("metric.tile", 32) }
     public static var tileMini: CGFloat { ScaleValue.of("metric.tileMini", 20) }
     public static var tileSmall: CGFloat { ScaleValue.of("metric.tileSmall", 16) }
-    /// The quick panel and command palette (`QUICK_PANEL_W`, `QP_SEARCH_H`, `QP_ROW_H`).
+    /// The command palette (`QUICK_PANEL_W`, `QP_SEARCH_H`, `QP_ROW_H`).
     public static var paletteWidth: CGFloat { ScaleValue.of("metric.paletteWidth", 600) }
     public static var paletteSearchHeight: CGFloat { ScaleValue.of("metric.paletteSearchHeight", 48) }
     public static var paletteRowHeight: CGFloat { ScaleValue.of("metric.paletteRowHeight", 36) }
