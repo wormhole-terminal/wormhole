@@ -46,7 +46,6 @@ enum SpecimenContent {
         case "windows": WindowsSpecimen()
         case "drops": DropsSpecimen()
         case "system": SystemSpecimen()
-        case "sketch": SketchSpecimen().marked("sketch")
         case "metrics": MetricsSpecimen()
         case "chrome": ChromeSpecimen()
         case "controls": ControlsSpecimen()

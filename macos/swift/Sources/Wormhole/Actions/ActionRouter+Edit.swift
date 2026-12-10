@@ -24,9 +24,6 @@ extension ActionRouter {
         for style in IntroStyle.onTrial {
             table[ActionID(rawValue: "playIntro" + style.rawValue.capitalized)] = { [unowned self] in app.aux.playIntro(style) }
         }
-        for handover in Handover.allCases {
-            table[ActionID(rawValue: "playWelcome" + handover.rawValue.capitalized)] = { [unowned self] in app.aux.playWelcome(handover) }
-        }
         return table
     }
 

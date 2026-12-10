@@ -1,6 +1,6 @@
 // The secondary windows, opened from the menus, the status item and the control folder: About, Licenses, Updates, Session
-// Hosts, the project commands' trust window, the agent access sheet and the welcome. Their backends are `AuxBackends`'s
-// (the core's where the window is real); the windows are AuxWindows'.
+// Hosts, the project commands' trust window and the agent access sheet, and the start animation. Their backends are
+// `AuxBackends`'s (the core's where the window is real); the windows are AuxWindows'.
 
 import AppKit
 import AuxModel
@@ -13,9 +13,10 @@ import AuxWindows
 final class AuxController {
     private let dataDirectory: URL
     private var updates: (any UpdateBackend)?
-    var onboarding: OnboardingWindow?
-    /// The run Play Intro and Play Welcome start (one plays at a time).
+    /// The run a first launch and Play Intro start (one plays at a time).
     let introPlayer = IntroPlayer()
+    /// Watches for the key or click that cuts a first launch's run short (`playFirstLaunch`).
+    var skipWatch: Any?
     /// Each profile's agent-access questions, as sheets (a profile is its own trust domain: its desk, its approvals).
     private var access: [String: AccessDriver] = [:]
     private var accessBackends: [String: any AccessBackend] = [:]
@@ -97,21 +98,4 @@ final class AuxController {
         let sheet = AccessSheet(request)
         Task { _ = await sheet.ask(in: app.window) }
     }
-
-    /// The first run shows the welcome by itself, once per data folder; `--onboarding` and Help ▸ Welcome show it
-    /// again. A test instance keeps the effect above the window instead of taking the screen.
-    func showOnboarding(firstRun: Bool) {
-        // Help ▸ Welcome while the page is up plays it again (`onboarding_host.rs`).
-        if let open = onboarding, open.isOpen, !firstRun {
-            open.replay()
-            return
-        }
-        let window = OnboardingWindow(backend: backends.onboarding(firstRun: firstRun), firstRun: firstRun, immersive: !app.policy.background)
-        onboarding = window
-        window.onEnded = { [weak self] primer in if primer { self?.app.showNoAgentsTip() } }
-        window.show()
-    }
-
-    /// Whether this data folder has not seen the welcome (and a test instance never shows it by itself).
-    var isFirstRun: Bool { !app.policy.background && backends.shouldShowWelcome() }
 }

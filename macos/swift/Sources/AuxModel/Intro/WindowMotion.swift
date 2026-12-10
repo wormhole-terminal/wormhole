@@ -1,5 +1,6 @@
 // How the app window itself moves while the intro plays: its scale about its centre and its opacity at `t`
-// (0 to 1 across the run), for a window that is showing when the intro begins or one that never was.
+// (0 to 1 across the run), for a window that is showing when the intro begins or one that never was, and how its
+// traffic lights go.
 
 import Foundation
 
@@ -26,6 +27,11 @@ public struct WindowMotion: Equatable, Sendable {
 }
 
 extension IntroStyle {
+    /// The traffic lights' opacity at `seconds`: they fade away as a replay begins and stay away.
+    public static func lights(at seconds: Float, start: IntroStart) -> Float {
+        start == .shown ? 1 - Ease.smoothstep(0, 0.25, seconds) : 0
+    }
+
     /// Where the FTL jump goes to light speed and drops out, as fractions of its run.
     static let ftlJump: Float = 0.22
     static let ftlExit: Float = 0.76

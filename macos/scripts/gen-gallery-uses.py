@@ -71,7 +71,6 @@ ELEMENTS = {
 }
 SWIFT_ONLY = {
     "fonts": ("font picker", "settings", ["FontPickerUI/*"], ["terminal.*"]),
-    "sketch": ("window sketch", "ambient", ["AuxWindows/Onboarding/WindowSketch.swift", "AuxWindows/Onboarding/TailorStep.swift"], []),
 }
 CORE_USES = SWIFT.parents[2] / "crates/wormhole-core/src/theme/tokens/uses.rs"
 AREAS = {"Sidebar": "sidebar", "Panel": "panel", "Chrome": "chrome", "Settings": "settings", "Ambient": "ambient", "Basics": "all"}

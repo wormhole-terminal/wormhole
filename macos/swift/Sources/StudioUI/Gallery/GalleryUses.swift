@@ -185,10 +185,5 @@ enum GalleryUses {
             "chip.tint", "control.background", "divider", "metrics.divider_width", "metrics.radius",
             "metrics.radius_chip", "terminal.*", "text.faint", "text.muted", "text.primary",
         ]),
-        TokenUse(id: "sketch", label: "window sketch", area: .ambient, tokens: [
-            "border", "metrics.border_width", "metrics.radius", "metrics.radius_lg", "metrics.radius_sm", "primary",
-            "sidebar.background", "sidebar.row.selected", "state.selected", "surface.panel", "surface.window",
-            "text.faint", "text.link", "text.muted", "text.primary",
-        ]),
     ]
 }

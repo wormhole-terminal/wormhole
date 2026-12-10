@@ -21,8 +21,6 @@ public struct SidebarView: View {
     public let hooks: SidebarHooks
     /// What the window and the list say to each other (who has the keyboard, the keyboard's menus).
     public let link: SidebarLink
-    /// The terminal welcome's example band, after the list's own cards while the program's sidebar step is up.
-    public let band: ExampleBand?
     @State var hold = CommandHoldMonitor()
     @State var cursor: SidebarStop?
     @Environment(\.windowFront) private var windowFront
@@ -54,21 +52,20 @@ public struct SidebarView: View {
     public init(
         state: WorkspaceState, appearance: SidebarAppearance = SidebarAppearance(),
         hooks: SidebarHooks = SidebarHooks(), link: SidebarLink = SidebarLink(),
-        band: ExampleBand? = nil, send: @escaping @MainActor (WorkspaceAction) -> Void
+        send: @escaping @MainActor (WorkspaceAction) -> Void
     ) {
-        self.init(state: state, appearance: appearance, hooks: hooks, link: link, band: band, caught: nil, send: send)
+        self.init(state: state, appearance: appearance, hooks: hooks, link: link, caught: nil, send: send)
     }
 
     /// A list caught mid-edit, for pictures and tests: a name half typed, a drag in flight, a group's popover open.
     /// The window starts every list at rest.
     init(
         state: WorkspaceState, appearance: SidebarAppearance, hooks: SidebarHooks,
-        link: SidebarLink = SidebarLink(), band: ExampleBand? = nil, caught: Caught?,
+        link: SidebarLink = SidebarLink(), caught: Caught?,
         send: @escaping @MainActor (WorkspaceAction) -> Void
     ) {
         self.state = state
         self.link = link
-        self.band = band
         self.appearance = appearance
         self.hooks = hooks
         self.send = send
@@ -102,7 +99,6 @@ public struct SidebarView: View {
                     ForEach(SidebarSectionView.cards(in: sections)) { section in
                         SidebarSectionView(section: section, context: context)
                     }
-                    if let band { ExampleBandView(band: band, context: context) }
                 }
                 .padding(.top, metrics.listTop)
                 .padding(.bottom, metrics.listBottom)

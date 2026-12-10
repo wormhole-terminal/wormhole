@@ -1,5 +1,5 @@
 // The keys of the core's keymap table that no menu item holds as its key equivalent: an action in no menu (Group 1 to 9,
-// the intro and welcome trials) and the second key of one that is (⇧⌘N, ⇧⌘], ⇧⌘[, ⌘=). GPUI binds every key of every
+// the intro trials) and the second key of one that is (⇧⌘N, ⇧⌘], ⇧⌘[, ⌘=). GPUI binds every key of every
 // live entry; here a menu holds only an item's first key, so this one monitor resolves the rest from the same table
 // (`Keymap.shared`) and runs the action through the router, as the menu would.
 

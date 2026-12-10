@@ -16,14 +16,6 @@ extension RustWorkspaceBackend {
     func start(_ id: TerminalID, in folder: String?) {
         startSaving()
         let relay = TerminalRelay()
-        if let make = welcomeToken, let token = make(id) {
-            welcomeToken = nil
-            do { register(id, try HostConnect.welcome(request(id, in: folder), token: token, relay), relay: relay) } catch {
-                failed[id] = "\(error)"
-                FileHandle.standardError.write(Data("terminal \(id): cannot start the welcome: \(error)\n".utf8))  // text: a diagnostic written to stderr
-            }
-            return
-        }
         guard let hosted = hosting else {
             if disposable?.enabled() == true { told("move-to-applications", .moveToApplications) }
             do { register(id, try HostConnect.local(request(id, in: folder), relay), relay: relay) } catch {
@@ -254,15 +246,14 @@ extension RustWorkspaceBackend {
     }
 
     /// What terminal `id` starts with: the core's facts (the shell it was opened with, the profile, the text it showed when
-    /// the app last quit), the program an action named or the setup's, the folder and the size until its view fits it.
+    /// the app last quit), the setup's program, the folder and the size until its view fits it.
     /// The profile is the one the window is in now (the core's `facts`, which a move to another profile changes), the setup's
     /// only where the core knows none: a moved window's new terminal never starts under the profile it left.
     func request(_ id: TerminalID, in folder: String?, old: String? = nil, text: String? = nil) -> HostedStart {
         let size = Self.startSize
         let facts = core.launchFacts(id: Int64(id))
-        let program = programs[id] ?? setup.program.map { ($0, setup.arguments) }
         return HostedStart(
-            tab: Int64(id), shell: facts.shell, program: program?.0, args: program?.1 ?? [], cwd: folder,
+            tab: Int64(id), shell: facts.shell, program: setup.program, args: setup.program == nil ? [] : setup.arguments, cwd: folder,
             cols: UInt16(size.cols), rows: UInt16(size.rows), cellWidth: size.cellWidth, cellHeight: size.cellHeight,
             oldHost: old, savedText: text ?? facts.savedText, profile: facts.profile ?? setup.profile)
     }

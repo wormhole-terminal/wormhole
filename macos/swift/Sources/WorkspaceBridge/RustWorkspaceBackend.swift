@@ -54,11 +54,6 @@ public final class RustWorkspaceBackend: WorkspaceBackend, AgentHookSink {
     /// The app runs from a disk image or a temporary copy: with persistent terminals wanted, the person is told.
     let disposable: HostedTerminals?
     var book = HostBook()
-    /// The next terminal started is a welcome when this gives it a token (`begin_welcome` of the hook server, by its id); it
-    /// is cleared as that terminal starts. The welcome runs in the app's own process, never in a host.
-    public var welcomeToken: ((TerminalID) -> String?)?
-    /// A terminal was closed (its welcome's token is gone with it).
-    public var onClosed: ((TerminalID) -> Void)?
     /// What the terminals of a window restored from its record were, by their ids (they keep them): each attaches to its
     /// own host, or starts again where its host is gone.
     var saved: [TerminalID: HostedSessions.Entry] = [:]
@@ -108,19 +103,14 @@ public final class RustWorkspaceBackend: WorkspaceBackend, AgentHookSink {
     /// The folder the next terminal opened starts in, when the action named one (`newTerminalIn`): the core opens a terminal where
     /// the selected one is, and the folder is the program's to start in.
     private var folderOfNext: String?
-    /// The same for a program of its own (`newTerminalRunning`), kept by terminal so a start again runs it too.
-    private var programOfNext: (program: String, arguments: [String])?
-    var programs: [TerminalID: (program: String, arguments: [String])] = [:]
 
     public func apply(_ action: WorkspaceAction) -> WorkspaceModel.Refusal? {
         defer {
             folderOfNext = nil
-            programOfNext = nil
             syncVisibility()
         }
         if case .newTerminalIn(let folder) = action { folderOfNext = folder }
         if case .newTerminalWithShellIn(_, let folder) = action { folderOfNext = folder }
-        if case .newTerminalRunning(let program, let arguments) = action { programOfNext = (program, arguments) }
         return handle(core.apply(action: WormholeBindings.Action(action)))
     }
 
@@ -190,14 +180,11 @@ public final class RustWorkspaceBackend: WorkspaceBackend, AgentHookSink {
             switch event {
             case .opened(let id, let cwd):
                 live.append(Int(id))
-                programs[Int(id)] = programOfNext
                 start(Int(id), in: folderOfNext ?? cwd)
             case .closed(let id):
                 live.removeAll { $0 == Int(id) }
                 book.forget(Int(id))
-                onClosed?(Int(id))
                 relays[Int(id)] = nil
-                programs[Int(id)] = nil
                 sources[Int(id)] = nil
                 failed[Int(id)] = nil
             case .adopted(let id): live.append(Int(id))

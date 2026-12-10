@@ -31,20 +31,11 @@ public enum HookAction: Equatable, Sendable {
     case driven(terminal: Int64, typing: Bool, agent: String?)
     /// The rules, a status item, a tinted block or a fold changed: every terminal takes a frame, the status bar reads again.
     case probesChanged
-    /// The welcome program's sidebar step: the example band goes up in the sidebar of the window that holds `terminal` (`show`)
-    /// or comes down. It is never a terminal.
-    case welcomeDemo(terminal: Int64, show: Bool)
-    /// The welcome in `terminal` is over: the band goes and a start animation still playing is cut short. `note`: a first run
-    /// ended on the primer (no coding agent), so the sidebar's "no agents" note comes up.
-    case welcomeEnded(terminal: Int64, note: Bool)
-    /// A press turned a banner on, or said Allow, and macOS has not been asked: ask, then `setNotificationPermission`.
-    case welcomeAskPermission
-    /// The welcome's "How much to show" walk opens (`open`) or closes the right panel of the window that holds `terminal`.
-    case welcomePanel(terminal: Int64, open: Bool)
 }
 
 extension HookAction {
-    init(_ event: HookEvent) {
+    /// Nil for what the core's welcome program asks of a window: this app starts none, so none arrives.
+    init?(_ event: HookEvent) {
         switch event {
         case .activate: self = .activate
         case .front(let terminal): self = .front(terminal: terminal)
@@ -61,10 +52,7 @@ extension HookAction {
         case .probePaused(let words): self = .probePaused(words: words)
         case .driven(let terminal, let typing, let agent): self = .driven(terminal: terminal, typing: typing, agent: agent)
         case .probesChanged: self = .probesChanged
-        case .welcomeDemo(let terminal, let show): self = .welcomeDemo(terminal: terminal, show: show)
-        case .welcomeEnded(let terminal, let note): self = .welcomeEnded(terminal: terminal, note: note)
-        case .welcomeAskPermission: self = .welcomeAskPermission
-        case .welcomePanel(let terminal, let open): self = .welcomePanel(terminal: terminal, open: open)
+        case .welcomeDemo, .welcomeEnded, .welcomeAskPermission, .welcomePanel: return nil
         }
     }
 }

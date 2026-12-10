@@ -10,8 +10,8 @@ import QuartzCore
 
 @MainActor
 final class IntroOverlay {
-    /// The logo's side on the page before it has been measured.
-    private static let logoFallback: Float = 96
+    /// The side of the box Voyage's ship docks in.
+    private static let dockSide: Float = 96
     /// Drawable pixels per point: the effect is soft, and a whole Retina screen of noise at 2x every frame costs
     /// four times as much for nothing anyone would see.
     private static let renderScale: CGFloat = 1
@@ -25,12 +25,11 @@ final class IntroOverlay {
     private let saved: (alpha: CGFloat, shadow: Bool)
     private let base: IntroUniforms
     private let origin, screen, windowSize: SIMD2<Float>
-    private let landing: () -> SIMD3<Float>?
 
-    init(over parent: NSWindow, setup: IntroSetup, landing: @escaping () -> SIMD3<Float>?) throws {
+    init(over parent: NSWindow, setup: IntroSetup) throws {
         guard let screenFrame = (parent.screen ?? NSScreen.main)?.frame else { throw IntroRenderer.SetupError.noDevice }
         renderer = try IntroRenderer()
-        (self.parent, self.setup, self.landing) = (parent, setup, landing)
+        (self.parent, self.setup) = (parent, setup)
         let parentFrame = parent.frame
         // AppKit's screen coordinates grow upwards; the shader's from the top left.
         origin = [Float(parentFrame.minX - screenFrame.minX), Float(screenFrame.maxY - parentFrame.maxY)]
@@ -92,7 +91,7 @@ final class IntroOverlay {
         // The shader leaves the window's rectangle clear as far as the window shows.
         (uniforms.winScale, uniforms.winAlpha) = (motion.scale, motion.alpha)
         let (shipped, trail) = uniforms.withShip(
-            setup.style, ship: setup.ship, time: frame.time, screen: screen, landing: currentLanding)
+            setup.style, ship: setup.ship, time: frame.time, screen: screen, landing: landing)
         var withShip = shipped
         // After a skip the ship goes with the rest.
         if let (_, settled) = frame.settling { withShip.shipFX.y *= 1 - settled }
@@ -103,10 +102,9 @@ final class IntroOverlay {
         buffer.commit()
     }
 
-    /// The logo on screen: where the page measured it, or, before it has, a guess at where it sits.
-    private var currentLanding: Landing {
-        let measured = landing() ?? [windowSize.x / 2, windowSize.y * 0.2, Self.logoFallback]
-        return Landing(centre: origin + [measured.x, measured.y], size: measured.z)
+    /// Where Voyage's ship docks on screen: in the middle of the window's upper part.
+    private var landing: Landing {
+        Landing(centre: origin + [windowSize.x / 2, windowSize.y * 0.2], size: Self.dockSide)
     }
 
     private func moveWindow(_ motion: WindowMotion) {

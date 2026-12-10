@@ -28,7 +28,13 @@ extension RustSettingsHost {
         }
     }
 
-    public func flags() -> [FlagRecord] { handle.featureFlags().map(RecordMapping.flag) }
+    /// The core's flags of features this app does not have (the welcome as a program in the first terminal): their
+    /// switches would turn nothing on, so the page does not list them.
+    private static let absentFlags: Set<String> = ["terminal_welcome"]
+
+    public func flags() -> [FlagRecord] {
+        handle.featureFlags().map(RecordMapping.flag).filter { !Self.absentFlags.contains($0.key) }
+    }
 
     public func setFlag(_ key: String, on: Bool) {
         let result = Result { try handle.setFeatureFlag(key: key, on: on) }

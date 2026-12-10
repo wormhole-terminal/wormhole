@@ -14,11 +14,4 @@ public enum WindowCommands {
     public static func isFullScreen(_ window: NSWindow? = NSApp.keyWindow) -> Bool {
         window?.styleMask.contains(.fullScreen) ?? false
     }
-
-    /// The traffic lights shown or taken out of sight and out of reach (the intro window keeps them away).
-    public static func setTrafficLights(shown: Bool, in window: NSWindow) {
-        for kind in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
-            window.standardWindowButton(kind)?.isHidden = !shown
-        }
-    }
 }

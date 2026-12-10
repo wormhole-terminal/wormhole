@@ -4,7 +4,7 @@
 //
 // A view reads a role through the tokens of its window (`tokens.size(.caption)`, `tokens.font(.body)`, `.textRole(.body)`):
 // a window of another profile than the one Wormhole is in has that profile's interface font. The role's own `size` and
-// `font` read the app's store, for the windows that are the app's (Settings, the Studio, the first run).
+// `font` read the app's store, for the windows that are the app's (Settings, the Studio).
 
 import CoreText
 import SwiftUI

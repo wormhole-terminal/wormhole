@@ -1,6 +1,6 @@
 // Where the person's theme picks are written. A pick is a setting (`theme` for dark, `theme_light` for light), and what
 // choosing, saving and renaming a theme does to them is the core's one rule (`config::picks`, shared with the GPUI
-// app), so the Settings cards, the onboarding's Look step and the Theme Studio all set the same thing and none moves the
+// app), so the Settings cards and the Theme Studio set the same thing and none moves the
 // mode. The settings backend implements this over the FFI; the store reads the result back as the settings change.
 
 import Foundation

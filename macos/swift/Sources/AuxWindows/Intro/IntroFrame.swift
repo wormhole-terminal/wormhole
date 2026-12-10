@@ -20,7 +20,7 @@ struct IntroSetup {
     var start: IntroStart
     /// Whether the traffic lights fade away as the run begins (a replay over a showing window).
     var lights: Bool
-    /// Whether Voyage's ship flies: not in the terminal welcome's Portal hand-over.
+    /// Whether Voyage's ship flies.
     var ship: Bool
     /// Over the menu bar and Dock too (the whole screen goes to space), or, in a test instance kept behind other
     /// apps, just above its window.

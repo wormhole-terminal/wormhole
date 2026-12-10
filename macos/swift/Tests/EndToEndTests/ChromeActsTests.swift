@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// The window's small parts read and pressed through their own closures: the find bar (`find-state`), the branch chip
-/// (`branch-chip`), a group's popover (`group-popover`, then `popover`), the list's no-agents note (`sidebar-tip`), the +
+/// (`branch-chip`), a group's popover (`group-popover`, then `popover`), the +
 /// menu (`plus-menu`), a diff line's comment (`comment-at`, `comment`, `review`), a copy's chip (`notice chip`), the
 /// status bar of another window's terminal, a group's name field, a selection stashed as a note. TO-VERIFY.md lines 27, 53,
 /// 138, 168, 169, 179, 181, 182, 195, 431, 769, 771, 827, 890, 960.
@@ -59,27 +59,6 @@ extension EndToEnd {
             for action in ["- New terminal in group", "- Move group to new window", "- Pin group"] { app.expect(popover, contains: action) }
             await app.send(["popover-close"])
             await app.until("keys") { $0.hasPrefix("focus=terminal") }
-        }
-    }
-
-    @Test("a first run that ends on the primer puts up the no-agents note; × offers Don't show again, which Reset tips undoes (138, 181, 827)")
-    @MainActor func noAgentsTip() async throws {
-        try await Instance.with { app in
-            _ = await Self.page(app, "advanced") { $0.line("row", "reset-tips") != nil }
-            app.expect(Readout(await app.reply("settings-page")).line("row", "reset-tips")?.has("off") == true, "Reset tips is off while no tip was closed")
-            _ = await Self.onboarding(app, at: "primer")
-            await app.send(["onboarding-press main"])
-            await app.until("sidebar-tip") { $0 == "sidebar-tip note" }
-            await app.send(["sidebar-tip close"])
-            await app.until("sidebar-tip") { $0 == "sidebar-tip offer" }
-            await app.send(["sidebar-tip never"])
-            await app.until("sidebar-tip") { $0 == "sidebar-tip off" }
-            let page = await Self.page(app, "advanced") { $0.line("row", "reset-tips")?.has("off") == false }
-            app.expect(page.line("row", "reset-tips") != nil, "Reset tips is on after a tip was closed for good")
-            _ = await Self.press(app, "reset-tips")
-            await app.until("settings-page") { Readout($0).line("row", "reset-tips")?.has("off") == true }
-            await app.send(["sidebar-tip settings"])
-            await app.until("settings-page") { Readout($0).first("settings-page")?.words.first == "agents" }
         }
     }
 

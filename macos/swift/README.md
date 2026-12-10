@@ -97,7 +97,7 @@ window is one one-shot timer per flip.
 terminals, none closes it), `find [text]`, `notice [n]`, `sidebar`, `panel`, `palette`, `shortcuts`, `settings`,
 `action <keymap id>` (any menu action), `menus` (the menu bar as text), `size WxH`, `window-shot <png> [title]` (the window's
 chrome; Metal grids are not in it, `shot` writes the grid), `about`, `licenses`, `hosts`, `trust`, `access`,
-`updates`, `onboarding`, and the look's (`theme`, `appearance`, `status-bar`, `tabs`, `gaps`,
+`updates`, and the look's (`theme`, `appearance`, `status-bar`, `tabs`, `gaps`,
 `blur`, `glass`, `dividers`, `onefill`, `opacity`, `reduce-transparency`, `increase-contrast`). `state` ends with the panes
 (`panes=row(1,col(14,15)) focused=15 zoomed=none cover=none`). `frames N` follows `macos/MEASURING.md`: forced draws on the main thread, 2 ms
 apart, the first 3 dropped, one line appended to `frames.txt`. Its fields (all milliseconds):
@@ -113,8 +113,8 @@ apart, the first 3 dropped, one line appended to `frames.txt`. Its fields (all m
 no PTY, no engine and no FFI: they must never be set beside the GPUI app's.
 
 Environment: `WORMHOLE_SHELL` (a program for the real source), `WORMHOLE_SWIFT_GRID=200x69` (fixed grid, window
-sized to fit), `WORMHOLE_BACKGROUND=1` (accessory app, window behind others, nothing takes focus),
-`--onboarding` forces the welcome (it shows by itself once per data folder, never with `--background`).
+sized to fit), `WORMHOLE_BACKGROUND=1` (accessory app, window behind others, nothing takes focus; the start
+animation plays by itself once per data folder, never with `--background`),
 `WORMHOLE_FONT_DIR` (the four JetBrains Mono files; found by walking up from the repository otherwise).
 
 ## What is missing against the GPUI renderer

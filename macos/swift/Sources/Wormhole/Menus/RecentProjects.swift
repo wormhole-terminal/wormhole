@@ -1,5 +1,5 @@
 // The projects worked in lately, most recent first, one list per profile (GPUI's `app_state/recent_projects.rs`, kept in the
-// profile's own database): Open Recent in the menu bar, the status item, the palette and the welcome's places. A project counts once
+// profile's own database): Open Recent in the menu bar, the status item and the palette. A project counts once
 // a terminal in front is in it. A window reads its own profile's list, whichever profile Wormhole is in.
 
 import Foundation

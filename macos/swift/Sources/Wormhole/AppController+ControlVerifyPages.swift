@@ -18,8 +18,7 @@ extension AppController {
         case "project": return runProject(argument)
         case "studio-do": runStudio(argument)
         case "studio-out": runStudioOutputs(argument)
-        case "onboarding-step": aux.showOnboarding(step: argument); reply("onboarding-step \(argument)")
-        case "intro", "welcome": runIntro(command: command, argument: argument)
+        case "intro": runIntro(argument)
         default: return false
         }
         return true

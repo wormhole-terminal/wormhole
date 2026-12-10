@@ -22,8 +22,6 @@
         private var frontObserver: NSObjectProtocol?
         /// The Probes are read again about once a minute, the backstop for what changes behind the app's back.
         private var probeBackstop: Task<Void, Never>?
-        /// The task that tells the welcome what macOS says of banners (`HookHost+Welcome`).
-        var permissionWatch: Task<Void, Never>?
         unowned let app: AppController
 
         /// Nil when this window is not the core's, or when the parts the server shares are not there.
@@ -125,10 +123,6 @@
             case .driven(let terminal, let typing, let agent):
                 app.session(holding: Int(terminal))?.hub.driven(terminal: Int(terminal), typing: typing, agent: agent)
             case .probesChanged: probesChanged()
-            case .welcomeDemo(let terminal, let show): welcomeDemo(terminal: Int(terminal), show: show)
-            case .welcomeEnded(let terminal, let note): welcomeEnded(terminal: Int(terminal), note: note)
-            case .welcomeAskPermission: askNotificationPermission()
-            case .welcomePanel(let terminal, let open): welcomePanel(terminal: Int(terminal), open: open)
             }
         }
     }

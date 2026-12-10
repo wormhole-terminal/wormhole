@@ -25,6 +25,13 @@ import WorkspaceModel
         #expect(MenuStateMaker.make(facts(MockWorkspace.state)).hidden.contains("toggleTerminalTabs"))
     }
 
+    /// The Swift app has no welcome: the core's Welcome to Wormhole and Play Welcome actions are in no menu, palette or key.
+    @Test func theWelcomeIsNeverOffered() {
+        let hidden = MenuStateMaker.make(facts(MockWorkspace.state)).hidden
+        #expect(hidden.isSuperset(of: ["showIntro", "playWelcomeCursor", "playWelcomePortal", "playWelcomeLogo"]))
+        #expect(!hidden.contains("playIntroVoyage"))
+    }
+
     @Test func titlesFlipForWhatIsOff() {
         var state = MockWorkspace.state
         state.sidebarVisible = false

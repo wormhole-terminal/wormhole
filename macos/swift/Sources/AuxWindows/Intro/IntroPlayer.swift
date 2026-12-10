@@ -1,6 +1,6 @@
-// Plays the intro around a window and tells the page how far it has got (`intro/mod.rs`). One plays at a time: a
-// new one replaces the one playing. It runs on the display link, so a frame is drawn when the screen wants it.
-// Under Reduce Motion the glow stands in for any style: nothing moves, the page is simply there.
+// Plays the intro around a window (`intro/mod.rs`). One plays at a time: a new one replaces the one playing. It runs
+// on the display link, so a frame is drawn when the screen wants it. Under Reduce Motion the glow stands in for any
+// style: nothing moves.
 
 import AppKit
 import AppLogging
@@ -13,8 +13,8 @@ public struct IntroOptions {
     public var start: IntroStart = .shown
     /// Whether the traffic lights fade away as the run begins: a replay over a window that shows them.
     public var lights = false
-    /// The run hands over to the terminal welcome, not the intro window's page (`nil`): Portal has no ship.
-    public var handover: Handover?
+    /// Whether Voyage's ship flies: not at a first launch, where the window has no logo for it to dock on.
+    public var ship = true
     /// Over the whole screen, or just above the window (a test instance kept behind other apps).
     public var immersive = true
     public init() {}
@@ -27,19 +27,15 @@ public final class IntroPlayer {
 
     /// How far the run playing now has got; `nil` when none is.
     public private(set) var progress: Progress?
-    /// Where the page's logo is in the window: its middle's x and y and its side, points from the top left.
-    @ObservationIgnored public var landing: SIMD3<Float>?
-    /// Where the ship docks when the target is not a page's logo but a cell of the terminal's grid: asked each frame, so a window that
-    /// moves or resizes is followed (`landing` is the answer while it has none).
-    @ObservationIgnored public var landingSource: (@MainActor () -> SIMD3<Float>?)?
-    /// Called once when a run finishes or is replaced.
+
+    /// Called once when a run finishes, is cut short or is replaced.
     @ObservationIgnored public var onFinish: (() -> Void)?
 
     public struct Progress: Equatable {
         public var style: IntroStyle
         public var seconds: Float
         public var start: IntroStart
-        /// It was cut short: the page is whole, and the window is settling.
+        /// It was cut short: the window is settling.
         public var skipped: Bool
     }
 
@@ -49,15 +45,15 @@ public final class IntroPlayer {
     @ObservationIgnored private var run: Run?
     @ObservationIgnored private let reduceMotion: () -> Bool
     /// Makes the overlay: the real one, or (in a test) one that fails.
-    @ObservationIgnored private let makeOverlay: @MainActor (NSWindow, IntroSetup, @escaping () -> SIMD3<Float>?) throws -> IntroOverlay
+    @ObservationIgnored private let makeOverlay: @MainActor (NSWindow, IntroSetup) throws -> IntroOverlay
 
     public convenience init(reduceMotion: @escaping () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }) {
-        self.init(reduceMotion: reduceMotion) { try IntroOverlay(over: $0, setup: $1, landing: $2) }
+        self.init(reduceMotion: reduceMotion) { try IntroOverlay(over: $0, setup: $1) }
     }
 
     init(
         reduceMotion: @escaping () -> Bool,
-        makeOverlay: @escaping @MainActor (NSWindow, IntroSetup, @escaping () -> SIMD3<Float>?) throws -> IntroOverlay
+        makeOverlay: @escaping @MainActor (NSWindow, IntroSetup) throws -> IntroOverlay
     ) {
         self.reduceMotion = reduceMotion
         self.makeOverlay = makeOverlay
@@ -68,22 +64,6 @@ public final class IntroPlayer {
 
     /// Whether a run is playing now.
     public var isPlaying: Bool { run != nil }
-
-    /// The page's parts as far as the playing run lets them in: all of them when none plays.
-    public var entrance: Entrance {
-        guard let progress, !progress.skipped else { return .done }
-        // A replay's window is still showing, and leaving, with the page it had.
-        if progress.start == .shown, progress.seconds < IntroPlayer.leaving { return .done }
-        return progress.style.entrance(at: progress.seconds)
-    }
-
-    /// While the window of a replay is leaving, before the page comes in again.
-    static let leaving: Float = 0.3
-
-    public var isEntering: Bool { progress != nil && entrance.least < 1 }
-
-    /// Seconds into the run playing, for the terminal welcome's hand-over timing.
-    public var elapsed: Float? { progress?.seconds }
 
     /// Plays `style` around `window` (the glow instead under Reduce Motion); `colors` from the theme's tokens. Every way it ends with
     /// no overlay is in `lastPlay` and the log: no window, an overlay that could not be made, one that opened where nothing shows it.
@@ -97,9 +77,9 @@ public final class IntroPlayer {
         let style = style.withMotion(reduceMotion: reduceMotion())
         let setup = IntroSetup(
             style: style, colors: colors, start: options.start, lights: options.lights && style != .glow,
-            ship: options.handover?.ship ?? true, immersive: options.immersive)
+            ship: options.ship, immersive: options.immersive)
         do {
-            let overlay = try makeOverlay(window, setup) { [weak self] in self?.landingSource?() ?? self?.landing }
+            let overlay = try makeOverlay(window, setup)
             run = Run(overlay: overlay, style: style, start: options.start) { [weak self] in self?.tick($0) }
             progress = Progress(style: style, seconds: 0, start: options.start, skipped: false)
             let shown = overlay.window.isVisible
@@ -109,8 +89,8 @@ public final class IntroPlayer {
                 AppLog.log("warn", "the intro's overlay opened but is not on screen (the window it plays over is \(window.isVisible ? "" : "not ")on screen)")
             }
         } catch {
-            // No Metal or no screen, or the shader failed: the intro doesn't play, and the page simply shows. The log says why: a
-            // bundle check on a machine of its own reads it.
+            // No Metal or no screen, or the shader failed: the intro doesn't play. The log says why: a bundle check on a
+            // machine of its own reads it.
             let why = IntroSupport.describe(error)
             lastPlay = .failed(why)
             AppLog.log("warn", "the intro did not play: \(why)")

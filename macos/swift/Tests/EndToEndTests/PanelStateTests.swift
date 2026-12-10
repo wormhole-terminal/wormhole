@@ -172,17 +172,6 @@ extension EndToEnd {
         }
     }
 
-    @Test("the shortcut sheet opens over the window, and not under the first-run page (325)")
-    @MainActor func overlayUnderOnboarding() async throws {
-        try await Instance.with { app in
-            _ = await Self.onboarding(app, at: "folder")
-            await app.send(["key alt-cmd-/"])
-            app.expect(await app.reply("overlay"), contains: "overlay none")
-            await app.send(["onboarding-step close", "key alt-cmd-/"])
-            await app.until("overlay") { $0 == "overlay shortcuts" }
-        }
-    }
-
     @Test("the close button's dot shows while closing would ask, and goes when nothing runs (318)")
     @MainActor func documentEditedDot() async throws {
         try await Instance.with(shell: .zsh) { app in

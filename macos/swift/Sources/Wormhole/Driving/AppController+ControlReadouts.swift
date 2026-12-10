@@ -5,10 +5,6 @@
 //   `theme-cards`               Appearance's theme cards, shelf by shelf, narrowed by what the filter box holds
 //   `theme-filter [text]`       types `text` into the cards' filter box (nothing: clears it)
 //   `status-items`              the status bar's items at the window's width (whether or not the bar is on: `status-bar on`)
-//   `onboarding-state`          the first run's step, its card, buttons, places, agents, trust card and primer
-//   `onboarding-pick <path>`    a folder dropped on the folder step (`OnboardingSession.pick`)
-//   `onboarding-press back|main|skip|trust|later|theme <name>`  the card's buttons (main: Continue, or Start on the last
-//                               step), the trust card's, a Look step theme card
 // GPUI's devctl has none of these; `status-bar` is the bar's switch already (`AppController+Look`), so its items are
 // `status-items`. The right panel's are `AppController+ControlPanelReadouts`.
 
@@ -33,40 +29,8 @@ extension AppController {
             settingsModel.themeFilter = argument
             reply(Readout.line("theme-filter", quoted: [settingsModel.themeFilter]))
         case "status-items": reply(hub.statusItems(look: windowLook, width: window?.contentView?.bounds.width ?? 0))
-        case "onboarding-state", "onboarding-pick", "onboarding-press": reply(onboarding(command, argument))
         default: return runPanelReadouts(command: command, argument: argument)
         }
         return true
-    }
-
-    /// The first run's card: read, a folder dropped on it, its buttons (`StepFooter`, `StepCard`, `TrustCardView`, a Look card).
-    private func onboarding(_ command: String, _ argument: String) -> String {
-        guard let session = aux.onboarding?.session else { return "error: the intro window is not open (`onboarding-step folder`)" }
-        switch command {
-        case "onboarding-state": return OnboardingReadout.text(session)
-        case "onboarding-pick":
-            guard argument.hasPrefix("/") else { return "error: onboarding-pick <absolute path>" }
-            session.pick(URL(fileURLWithPath: argument))
-            return "onboarding-pick \(argument)"
-        default: break
-        }
-        switch argument {
-        case "back": session.send(.back)
-        // The main button: Continue, or Start on the last step.
-        case "main": session.send(session.step.isLast ? .start : .continue)
-        case "skip": session.send(.skip)
-        // Trust with Touch ID (asked through the instance's `WORMHOLE_AUTH`) and Later.
-        case "trust":
-            guard let root = session.trustCard?.root else { return "error: no trust card" }
-            session.send(.trust(root))
-        case "later": session.laterOnTrust()
-        default:
-            // A Look step card by its theme's name (`LookStep`: the card's own action).
-            guard argument.hasPrefix("theme "), let theme = ThemeStore.shared.library.themes.first(where: { $0.name == String(argument.dropFirst(6)) }) else {
-                return "error: onboarding-press back|main|skip|trust|later|theme <name>"
-            }
-            ThemeStore.shared.setTheme(theme.id)
-        }
-        return "onboarding-press \(argument)"
     }
 }

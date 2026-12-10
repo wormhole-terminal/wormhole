@@ -1,8 +1,8 @@
 import Foundation
 import Testing
 
-/// The secondary windows and the first run, through their models: Session Hosts, Licenses, Settings → Updates in a build with no
-/// feed, the first run's Look step, the welcome program's token, and the pictures the tooling draws off screen.
+/// The secondary windows, through their models: Session Hosts, Licenses, Settings → Updates in a build with no feed, and the
+/// pictures the tooling draws off screen.
 extension EndToEnd {
     @Test("Session Hosts with no host, Licenses searched and chosen, and Check for Updates opening Settings on Updates")
     @MainActor func hostsLicensesUpdates() async throws {
@@ -26,24 +26,6 @@ extension EndToEnd {
             await app.until("settings-rows") { $0.contains("update-channel | ") }
             app.expect(await app.later("update", answer: "update "), contains: "development build")
             app.expect(await app.reply("update-installed 9.9.9"), contains: "error")
-        }
-    }
-
-    @Test("the first run's Look step walks its questions back, over and to the end, and the welcome refuses a wrong token")
-    @MainActor func firstRunAndWelcome() async throws {
-        try await Instance.with { app in
-            app.expect(await app.reply("onboarding-step look"), contains: "onboarding-step look")
-            let answered = await app.until("onboarding-tailor 1") { !$0.hasPrefix("error") }
-            app.expect(answered, contains: "onboarding-tailor 1 -> ")
-            app.expect(await app.reply("onboarding-tailor back"), contains: "onboarding-tailor back -> ")
-            app.expect(await app.reply("onboarding-tailor over"), contains: "onboarding-tailor over -> ")
-            app.expect(await app.reply("onboarding-tailor ok"), contains: "onboarding-tailor ok -> ")
-            app.expect(await app.reply("onboarding-tailor nonsense"), contains: "error")
-            await app.send(["onboarding-step close"])
-
-            let probe = await app.reply(#"welcome-probe - not-a-token {"op":"state"}"#)
-            app.expect(probe, contains: "error")
-            app.expect(await app.reply("welcome-probe - token not-json"), contains: "error: the operation is not JSON")
         }
     }
 

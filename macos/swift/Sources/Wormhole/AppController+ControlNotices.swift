@@ -36,7 +36,6 @@ extension AppController {
                 ]
                 guard let permission = states[argument] else { reply("error: permission \(argument): not-asked, allowed, denied, outside or checking"); return true }
                 notifier.pretend(permission)
-                hooks?.tellPermission()
                 reply("permission=\(permission)")
             #else
                 reply("error: this build has no core")

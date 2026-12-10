@@ -1,9 +1,9 @@
 // Voyage: the wormhole run with a ship flown through it. The ship is the `>` of the app icon turned to `^`, big in
 // front of the camera: it rises into the funnel, takes the jump, swoops across the window when the portal opens
-// and docks on the logo of the intro window's page, where the icon's own chevron is. The page comes in from there.
-// Moments and the icon's drawing are core's (`onboarding::intro::voyage`).
+// and docks where the app's icon would have its own chevron. Moments and the icon's drawing are core's
+// (`onboarding::intro::voyage`).
 //
-//   0 - launch - jump ------- cruise ------- exit - swoop - dock - land - page - lift - end
+//   0 - launch - jump ------- cruise ------- exit - swoop - dock - land - lift - end
 
 import Foundation
 
@@ -54,14 +54,5 @@ public struct Landing: Equatable, Sendable {
     public var chevron: SIMD2<Float> {
         let k = canvas / Voyage.iconCanvas
         return centre + (Voyage.chevronCentre - Voyage.iconCanvas / 2) * k
-    }
-
-    /// The landing that puts the ship's chevron's middle at `chevron` with its height at `height`: for a target
-    /// that is not an image of the icon, like the terminal cell the welcome program draws its `>` in.
-    public static func onChevron(_ chevron: SIMD2<Float>, height: Float) -> Landing {
-        let canvas = height * Voyage.iconCanvas / Voyage.chevronExtent.y
-        let k = canvas / Voyage.iconCanvas
-        return Landing(
-            centre: chevron - (Voyage.chevronCentre - Voyage.iconCanvas / 2) * k, size: canvas / Voyage.iconBody)
     }
 }

@@ -1,6 +1,6 @@
 // The control folder's commands for the secondary windows and the Settings window's own buttons (`WORMHOLE_DEVCTL`), GPUI's
-// `devctl/menus.rs`, `settings.rs` and `welcome.rs`: `hosts-toggle`, `hosts-scroll`, `licenses-search`, `licenses-select`,
-// `intro-frames`, `onboarding-tailor`, `welcome-probe`, `update-installed`, `import-scan`, `font-picker`, `settings-record`,
+// `devctl/menus.rs` and `settings.rs`: `hosts-toggle`, `hosts-scroll`, `licenses-search`, `licenses-select`,
+// `intro-frames`, `update-installed`, `import-scan`, `font-picker`, `settings-record`,
 // `settings-reveal`, `settings-reset-confirm`, `settings-cli-tool`. Each does what the window's own control does, through its
 // model. `settings-preview` has no counterpart: the Swift Terminals scene shows the three densities side by side, with no
 // hover preview of one.
@@ -49,13 +49,6 @@ extension AppController {
         // What `intro <style>` needs, read without playing it (the shader sources, a Metal device, the compile, the screens), and what the
         // last play came to (see `IntroSupport`).
         case "intro-support": reply(aux.introSupport())
-        case "onboarding-tailor":
-            guard let look = aux.onboarding?.session.look else { reply("error: the intro window is not open (`onboarding look`)"); return true }
-            let acts: [String: TailorAct] = ["back": .back, "over": .startOver, "ok": .settle]
-            guard let act = acts[argument] ?? Int(argument).map({ TailorAct.answer($0 - 1) }) else { reply("error: onboarding-tailor <n|back|over|ok>"); return true }
-            look.act(act)
-            reply("onboarding-tailor \(argument) -> " + (look.walk.map { "\($0.stage) \($0.counter) \($0.question)" } ?? "no walk"))
-        case "welcome-probe": reply(welcomeProbe(argument))
         case "update-installed": reply(updateInstalled(argument))
         case "import-scan": await importScan(argument)
         case "font-picker":
@@ -100,18 +93,6 @@ extension AppController {
         }
     }
 
-    /// `welcome-probe <tab|-> <token> <op as JSON>`: a welcome request as the program sends it, from that tab (`-`: from outside any);
-    /// the reply's JSON line.
-    private func welcomeProbe(_ argument: String) -> String {
-        #if WITH_UNIFFI
-            let words = argument.split(separator: " ", maxSplits: 2).map(String.init)
-            guard words.count == 3 else { return "error: welcome-probe <tab|-> <token> <op as JSON>" }
-            guard let handle = hooks?.handle else { return "error: this instance serves no control socket" }
-            return handle.welcomeLine(from: words[0] == "-" ? nil : words[0], token: words[1], op: words[2])
-        #else
-            return "error: this build has no control socket"
-        #endif
-    }
 
     /// `update-installed <version> [pending]`: Settings → Updates as after an install: Restart, or with `pending` the line that says
     /// it restarts when the terminals are idle.

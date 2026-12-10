@@ -26,7 +26,6 @@ extension Options {
           --theme <id>         a bundled theme: shows it, and makes it the pick for its appearance
           --appearance <light|dark|system>   which appearance shows (default system)
           --status-bar         show the optional status bar
-          --onboarding         show the first-run welcome (it shows by itself in a data folder that has not seen it)
           --update-feed <url>  the feed the Updates window may check (none is ever contacted without it)
           --update-key <file>  with --update-feed: the minisign public key that signs the feed's archives (a fixture's)
           --update-bundle <app>  with --update-feed: the scratch .app an install replaces (it must be inside the data folder)
@@ -81,7 +80,6 @@ extension Options {
             case "--idle": options.idleSeconds = try number(flag)
             case "--background": options.background = true
             case "--status-bar": options.statusBar = true
-            case "--onboarding": options.onboarding = true
             case "--update-feed": options.updateFeedURL = try value(flag)
             case "--update-key": options.updateKeyFile = URL(fileURLWithPath: try value(flag))
             case "--update-bundle": options.updateBundle = URL(fileURLWithPath: try value(flag))

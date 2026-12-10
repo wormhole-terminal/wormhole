@@ -7,7 +7,7 @@
 //   `hotkey` says what the global key is (spec, held off, error, what the menus show); `hotkey-press` presses it; `hotkey-pause
 //   on|off` is the Settings recorder holding it off.
 //   `open-url <file URL>...` is what macOS does for a double-clicked `.command`, Open With or a folder on the Dock icon; `second-launch
-//   [hide]` a second launch's Activate; `welcome-dock [cursor|logo]` where the welcome's ship docks; `launches` what the instance
+//   [hide]` a second launch's Activate; `launches` what the instance
 //   would have opened (an advisory link in the browser, say).
 
 import AppKit
@@ -61,19 +61,6 @@ extension AppController {
             guard Pasteboard.isDiverted else { reply("error: this instance uses the system clipboard"); return true }
             Pasteboard.setText(argument.replacingOccurrences(of: "\\n", with: "\n").replacingOccurrences(of: "\\e", with: "\u{1b}"))
             reply("pasteboard-set")
-        case "welcome-dock":
-            // Where the welcome's ship docks now (`welcome-dock [cursor|logo]`): core's cell in the grid of the terminal in front, as a
-            // point of the window and the size the landing gives the logo, to compare with a `shot` of the program's `>`.
-            #if WITH_UNIFFI
-                let word = argument.isEmpty ? "cursor" : argument
-                guard let dock = welcomeDock(handover: word), let (point, height) = aux.chevron(of: dock), let landing = aux.landing(of: dock) else {
-                    reply("error: welcome-dock cursor|logo, with a terminal in front")
-                    return true
-                }
-                reply("welcome-dock \(word) cell=(row \(dock.row), col \(dock.col)) chevron=(\(point.x), \(point.y)) height=\(height) landing=\(landing)")
-            #else
-                reply("error: the core is not linked")
-            #endif
         case "hotkey":
             guard let key = hotkey else { reply("error: no hotkey in this instance"); return true }
             reply("hotkey spec=\(key.applied ?? "-") paused=\(key.paused) error=\(key.error ?? "-") shown=\(key.shown ?? "-")")

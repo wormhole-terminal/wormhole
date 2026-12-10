@@ -67,7 +67,6 @@ final class StudioLauncher {
                 if Thread.isMainThread { return MainActor.assumeIsolated { themesFolder() } }
                 return DispatchQueue.main.sync { MainActor.assumeIsolated { themesFolder() } }
             }
-            SketchSource.preset = { WindowSketches.blocks(preset: $0, width: $1) }
             let environment = StudioEnvironment(
                 resolver: FfiThemeResolver(), folder: FfiThemeFolder(folder: live), knowledge: GalleryKnowledge(uses: FfiTokenUses.all()),
                 files: FfiStudioFiles(folder: live), project: project(),

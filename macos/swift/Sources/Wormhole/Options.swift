@@ -32,8 +32,6 @@ struct Options {
     var theme: String?
     var appearance: ThemeMode?
     var statusBar = false
-    /// Show the first-run welcome even when this data folder has seen it (`--onboarding`).
-    var onboarding = false
     var devctl: URL?
     /// `--update-feed <url>`: a feed the update window may ask. Without it no feed is ever contacted.
     var updateFeedURL: String?

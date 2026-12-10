@@ -27,7 +27,7 @@ final class IntroOverlayTests: XCTestCase {
         let window = try makeWindow()
         window.alphaValue = 1
         let setup = IntroSetup(style: .voyage, colors: try colors(), start: .hidden, lights: false, ship: true, immersive: false)
-        let overlay = try IntroOverlay(over: window, setup: setup, landing: { nil })
+        let overlay = try IntroOverlay(over: window, setup: setup)
         XCTAssertEqual(window.alphaValue, 0, "a first launch's window is out of sight until the wormhole delivers it")
         overlay.frame(IntroFrame(t: 0.8, time: 0.8 * Voyage.seconds, lights: nil, settling: nil))
         XCTAssertEqual(window.alphaValue, 1, accuracy: 0.01, "arrived")
@@ -42,7 +42,7 @@ final class IntroOverlayTests: XCTestCase {
     func testASkipSettlesTheWindowBackToRest() throws {
         let window = try makeWindow()
         let setup = IntroSetup(style: .emerge, colors: try colors(), start: .shown, lights: false, ship: true, immersive: false)
-        let overlay = try IntroOverlay(over: window, setup: setup, landing: { nil })
+        let overlay = try IntroOverlay(over: window, setup: setup)
         let from = overlay.motion(at: 0.2)
         overlay.frame(IntroFrame(t: 0.2, time: 0.8, lights: nil, settling: (from, 0.5)))
         XCTAssertGreaterThan(window.alphaValue, CGFloat(from.alpha))
@@ -51,29 +51,26 @@ final class IntroOverlayTests: XCTestCase {
         overlay.close()
     }
 
-    func testReduceMotionPlaysTheStillGlowAndThePageIsThere() throws {
+    func testReduceMotionPlaysTheStillGlow() throws {
         let window = try makeWindow()
         let player = IntroPlayer(reduceMotion: { true })
         var options = IntroOptions()
         options.immersive = false
         player.play(.voyage, over: window, options: options, colors: try colors())
         XCTAssertEqual(player.progress?.style, .glow)
-        XCTAssertEqual(player.entrance, .done)
-        XCTAssertFalse(player.isEntering)
         player.skip()
         player.stop()
         XCTAssertNil(player.progress)
     }
 
-    func testAMovingStyleHoldsThePageBackUntilTheWindowArrives() throws {
+    func testAMovingStyleHidesAFirstLaunchsWindowAndStoppingPutsItBack() throws {
         let window = try makeWindow()
         let player = IntroPlayer(reduceMotion: { false })
         var options = IntroOptions()
         (options.immersive, options.start) = (false, .hidden)
         player.play(.voyage, over: window, options: options, colors: try colors())
         XCTAssertEqual(player.progress?.style, .voyage)
-        XCTAssertTrue(player.isEntering)
-        XCTAssertEqual(player.entrance, IntroStyle.voyage.entrance(at: 0))
+        XCTAssertEqual(window.alphaValue, 0)
         player.stop()
         XCTAssertEqual(window.alphaValue, 1)
     }

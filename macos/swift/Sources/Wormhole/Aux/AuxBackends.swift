@@ -8,7 +8,6 @@ import AuxWindows
 import Foundation
 import PlatformModel
 import PlatformUI
-import SettingsModel
 import WorkspaceBridge
 import WorkspaceModel
 
@@ -157,59 +156,23 @@ struct AuxBackends {
         return Options.findInRepository("packaging/updater.pub").flatMap { try? String(contentsOf: $0, encoding: .utf8) }
     }
 
-    func onboarding(firstRun: Bool) -> any OnboardingBackend {
+    /// The marker of a first launch in a data folder the core does not keep (`--mock`, an unlinked build).
+    private var launched: URL { app.dataDirectory.appendingPathComponent("welcomed") }
+
+    /// Whether this data folder has not had its first launch: the core's flag when it is real, else the marker file.
+    func isFirstLaunch() -> Bool {
         #if WITH_UNIFFI
-            if real {
-                let values = app.settingsModel.backend.values
-                let preferences = OnboardingPreferences(
-                    fontFamily: values["font_family"]?.string ?? "JetBrains Mono", fontSize: values["font_size"]?.number ?? 14, // text: a font family name
-                    ligatures: values["font_ligatures"]?.bool ?? true)
-                let home = ProcessInfo.processInfo.environment["WORMHOLE_AGENT_HOME"].map { URL(fileURLWithPath: $0) } // text: an environment variable
-                do {
-                    return try FFIOnboardingBackend(
-                        preferences: preferences, settingsKeys: "\u{2318},",
-                        recents: { [weak app] in (app.map { $0.recents.roots(of: $0.front.windows.profile) } ?? []).map { URL(fileURLWithPath: $0) } },
-                        agentHome: home, dataDir: app.dataDirectory, authenticator: authenticator,
-                        // "How much to show" opens or closes the right panel of the window behind (the window's own, so not a setting).
-                        panel: (
-                            { [weak app] in app?.hub.state.panelVisible ?? false },
-                            { [weak app] open in if let app, app.hub.state.panelVisible != open { app.hub.send(.togglePanel) } }
-                        ),
-                        // The project the trust card is about when no folder was picked: the front terminal's.
-                        frontProject: { [weak app] in app?.hub.panel.project.state.map { URL(fileURLWithPath: $0.root) } },
-                        // The primer's Start leaves the sidebar's "no agents" note, unless it was closed for good.
-                        onPrimer: { [weak app] in
-                            if !((try? noAgentsTipDismissed()) ?? false) { app?.hub.agentsTip = .note }
-                        },
-                        // Notes on in the window's own profile: the primer's words and its "Jot a note" line follow it.
-                        notesOn: { [weak app] in app.map { !$0.featuresOff($0.front).contains("notes") } ?? true },
-                        // The project is trusted as the window's own profile, which is not always the shown one.
-                        profile: { [weak app] in app?.front.windows.profile }
-                    ) { [weak app] folder, firstRun in
-                        // The untouched first terminal gives way to one in the folder, only while it is the window's only one and is
-                        // not there already (`window/onboarding_host.rs`).
-                        guard firstRun, let app, let folder else { return }
-                        let hub = app.hub
-                        guard hub.state.all.count == 1, let first = hub.state.all.first else { return }
-                        let there = first.folder.map { URL(fileURLWithPath: HomeFolder.expanding($0)).standardizedFileURL }
-                        guard there != folder.standardizedFileURL else { return }
-                        hub.send(.newTerminalIn(folder.path))
-                        // Closed as the GPUI window closes it, without the question a terminal with a program asks: the
-                        // person has not touched it.
-                        app.finishClosing(first.id, in: app.front)
-                    }
-                } catch { fallback("welcome", error) }
-            }
+            if real, let launch = try? FirstLaunch(dataDir: app.dataDirectory) { return launch.isFirst }
         #endif
-        return FirstRunBackend(marker: FirstRunBackend.marker(in: app.dataDirectory))
+        return !FileManager.default.fileExists(atPath: launched.path)
     }
 
-    /// Whether the welcome has not been seen in this data folder: the core's flag when it is real, else the marker file.
-    func shouldShowWelcome() -> Bool {
+    /// The first launch's start animation played: it does not play by itself again in this data folder.
+    func firstLaunchSeen() {
         #if WITH_UNIFFI
-            if real, let backend = onboarding(firstRun: true) as? FFIOnboardingBackend { return backend.shouldShow(savedWindows: 0) }
+            if real, let launch = try? FirstLaunch(dataDir: app.dataDirectory) { return launch.seen() }
         #endif
-        return !FileManager.default.fileExists(atPath: FirstRunBackend.marker(in: app.dataDirectory).path)
+        try? Data().write(to: launched)
     }
 }
 

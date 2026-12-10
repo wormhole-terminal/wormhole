@@ -8,11 +8,7 @@ import DesignSystem
 import SwiftUI
 
 final class AuxNSWindow: NSWindow {
-    var closesOnEscape = true
-
-    override func cancelOperation(_ sender: Any?) {
-        if closesOnEscape { performClose(sender) } else { super.cancelOperation(sender) }
-    }
+    override func cancelOperation(_ sender: Any?) { performClose(sender) }
 }
 
 @MainActor
@@ -25,7 +21,7 @@ public final class AuxWindowController: NSWindowController {
     @discardableResult
     static func show<Content: View>(
         key: String, title: String, size: CGSize, minSize: CGSize? = nil, resizable: Bool = true,
-        closesOnEscape: Bool = true, rebuilds: Bool = false, @ViewBuilder content: () -> Content
+        rebuilds: Bool = false, @ViewBuilder content: () -> Content
     ) -> AuxWindowController {
         if let existing = open[key] {
             if rebuilds { existing.window?.contentView = Self.hosting(content().themed()) }
@@ -33,21 +29,17 @@ public final class AuxWindowController: NSWindowController {
             return existing
         }
         let controller = AuxWindowController(
-            key: key, title: title, size: size, minSize: minSize, resizable: resizable,
-            closesOnEscape: closesOnEscape, page: content().themed())
+            key: key, title: title, size: size, minSize: minSize, resizable: resizable, page: content().themed())
         open[key] = controller
         controller.showWindow(nil)
         return controller
     }
 
-    private init<Page: View>(
-        key: String, title: String, size: CGSize, minSize: CGSize?, resizable: Bool, closesOnEscape: Bool, page: Page
-    ) {
+    private init<Page: View>(key: String, title: String, size: CGSize, minSize: CGSize?, resizable: Bool, page: Page) {
         self.key = key
         var mask: NSWindow.StyleMask = [.titled, .closable, .fullSizeContentView]
         if resizable { mask.insert([.resizable, .miniaturizable]) }
         let window = AuxNSWindow(contentRect: CGRect(origin: .zero, size: size), styleMask: mask, backing: .buffered, defer: false)
-        window.closesOnEscape = closesOnEscape
         window.title = title
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true

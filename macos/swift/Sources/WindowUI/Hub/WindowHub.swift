@@ -29,8 +29,6 @@ public final class WindowHub {
     /// Each terminal's agent's model and context window, as its status line last said (the title row's gauge chip).
     public let gauges = GaugeBoard()
     public var actions = HubActions()
-    /// The terminal welcome's example band in the sidebar, while the program's sidebar step is up (never a terminal).
-    public var exampleBand: ExampleBand?
     /// The sidebar's note after a first run without agents (`FirstRun::agents_note`).
     public var agentsTip = AgentsTip.off
     /// A click on the chip that says an update is ready: the app restarts into it (asking first when that ends something).

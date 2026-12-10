@@ -56,6 +56,8 @@ enum MenuStateMaker {
         if !facts.minimap { menu.off.insert("toggleMinimap") }
         // The terminals are the sidebar's list here: the core's switch to a tab bar has nothing to turn on.
         menu.hidden.insert("toggleTerminalTabs")
+        // There is no welcome to show: a first launch plays the start animation, and that is all of it.
+        menu.hidden.formUnion(["showIntro", "playWelcomeCursor", "playWelcomePortal", "playWelcomeLogo"])
         menu.checked.insert(tabAction(state.panelTab))
         if selected?.isPinned == true { menu.checked.insert("pinTerminal") }
         // Hide from Agents is offered with the Automation flag on, or while the terminal is hidden (to show it again).

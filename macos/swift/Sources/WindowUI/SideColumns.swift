@@ -19,8 +19,7 @@ struct SidebarColumn: View {
             SidebarTitleRow(
                 facts: facts, send: hub.send, menu: hub.newTerminalMenu, profiles: hub.actions.profiles(), profileActions: hub.actions.profile)
             SidebarView(
-                state: hub.state, appearance: look.sidebar, hooks: hub.sidebarHooks, link: hub.sidebarLink,
-                band: hub.exampleBand, send: hub.send
+                state: hub.state, appearance: look.sidebar, hooks: hub.sidebarHooks, link: hub.sidebarLink, send: hub.send
             )
             .environment(\.dropPlanner, hub.store)
             .environment(\.terminalDrag, hub.terminalDrag)

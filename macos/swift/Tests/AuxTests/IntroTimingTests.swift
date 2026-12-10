@@ -10,16 +10,6 @@ final class IntroTimingTests: XCTestCase {
         }
     }
 
-    func testThePageIsInBeforeTheRunIsOver() {
-        for style in IntroStyle.allCases {
-            XCTAssertLessThanOrEqual(style.enteredBy, style.seconds, "\(style)")
-            XCTAssertEqual(style.entrance(at: style.enteredBy), .done, "\(style)")
-        }
-        for style in IntroStyle.allCases where style != .glow {
-            XCTAssertEqual(style.entrance(at: style.windowArrives), .none, "\(style)")
-        }
-    }
-
     func testTheShipDocksOnTheLogoPointingRight() {
         let screen: SIMD2<Float> = [1440, 900]
         let logo = Landing(centre: [720, 330], size: 96)
@@ -30,11 +20,8 @@ final class IntroTimingTests: XCTestCase {
         XCTAssertEqual(Voyage.ship(at: 0, screen: screen, landing: logo).pos.y > screen.y, true)
     }
 
-    func testReduceMotionAlwaysGlowsAndThePortalHasNoShip() {
+    func testReduceMotionAlwaysGlows() {
         for style in IntroStyle.onTrial { XCTAssertEqual(style.withMotion(reduceMotion: true), .glow) }
-        XCTAssertFalse(Handover.portal.ship)
-        XCTAssertEqual(Handover.cursor.wait(elapsed: 0, reduceMotion: false), Voyage.land)
-        XCTAssertEqual(Handover.cursor.wait(elapsed: 0, reduceMotion: true), 0)
     }
 
     func testTheShaderGetsEveryMomentByName() {

@@ -11,7 +11,7 @@ public enum IntroStyle: String, CaseIterable, Sendable {
     /// The styles that move, in the order About offers them.
     public static let onTrial: [IntroStyle] = [.emerge, .vortex, .collapse, .ftl, .aurora, .tentacles, .voyage]
 
-    /// The style the intro window plays, first launch and replay alike: the one whose ship docks on its logo.
+    /// The style a first launch plays.
     public static let firstLaunch = IntroStyle.voyage
 
     /// What plays: under Reduce Motion, the glow whatever was asked.

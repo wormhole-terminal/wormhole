@@ -82,7 +82,7 @@ var targets: [Target] = [
     // The secondary windows' data as plain values and pure logic: the intro's timing and ship, the first-run
     // steps, licenses, updates, session hosts, agent access, trust and the close questions. Foundation only.
     .target(name: "AuxModel", dependencies: ["WordsModel"]),
-    // The secondary windows: onboarding with the Metal wormhole intro, About, Licenses, Updates, Session
+    // The secondary windows and the Metal wormhole intro: About, Licenses, Updates, Session
     // Hosts, the agent access sheet, project trust and the close and quit questions. `Resources/shader` is the
     // GPUI app's own intro shader, copied in by `macos/scripts/build-ffi.sh` (git-ignored), so the two never drift.
     .target(

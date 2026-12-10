@@ -64,7 +64,7 @@ final class IntroPlayTests: XCTestCase {
 
     func testAnOverlayThatCannotBeMadeIsSaidWithItsErrorAndLogged() throws {
         let window = NSWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
-        let player = IntroPlayer(reduceMotion: { false }) { _, _, _ in throw IntroRenderer.SetupError.noDevice }
+        let player = IntroPlayer(reduceMotion: { false }) { _, _ in throw IntroRenderer.SetupError.noDevice }
         player.play(.ftl, over: window, colors: try colors())
         XCTAssertEqual(player.lastPlay, .failed("noDevice"))
         XCTAssertNil(player.progress)

@@ -38,7 +38,7 @@ extension AppController {
             installGroupAsker()
             installStudioAsker()
         }
-        if options.onboarding || aux.isFirstRun { aux.showFirstRun() }
+        if aux.isFirstLaunch { aux.playFirstLaunch() }
         openWhatSystemAsked()
         if let seconds = options.idleSeconds { scheduleIdleReport(after: seconds) }
     }
