@@ -1,6 +1,5 @@
 // Feeds `CommandHold` from the window's modifier and key events, and shows the hints when its timer is up. Events,
-// not polling: a local event monitor and the window's resign notification, and one sleep for the 250 ms. The sidebar
-// has one and so has the tab bar (the keycaps go on the tabs when terminals are shown there).
+// not polling: a local event monitor and the window's resign notification, and one sleep for the 250 ms.
 
 import AppKit
 import Observation

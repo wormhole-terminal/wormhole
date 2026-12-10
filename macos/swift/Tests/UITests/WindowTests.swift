@@ -95,15 +95,13 @@ import WorkspaceModel
         #expect(views.existing(1) == nil)
     }
 
-    /// The tab bar has no folds (`tab_sets`): a group folded in the sidebar, which lists none of its rows, keeps its tabs.
-    @Test func aFoldedGroupKeepsItsTabsWhenTerminalsAreShownAsTabs() {
-        SampleTabSetRules.installed
+    /// The sets have no folds (`tab_sets`): a group folded in the sidebar, which lists none of its rows, keeps its terminals
+    /// for the keys that step through the groups.
+    @Test func aFoldedGroupKeepsItsTerminalsInItsSet() {
         let store = WorkspaceStore(backend: MockWorkspaceBackend(items: MockWorkspace.items, selected: 8))
         let hub = WindowHub(store: store, terminals: TerminalViews { _ in nil })
         #expect(hub.state.sections.first { $0.head?.id == 3 }?.rows.isEmpty == true, "Infra is folded: no rows")
-        let bar = hub.tabBar
-        #expect(bar.setLabel == "Infra" && bar.tabs.map(\.id) == [8, 9] && bar.tabs.map(\.name) == ["ssh build-mac", "terraform plan"])
-        #expect(bar.sets.first { $0.label == "Infra" }?.members == [8, 9])
+        #expect(hub.tabSets.first { $0.label == "Infra" }?.members == [8, 9])
     }
 
     /// Space in the sidebar shows a terminal and keeps the keyboard in the list: the next terminal shown does not take the keys,
@@ -114,14 +112,5 @@ import WorkspaceModel
         views.keepKeys()
         #expect(!views.takesKeys())
         #expect(views.takesKeys())
-    }
-
-    /// The tab numbers are the core's ⌘ numbers, not positions: a terminal folded away in its group has none.
-    @Test func aTabNumberIsTheCoresNumber() {
-        SampleTabSetRules.installed
-        let store = WorkspaceStore(backend: MockWorkspaceBackend(items: MockWorkspace.items, selected: 8))
-        let hub = WindowHub(store: store, terminals: TerminalViews { _ in nil })
-        let numbers = hub.tabBar.tabs.map(\.number)
-        #expect(numbers == [nil, nil], "Infra is folded: its terminals have no ⌘ number")
     }
 }

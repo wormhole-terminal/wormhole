@@ -1,5 +1,5 @@
 // A terminal's tile away from the list, for the title row and the pane headers: the row's own (the agent's logo, the
-// status light and badge), as the tab bar draws it (`tab_bar.rs` `tile_for`, `terminal_tile` in the title row and pane header).
+// status light and badge; `terminal_tile` in the title row and pane header).
 
 import PanesUI
 import SidebarUI

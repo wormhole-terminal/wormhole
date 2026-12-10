@@ -81,9 +81,6 @@ enum GalleryUses {
             "band.hover", "metrics.radius", "sidebar.row.selected.text", "state.selected", "text.muted",
             "text.primary",
         ]),
-        TokenUse(id: "title.tab", label: "title tab", area: .chrome, tokens: [
-            "metrics.radius", "state.hover", "text.muted", "text.primary",
-        ]),
         TokenUse(id: "keycap", label: "key cap", area: .chrome, tokens: [
             "border.strong", "control.background", "metrics.border_width", "metrics.radius_chip", "text.muted",
             "text.primary",

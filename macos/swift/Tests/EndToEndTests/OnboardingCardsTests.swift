@@ -1,42 +1,9 @@
 import Foundation
 import Testing
 
-/// The group switcher's presses (`switcher open`, `switcher-press …`) and a card's popover, and the first run's Look cards and
-/// trust card (`onboarding-press theme <name>|trust|later`), with agents found on the instance's own agent path
-/// (`Instance.with(agents:)`). TO-VERIFY.md lines 174, 276, 491, 492, 722, 1116.
+/// The first run's Look cards and trust card (`onboarding-press theme <name>|trust|later`), with agents found on the
+/// instance's own agent path (`Instance.with(agents:)`). TO-VERIFY.md lines 276, 722, 1116.
 extension EndToEnd {
-    @Test("the switcher's New group makes a terminal in a group of its own (174)")
-    @MainActor func switcherNewGroup() async throws {
-        try await Instance.with { app in
-            await app.send(["set terminals_in=\"tabs\"", "key cmd-t"])
-            let two = Listing(await app.until("rows") { Listing($0).live.count == 2 })
-            guard let first = two.live.first else { return }
-            await app.send(["group \(first)"])
-            let one = Listing(await app.until("rows") { Listing($0).groups.count == 1 })
-            app.expect(await app.reply("switcher-press new-group"), contains: "switcher-press new-group")
-            let after = Listing(await app.until("rows") { Listing($0).groups.count == 2 })
-            app.expect(after.live.count == one.live.count + 1, "a new terminal:\n\(after.text)")
-            app.expect(after.groups.contains { $0.count == 1 && !one.groups.map(\.id).contains($0.id) }, "in a group of its own:\n\(after.text)")
-        }
-    }
-
-    @Test("Rename… of a group while its terminals are tabs opens its card's popover with the name in its field (491, 492)")
-    @MainActor func switcherCardPopover() async throws {
-        try await Instance.with { app in
-            await app.send(["set terminals_in=\"tabs\"", "key cmd-t"])
-            let two = Listing(await app.until("rows") { Listing($0).live.count == 2 })
-            guard let first = two.live.first else { return }
-            await app.send(["group \(first)"])
-            guard let group = Listing(await app.until("rows") { !Listing($0).groups.isEmpty }).groups.first else { return }
-            await app.send(["switcher open", "wait-idle 3000", "group-menu \(group.id)", "menu-pick Rename…"])
-            let popover = await app.until("popover") { $0.contains("field") }
-            app.expect(popover, contains: "\"\(group.name)\"")
-            app.expect(popover.split(separator: "\n").first { $0.hasPrefix("colours:") }?.contains("No colour") == true, "the colours, No colour first:\n\(popover)")
-            app.expect(popover, contains: "- New terminal in group")
-            await app.send(["popover-close"])
-        }
-    }
-
     @Test("a Look card of a light theme under Match system sets theme_light and leaves the mode (276)")
     @MainActor func onboardingLookCard() async throws {
         try await Instance.with { app in

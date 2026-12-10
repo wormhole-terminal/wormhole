@@ -17,7 +17,6 @@ extension WorkspaceBackend {
     public func groupFolderLeaving(group: GroupID, folder: String) -> Int { 0 }
     public func groupAdmits(_ group: GroupID, terminal: TerminalID) -> Bool { true }
     public func lastSelected(in group: GroupID?) -> TerminalID? { nil }
-    public func tabLabels(of ids: [TerminalID]) -> [String]? { nil }
     public func tabSets() -> TabSetFacts? { nil }
     public func setWindowState(active: Bool, seen: Bool) {}
     public func settingsChanged() {}

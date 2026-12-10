@@ -1,4 +1,4 @@
-// The words of the title row and the tab bar (`title-row.ftl` and the sidebar's tab catalog in `wormhole-text`).
+// The words of the title row (`title-row.ftl` in `wormhole-text`).
 
 import Foundation
 import PanesModel

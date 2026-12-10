@@ -1,4 +1,4 @@
-// "New terminal with" under a right-click of a + (the sidebar's title row, the tab bar's): every shell by name, the one a
+// "New terminal with" under a right-click of the sidebar's +: every shell by name, the one a
 // plain click opens checked, as Terminal.app's "New Tab with Profile" (`sidebar/shells.rs`). The shells and their keys are
 // the core's; what choosing one does is the window's.
 

@@ -34,8 +34,8 @@ extension EndToEnd {
         }
     }
 
-    @Test("groups hold terminals and fold; terminals show as tabs and back")
-    @MainActor func groupsAndTabs() async throws {
+    @Test("groups hold terminals and fold")
+    @MainActor func groupsHoldAndFold() async throws {
         try await Instance.with { app in
             await app.send(["key cmd-t", "key cmd-t"])
             await app.until("rows") { Listing($0).live.count == 3 }
@@ -51,10 +51,6 @@ extension EndToEnd {
             app.expect(folded.live.count == 3 && folded.rows.map(\.id) == [3], "only terminal 3 is listed:\n\(folded.text)")
             await app.send(["fold \(group)"])
             await app.until("rows") { Listing($0).groups.first?.folded == false }
-            await app.send(["tabs on"])
-            await app.until("state") { $0.contains("tabs=true") }
-            await app.send(["tabs off"])
-            await app.until("state") { $0.contains("tabs=false") }
         }
     }
 }

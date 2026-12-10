@@ -15,7 +15,7 @@ struct ColumnFit: Equatable {
     /// Wanted, without room: the toggle wears a dot that says it comes back.
     var panelWaiting: Bool
 
-    init(window: CGFloat, state: WorkspaceState, sidebarWanted: Bool, fallback: PaneLayout) {
+    init(window: CGFloat, state: WorkspaceState, fallback: PaneLayout) {
         if let layout = state.layout {
             let columns = layout.columns, limits = columns.limits
             func chosen(_ width: Double, _ bounds: ClosedRange<Double>) -> CGFloat { CGFloat(min(max(width, bounds.lowerBound), bounds.upperBound)) }
@@ -25,7 +25,7 @@ struct ColumnFit: Equatable {
             panelWaiting = layout.panelToggle == .waiting
         } else {
             var layout = fallback
-            layout.sidebarOpen = sidebarWanted
+            layout.sidebarOpen = state.sidebarVisible
             layout.panelWanted = state.panelVisible
             sidebarWidth = max(min(fallback.sidebarWidth, window - PaneLayout.terminalMin), PaneLayout.sidebarRange.lowerBound)
             panelWidth = max(min(fallback.panelWidth, window - sidebarWidth - PaneLayout.terminalMin), PaneLayout.panelRange.lowerBound)

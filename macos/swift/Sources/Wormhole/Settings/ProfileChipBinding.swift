@@ -1,4 +1,4 @@
-// Profiles in the app: the tab bar's chip and the menu's Profile entries over the core's profiles (`ProfileList` behind
+// Profiles in the app: the sidebar's chip and the menu's Profile entries over the core's profiles (`ProfileList` behind
 // `profiles.json`, through the Settings host), and the switch. Which profile Wormhole is in is the core's (every object it
 // makes for a window reads it), so a switch is: write it down, follow it with the settings and the theme, and show the
 // target's windows (restored the first time, as they were after that) in place of the ones leaving, which are parked

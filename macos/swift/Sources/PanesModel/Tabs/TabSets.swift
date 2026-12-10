@@ -1,5 +1,6 @@
-// Terminals as tabs instead of the sidebar (`view/sidebar/tabs.rs`): a tab set is what a group is in the
-// list; the bar shows the selected terminal's set as tabs and the others one step away.
+// The groups as the keys step through them (`view/sidebar/tabs.rs`, where the core calls them tab sets): a set is what a
+// group is in the list, with the terminals in no group as the last one. ⌃⌥[ and ⌃⌥] go a set on, ⌃⌥1–9 to the one with
+// that number, and ← → on the title strip walk the selected terminal's set.
 
 import Foundation
 import Synchronization
@@ -10,20 +11,19 @@ public struct TabSet: Sendable, Equatable {
     /// Nil for the terminals in no group.
     public var groupID: GroupID?
     public var label: String
-    /// Its terminals in the list's order, folded ones too: the tab bar has no folds.
+    /// Its terminals in the list's order, folded ones too.
     public var members: [Int]
 
     public init(groupID: GroupID?, label: String, members: [Int]) { (self.groupID, self.label, self.members) = (groupID, label, members) }
 }
 
-/// The tab bar's rules, the core's (`view::sidebar::tabs`): which set a terminal is in, the one a step or a number reaches, and
-/// what the switcher's search finds. `WorkspaceBridge` installs them; without the core (no FFI) no set is reached by a key and
-/// nothing is found, so a build without it is inert, never different.
+/// The sets' rules, the core's (`view::sidebar::tabs`): which set a terminal is in and the one a step or a number reaches.
+/// `WorkspaceBridge` installs them; without the core (no FFI) no set is reached by a key, so a build without it is inert,
+/// never different.
 public protocol TabSetRules: Sendable {
     func current(_ sets: [TabSet], containing terminal: Int) -> Int?
     func step(_ sets: [TabSet], from current: Int, forward: Bool) -> Int?
     func numbered(_ sets: [TabSet], _ number: Int) -> Int?
-    func search(_ sets: [TabSet], _ query: String, name: (Int) -> String) -> [TabSets.Hit]
 }
 
 public enum TabSets {
@@ -37,7 +37,6 @@ public enum TabSets {
         func current(_ sets: [TabSet], containing terminal: Int) -> Int? { nil }
         func step(_ sets: [TabSet], from current: Int, forward: Bool) -> Int? { nil }
         func numbered(_ sets: [TabSet], _ number: Int) -> Int? { nil }
-        func search(_ sets: [TabSet], _ query: String, name: (Int) -> String) -> [Hit] { [] }
     }
 
     /// What the terminals in no group are called as a set.
@@ -56,19 +55,6 @@ public enum TabSets {
         rules.step(sets, from: current, forward: forward)
     }
 
-    /// The set with this number (1 to 9, as the switcher lists them, empty ones included).
+    /// The set with this number (1 to 9, in the list's order, empty ones included).
     public static func numbered(_ sets: [TabSet], _ number: Int) -> Int? { rules.numbered(sets, number) }
-
-    /// What the switcher's search finds: a set by its name, or a terminal by its name.
-    public enum Hit: Sendable, Equatable {
-        case set(Int)
-        /// The terminal, in the set at `.1`.
-        case terminal(Int, set: Int)
-    }
-
-    /// The sets whose names contain `query` (case does not matter), then the terminals whose names do.
-    /// Nothing for a blank query: the switcher shows its cards then.
-    public static func search(_ sets: [TabSet], _ query: String, name: (Int) -> String) -> [Hit] {
-        rules.search(sets, query, name: name)
-    }
 }

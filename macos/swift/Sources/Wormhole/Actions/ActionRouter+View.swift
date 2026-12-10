@@ -25,7 +25,6 @@ extension ActionRouter {
                 app.settingsBackend(of: session).set("status_bar", to: .bool(!session.dress.look.statusBar))
             },
             "toggleZenMode": { [unowned self] in app.toggleZen() },
-            "toggleTerminalTabs": { [unowned self] in app.settingsModel.backend.set("terminals_in", to: .string(look.tabsOnTop ? "sidebar" : "tabs")) },
             "focusNextArea": { hub.focus.step(1) },
             "focusPreviousArea": { hub.focus.step(-1) },
             "focusTerminalOrPanel": { hub.focus.toggleTerminalAndPanel() },

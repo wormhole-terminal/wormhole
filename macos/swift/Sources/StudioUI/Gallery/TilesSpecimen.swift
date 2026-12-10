@@ -1,5 +1,5 @@
-// The terminal's status tile in every state at the three sizes, and the tab bar the tiles' terminals sit in
-// (`gallery/tiles.rs`): the same views the panes' headers and the title row draw. Under them the list's own tile (the agent's
+// The terminal's status tile in every state at the three sizes (`gallery/tiles.rs`): the same views the panes' headers
+// and the title row draw. Under them the list's own tile (the agent's
 // logo, the light, the badge) in every state with a status change to play, and a count turning over: the Swift app has no
 // rolling number of its own, a count badge's digits turn by the system's numeric transition, which cannot be held half way,
 // so the three turns `rolling_counts` catches are shown before and after instead, beside the badges to play.
@@ -32,7 +32,6 @@ struct TilesSpecimen: View {
                 Button(StudioWords.turnCount) { count += 1 }
             }
             countsBeforeAfter
-            TabBarView(model: TabSamples.bar(), profiles: TabSamples.profiles).allowsHitTesting(false)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

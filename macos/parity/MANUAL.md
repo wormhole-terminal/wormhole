@@ -111,8 +111,8 @@ What a `--background` instance cannot show: hover does not fire in it, a SwiftUI
 motion lasts a few frames. Settings → Appearance → Animate icons is on for all of these except steps 9 and 10. This section's steps
 are numbered on their own.
 
-1. Show terminals as tabs (Settings → Terminals & sidebar → Show terminals in ▸ Tabs) and click the **+** at the end of the strip.
-   **Expect** the + to turn a quarter (about a fifth of a second) and look the same after it.
+1. Click the **+** in the sidebar's title row. **Expect** the + to turn a quarter (about a fifth of a second) and look the same
+   after it.
 2. Hover a group head in the sidebar and click its **+** (New terminal in group). **Expect** the same quarter turn on the + as the new
    terminal appears.
 3. In the right panel's Changes tab click the refresh icon in the band. **Expect** the arrows to go once round clockwise (half a second).

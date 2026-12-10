@@ -1,6 +1,6 @@
 // text-file: the control folder's reply format (dev tooling), not interface text
-// The one shape the control folder's read-outs answer in (`settings-page`, `theme-cards`, `status-items`, `tab-bar`,
-// `switcher`, `onboarding-state`, `diff-header`, `diff-spans`), so a script reads them all with one parser (the end-to-end
+// The one shape the control folder's read-outs answer in (`settings-page`, `theme-cards`, `status-items`,
+// `onboarding-state`, `diff-header`, `diff-spans`), so a script reads them all with one parser (the end-to-end
 // tests' `Readout.swift` reads exactly this):
 //
 //     kind word… "text"… key="value"… flag…

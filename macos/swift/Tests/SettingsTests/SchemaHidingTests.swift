@@ -22,6 +22,15 @@ final class SchemaHidingTests: XCTestCase {
         XCTAssertTrue(SchemaSearch(schema: full).search("channel", values: full.defaults).contains { $0.entry.id == "update-channel" })
     }
 
+    func testAGroupLeftWithNoRowGoesWithThem() throws {
+        let full = SettingsSchema.bundled
+        let page = try XCTUnwrap(full.sections.first { $0.entries.contains { $0.id == "terminals-in" } })
+        let group = try XCTUnwrap(page.groups.first { $0.entries.map(\.id) == ["terminals-in"] }, "the row is alone in its group")
+        let hidden = try XCTUnwrap(full.hiding(["terminals-in"]).sections.first { $0.id == page.id })
+        XCTAssertEqual(hidden.groups.count, page.groups.count - 1)
+        XCTAssertFalse(hidden.groups.contains { $0.title == group.title })
+    }
+
     func testHidingNothingIsTheSameSchema() {
         XCTAssertEqual(SettingsSchema.bundled.hiding([]).sections, SettingsSchema.bundled.sections)
     }

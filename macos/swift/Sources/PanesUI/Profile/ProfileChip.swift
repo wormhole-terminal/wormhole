@@ -1,4 +1,4 @@
-// The profile chip beside the sidebar's toggle (and after the lights on the tab bar) and its menu (RF-21).
+// The profile chip beside the sidebar's toggle and its menu (RF-21).
 // Wormhole is in one profile at a time and the chip names it; it is drawn only while there are two or more.
 // Its menu switches Wormhole to a profile (every window with it), opens a window in a profile or moves this
 // one, and leads to the sheet that makes a profile, to Settings and to the page that manages them. A
@@ -58,18 +58,22 @@ public struct ProfileChip: View {
     @State private var hovering = false
     @Environment(\.tokens) private var tokens
 
+    /// The chip's height and its avatar (`style/profile.rs`).
+    private static let height: CGFloat = 24
+    private static let avatar: CGFloat = 16
+
     public init(choices: [ProfileChoice], actions: ProfileActions = ProfileActions()) { (self.choices, self.actions) = (choices, actions) }
 
     public var body: some View {
         if let current = ProfileChoice.named(by: choices) {
             Menu { ProfileMenuItems(choices: choices, actions: actions) } label: {
                 HStack(spacing: Space._2) {
-                    ProfileAvatar(choice: current, size: TabMetrics.avatar)
+                    ProfileAvatar(choice: current, size: Self.avatar)
                     CutText(current.name).font(tokens.font(.label).weight(.medium)).foregroundStyle(tokens.textPrimary)
                     Image(systemName: "chevron.up.chevron.down").font(.system(size: Metric.chevron, weight: .semibold)).foregroundStyle(tokens.textMuted)
                 }
                 .padding(.leading, Space._1).padding(.trailing, Space._2)
-                .frame(height: TabMetrics.chipHeight)
+                .frame(height: Self.height)
                 .background(hovering ? tokens.bandHover : .clear, in: RoundedRectangle(cornerRadius: tokens.metrics.radius))
                 .contentShape(Rectangle())
             }

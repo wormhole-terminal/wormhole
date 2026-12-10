@@ -3,7 +3,7 @@ import XCTest
 
 @testable import WorkspaceBridge
 
-/// The tab bar's sets through the real core: a key's step and number, and the switcher's search.
+/// The groups' sets through the real core: a key's step and number.
 final class TabSetsFFITests: XCTestCase {
     private let rules = CoreTabSetRules()
     private let sets = [
@@ -25,11 +25,5 @@ final class TabSetsFFITests: XCTestCase {
         XCTAssertEqual(rules.numbered(sets, 4), 3, "empty sets count")
         XCTAssertNil(rules.numbered(sets, 5))
         XCTAssertNil(rules.numbered(sets, 0))
-    }
-
-    func testSearchFindsSetsByNameThenTerminals() {
-        let names = ["zero", "docs reader", "two", "three"]
-        XCTAssertEqual(rules.search(sets, "doc", name: { names[$0] }), [.set(1), .terminal(1, set: 2)])
-        XCTAssertTrue(rules.search(sets, "  ", name: { names[$0] }).isEmpty)
     }
 }

@@ -1,5 +1,5 @@
-// The tab bar's sets asked of the core (`tabSets*` functions, `view::sidebar::tabs`): the window hands over the sets it lists and
-// draws the answer.
+// The groups' sets asked of the core (`tabSets*` functions, `view::sidebar::tabs`): the window hands over the sets it lists and
+// goes where the answer says.
 
 import PanesModel
 import WormholeBindings
@@ -23,12 +23,5 @@ public struct CoreTabSetRules: TabSetRules {
     public func numbered(_ sets: [TabSet], _ number: Int) -> Int? {
         guard number >= 0 else { return nil }
         return tabSetsNumbered(setsNow: records(sets), number: UInt32(number)).map(Int.init)
-    }
-
-    public func search(_ sets: [TabSet], _ query: String, name: (Int) -> String) -> [TabSets.Hit] {
-        let names = sets.flatMap(\.members).map { TabNameRecord(id: Int64($0), name: name($0)) }
-        return tabSetsSearch(setsNow: records(sets), query: query, names: names).map { hit in
-            hit.terminal.map { TabSets.Hit.terminal(Int($0), set: Int(hit.set)) } ?? .set(Int(hit.set))
-        }
     }
 }

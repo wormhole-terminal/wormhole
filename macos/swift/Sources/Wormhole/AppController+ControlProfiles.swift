@@ -1,5 +1,5 @@
 // The control folder's profile commands (`WORMHOLE_DEVCTL`), GPUI's `devctl/sessions.rs`: `profiles` lists the core's profile list
-// (the one Settings' Profile page reads, not the tab bar's chip, which is empty while there is one profile), `profile-open <id>`
+// (the one Settings' Profile page reads, not the sidebar's chip, which is empty while there is one profile), `profile-open <id>`
 // is a window in that profile, `profile-move <id>` sends the window in front there, `profile-delete <id>` is Settings' delete
 // after its question. `profile-new` and `profile-switch` were already here (`AppController+ControlWindows`).
 

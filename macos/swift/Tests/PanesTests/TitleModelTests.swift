@@ -64,7 +64,7 @@ import PanesModel
         #expect(Ports.moreWords([8080, 9229]) == "2 more listening: 8080, 9229")
     }
 
-    /// Stepping, numbering and search are the core's (`WorkspaceBridgeTests` ask it); the list of sets is assembled here.
+    /// Stepping and numbering are the core's (`WorkspaceBridgeTests` ask it); the list of sets is assembled here.
     @Test func tabSetsAreTheGroupsThenTheLooseTerminals() {
         let group = TabSet(groupID: 1, label: "A", members: [0])
         #expect(TabSets.of(groups: [group], loose: [4]).last?.label == "Ungrouped")

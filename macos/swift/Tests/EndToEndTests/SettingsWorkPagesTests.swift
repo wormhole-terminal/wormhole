@@ -3,21 +3,14 @@ import Testing
 
 /// Settings' Work pages (Terminal, Terminals & sidebar, Changes & diffs) changed the way a person changes them: a click on the
 /// control itself (`settings-press`, at the frame the row records; along a segmented control or at a stepper's arrow with
-/// `at <x> [y]`), then the value read where it lands (`config.json`) and where it acts: the tab bar, the open diff's header,
+/// `at <x> [y]`), then the value read where it lands (`config.json`) and where it acts: the open diff's header,
 /// the panel's and the sidebar's own models (`look-keys` reads the stores those views draw from), a program's copy.
 extension EndToEnd {
-    @Test("Terminals & sidebar, clicked: Tabs puts the terminals in a bar; the change count's rows leave with its switch and its scope; the dot, the ⌘ hints and the numbers follow")
+    @Test("Terminals & sidebar, clicked: the change count's rows leave with its switch and its scope; the dot, the ⌘ hints and the numbers follow; where the terminals are shown is not a row")
     @MainActor func sidebarPageClicked() async throws {
         try await Instance.with { app in
             await app.send(["key cmd-t"])
             let two = Listing(await app.until("rows") { Listing($0).live.count == 2 })
-
-            // Terminals in → Tabs (core `settings_index/table/sessions.rs:17`; GPUI's window then draws the bar, `window/menu_state.rs:84`).
-            await app.reveal("terminals-in")
-            await app.pressAlong("terminals-in", at: Self.rightSegment) { await app.setting("terminals_in") == #"string("tabs")"# }
-            _ = await app.waitForConfig { $0.range(of: #""terminals_in"\s*:\s*"tabs""#, options: .regularExpression) != nil }
-            let bar = Readout(await app.until("tab-bar") { Readout($0).first("tabs")?.has("on-top") == true && Readout($0).all("tab").count == 2 })
-            app.expect(bar.first("tab-bar")?.has("shown") == true, "the two terminals are tabs in a bar on show:\n\(bar.text)")
 
             // The change count off: its own rows are not on the page while it is (core `settings_index/table/mod.rs:64`, `sessions.rs:59-83`).
             await app.reveal("sidebar-changes")
@@ -27,6 +20,8 @@ extension EndToEnd {
             for row in ["sidebar-changes-scope", "sidebar-changes-plain", "sidebar-changes-shared", "sidebar-changes-remember"] {
                 app.expect(off.line("row", row) == nil, "\(row) is not on the page while the count is off:\n\(off.text)")
             }
+            // The terminals are the sidebar's list: the core's "Show terminals in" is not offered.
+            app.expect(off.line("row", "terminals-in") == nil, "no row to show the terminals as tabs:\n\(off.text)")
             _ = await app.waitForConfig { $0.range(of: #""sidebar_changes"\s*:\s*false"#, options: .regularExpression) != nil }
             _ = await Self.press(app, "sidebar-changes")
             await app.until("settings-page") { Readout($0).line("row", "sidebar-changes-plain") != nil }

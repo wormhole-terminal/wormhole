@@ -45,8 +45,6 @@ public final class WindowLook {
     public var probeItems: [ProbeStatusItem] = []
     /// A split's panes are each their own rounded box, apart (`split_gaps`, on by default).
     public var splitGaps = true
-    /// Terminals as tabs under the title row instead of the sidebar's list (Show terminals in ▸ Tabs).
-    public var tabsOnTop = false
     /// Icons play their own drawing changing (`icon_animations`, on by default; the one setting every window's icons read, `\.iconAnimations`),
     /// here also the panel toggles' strip filling with its column; off, the strip is full or empty as soon as the column is wanted or not.
     public var iconAnimations: Bool {

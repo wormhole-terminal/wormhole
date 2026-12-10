@@ -86,11 +86,11 @@ extension WindowFocus {
         return true
     }
 
-    /// ← → on the strip: the previous or next tab shown (the terminal's set, a folded group's too), else the terminal the sidebar
-    /// lists; wrapping; the keys stay on the strip.
+    /// ← → on the strip: the previous or next terminal of the selected one's set (its group, a folded one too, or the
+    /// terminals in no group); wrapping; the keys stay on the strip.
     private func walkTerminals(_ delta: Int) {
-        let bar = hub.tabBar
-        let ids = bar.isShown ? bar.tabs.map(\.id) : hub.state.sections.flatMap(\.rows).map(\.id)
+        let sets = hub.tabSets
+        let ids = hub.state.selected.flatMap { TabSets.current(sets, containing: $0) }.flatMap { sets.indices.contains($0) ? sets[$0].members : nil } ?? []
         guard let at = ids.firstIndex(where: { $0 == hub.state.selected }), ids.count > 1 else { return }
         hub.send(.select(ids[(at + delta + ids.count) % ids.count]))
     }

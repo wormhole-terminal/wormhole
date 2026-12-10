@@ -36,14 +36,12 @@ struct WindowBody: View {
     }
 
     var state: WorkspaceState { hub.state }
-    /// Terminals as tabs take the sidebar's place: its column stays shut however the person last left it.
-    var sidebarWanted: Bool { state.sidebarVisible && !look.tabsOnTop }
     var send: @MainActor (WorkspaceAction) -> Void { hub.send }
 
     var body: some View {
         GeometryReader { proxy in
             let window = proxy.size.width
-            let fit = ColumnFit(window: window, state: state, sidebarWanted: sidebarWanted, fallback: widths)
+            let fit = ColumnFit(window: window, state: state, fallback: widths)
             // Zen mode draws no panel and keeps what the window was asked for (`window::layout`): it is back as it was.
             let panelFits = fit.panelOpen && look.zen == nil
             let panelWanted = state.panelVisible && look.zen == nil
@@ -55,7 +53,7 @@ struct WindowBody: View {
             }
             .overlay(alignment: .top) {
                 WindowControls(
-                    facts: facts, sidebarOpen: sidebarWanted, sidebarShown: look.iconAnimations ? sidebarSlide.shown : (sidebarWanted ? 1 : 0),
+                    facts: facts, sidebarOpen: state.sidebarVisible, sidebarShown: look.iconAnimations ? sidebarSlide.shown : (state.sidebarVisible ? 1 : 0),
                     panelOpen: panelFits, panelShown: look.iconAnimations ? panelSlide.shown : (panelFits ? 1 : 0),
                     panelWaiting: fit.panelWaiting && look.zen == nil, leaveZen: look.zen == nil ? nil : { hub.actions.perform("toggleZenMode") },
                     send: { action in
@@ -81,10 +79,10 @@ struct WindowBody: View {
             .onChange(of: window, initial: true) { _, width in send(.setWindowWidth(Double(width))) }
             // F6 and ⇥ skip what is not on screen.
             .onChange(
-                of: WindowFocus.Layout(sidebar: sidebarWanted, panel: panelWanted && panelFits, statusBar: look.statusBar, tabsOnTop: look.tabsOnTop),
+                of: WindowFocus.Layout(sidebar: state.sidebarVisible, panel: panelWanted && panelFits, statusBar: look.statusBar),
                 initial: true
             ) { _, layout in hub.focus.layout = layout }
-            .onChange(of: Intent(sidebar: sidebarWanted, panelWanted: panelWanted, panelFits: panelFits), initial: true) {
+            .onChange(of: Intent(sidebar: state.sidebarVisible, panelWanted: panelWanted, panelFits: panelFits), initial: true) {
                 old, new in
                 let wantedChanged = old.sidebar != new.sidebar || old.panelWanted != new.panelWanted
                 let animated = animates && wantedChanged && drag == nil

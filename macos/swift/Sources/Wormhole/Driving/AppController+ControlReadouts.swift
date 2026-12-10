@@ -5,9 +5,6 @@
 //   `theme-cards`               Appearance's theme cards, shelf by shelf, narrowed by what the filter box holds
 //   `theme-filter [text]`       types `text` into the cards' filter box (nothing: clears it)
 //   `status-items`              the status bar's items at the window's width (whether or not the bar is on: `status-bar on`)
-//   `tab-bar` / `tab-click <n|+>`  the tab bar's tabs; a click on the n-th (from 1) or on its +
-//   `switcher [query]`          the group switcher as shown (open or not, its field's search), or what its search lists for `query`
-//   `switcher open` / `switcher-press new-group|sidebar|card <n>|add <n>`  open the bar's switcher; its buttons and cards
 //   `onboarding-state`          the first run's step, its card, buttons, places, agents, trust card and primer
 //   `onboarding-pick <path>`    a folder dropped on the folder step (`OnboardingSession.pick`)
 //   `onboarding-press back|main|skip|trust|later|theme <name>`  the card's buttons (main: Continue, or Start on the last
@@ -36,17 +33,6 @@ extension AppController {
             settingsModel.themeFilter = argument
             reply(Readout.line("theme-filter", quoted: [settingsModel.themeFilter]))
         case "status-items": reply(hub.statusItems(look: windowLook, width: window?.contentView?.bounds.width ?? 0))
-        case "tab-bar": reply(hub.tabBarListing(look: windowLook))
-        case "tab-click": reply(hub.tabClick(argument, look: windowLook).map { "error: \($0)" } ?? "tab-click \(argument)")
-        case "switcher":
-            if argument == "open" {
-                hub.openSwitcher()
-                reply("switcher open")
-            } else {
-                // No query: the search on screen (what the open switcher's field holds).
-                reply(hub.switcherListing(look: windowLook, query: argument.isEmpty ? nil : argument))
-            }
-        case "switcher-press": reply(hub.switcherPress(argument, look: windowLook).map { "error: \($0)" } ?? "switcher-press \(argument)")
         case "onboarding-state", "onboarding-pick", "onboarding-press": reply(onboarding(command, argument))
         default: return runPanelReadouts(command: command, argument: argument)
         }

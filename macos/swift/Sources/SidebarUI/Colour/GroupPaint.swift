@@ -6,7 +6,7 @@ import DesignSystem
 import WorkspaceModel
 
 extension GroupHead {
-    /// The group's colour as its head's dot, the menus and a switcher card show it; nil for a group with none.
+    /// The group's colour as its head's dot and the menus show it; nil for a group with none.
     public func mark(_ tokens: ThemeTokens) -> RGBA? {
         if let color { return color.mark(tokens) }
         return customColor.flatMap(RGBA.init(groupHex:)).map { GroupWash.legible($0, tokens) }
@@ -22,9 +22,6 @@ extension GroupHead {
 
     /// The group's colour as the line under the title row (Increase Contrast): a named colour or the person's own.
     public func titleLine(_ tokens: ThemeTokens) -> RGBA? { mark(tokens).map { GroupWash.titleLine($0, tokens) } }
-
-    /// The wash as a card outside the list fills with it: the colour at the peak's strength.
-    public func cardWash(_ tokens: ThemeTokens) -> RGBA? { wash(tokens).map { $0.withAlpha(GroupWash.peak) } }
 }
 
 extension RGBA {

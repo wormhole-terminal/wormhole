@@ -1,7 +1,6 @@
-// text-file: the control folder's `status-items`, `tab-bar`, `tab-click` and `switcher` (dev tooling), not interface text
-// What the window's status bar and tab bar hold, as text, from the same values `WindowBody.statusBar` and
-// `TerminalColumn` hand their views (`StatusSummary`, `StatusBarDetail`, `tabBar`, `tabActions`). Nothing here decides. The
-// shape is `DesignSystem.Readout`'s:
+// text-file: the control folder's `status-items` (dev tooling), not interface text
+// What the window's status bar holds, as text, from the same values `WindowBody.statusBar` hands its views
+// (`StatusSummary`, `StatusBarDetail`). Nothing here decides. The shape is `DesignSystem.Readout`'s:
 //
 //     status-items detail="words" width="1600" shown
 //     profile "Work"
@@ -14,8 +13,6 @@
 
 import DesignSystem
 import Foundation
-import PanesModel
-import PanesUI
 import PlatformModel
 import TerminalUI
 import WordsModel
@@ -60,58 +57,6 @@ extension WindowHub {
             lines.append(Readout.line("size", quoted: ["\(store.programName(of: selected.id) ?? selected.title) · \(grid.cols)×\(grid.rows)"]))
         }
         return lines.joined(separator: "\n")
-    }
-
-    /// `tab-bar`: the bar the window shows over the terminal while the terminals are tabs.
-    public func tabBarListing(look: WindowLook) -> String {
-        TabBarReadout.bar(tabBar) + "\n" + Readout.line("tabs", flags: [look.tabsOnTop ? "on-top" : "in-sidebar"])
-    }
-
-    /// `switcher [query]`: what the group switcher's popover lists for the search on screen (nil: for what its field holds while
-    /// it is open, else an empty search), with whether it is open; a `query` asks what its search would list for that.
-    public func switcherListing(look: WindowLook, query: String?) -> String {
-        TabBarReadout.switcher(
-            tabBar, actions: tabActions(appearance: look.sidebar), query: query ?? switcherOnScreen ?? "", open: switcherOnScreen != nil)
-    }
-
-    /// `tab-click <n|+>`: the n-th tab (from 1) clicked, or the bar's +, as the bar's own actions do. Nil when done, else why not.
-    public func tabClick(_ target: String, look: WindowLook) -> String? {
-        let bar = tabBar
-        let actions = tabActions(appearance: look.sidebar)
-        if target == "+" {
-            actions.newTerminal(bar.currentGroup)
-            return nil
-        }
-        guard let n = Int(target), bar.tabs.indices.contains(n - 1) else { return "no tab \(target) of \(bar.tabs.count)" }
-        actions.select(bar.tabs[n - 1].id)
-        return nil
-    }
-}
-
-extension WindowHub {
-    /// `switcher open`: the tab bar opens its group switcher, as a click on its button does (the bar must show it).
-    public func openSwitcher() { switcherAsk += 1 }
-
-    /// `switcher-press new-group|sidebar|card <n>|add <n>`: the switcher's footer buttons and a card (`GroupSwitcherView`'s
-    /// actions: New group, Show all groups in the sidebar, a card's click, a pinned empty card's +). Nil when done.
-    public func switcherPress(_ argument: String, look: WindowLook) -> String? {
-        let words = argument.split(separator: " ").map(String.init)
-        let bar = tabBar
-        let actions = tabActions(appearance: look.sidebar)
-        let index = words.count > 1 ? Int(words[1]) : nil
-        switch words.first {
-        case "new-group": actions.newGroup()
-        case "sidebar": actions.showGroupsInSidebar()
-        case "card":
-            guard let index, bar.cards.indices.contains(index) else { return "no card \(words.dropFirst().joined())" }
-            actions.openSet(index)
-        case "add":
-            guard let index, bar.sets.indices.contains(index), let group = bar.sets[index].groupID, bar.cards[index].pinned, bar.cards[index].count == 0
-            else { return "card \(words.dropFirst().joined()) has no +" }
-            actions.newTerminal(group)
-        default: return "switcher-press new-group|sidebar|card <n>|add <n>"
-        }
-        return nil
     }
 }
 

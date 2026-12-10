@@ -27,7 +27,7 @@ extension EndToEnd {
         }
     }
 
-    @Test("View ▸ Show Status Bar and Show Terminals in Tabs are settings: config.json follows and both survive a relaunch")
+    @Test("View ▸ Show Status Bar is a setting: config.json follows and it survives a relaunch")
     @MainActor func viewSwitchesSurvive() async throws {
         try await Instance.with { app in
             let before = Instance.value("status_bar", in: await app.reply("state"))
@@ -38,12 +38,8 @@ extension EndToEnd {
             // Settings reads the same value (its switch follows).
             app.expect(await app.setting("status_bar"), contains: wanted)
 
-            await app.send(["action toggleTerminalTabs"])
-            await app.until("state") { Instance.value("tabs", in: $0) == "true" }
-            _ = await app.waitForConfig { $0.range(of: "\"terminals_in\"\\s*:\\s*\"tabs\"", options: .regularExpression) != nil }
-
             try await app.restart()
-            let state = await app.until("state") { Instance.value("tabs", in: $0) == "true" }
+            let state = await app.until("state") { Instance.value("status_bar", in: $0) == wanted }
             app.expect(Instance.value("status_bar", in: state) == wanted, "the status bar's state came back:\n\(state)")
         }
     }

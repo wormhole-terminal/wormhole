@@ -12,12 +12,11 @@ import WorkspaceModel
 
 @MainActor @Observable
 public final class WindowFocus {
-    /// What is on screen, written by the window's body: the columns, the status bar, terminals as tabs.
+    /// What is on screen, written by the window's body: the columns and the status bar.
     struct Layout: Equatable {
         var sidebar = true
         var panel = false
         var statusBar = false
-        var tabsOnTop = false
     }
 
     var layout = Layout()
@@ -86,8 +85,8 @@ public final class WindowFocus {
         }
     }
 
-    /// The title row's buttons on screen: the sidebar's, and a new terminal's while the sidebar is open; none under tabs.
-    var titleButtons: Int { layout.tabsOnTop ? 0 : layout.sidebar ? 2 : 1 }
+    /// The title row's buttons on screen: the sidebar's, and a new terminal's while the sidebar is open.
+    var titleButtons: Int { layout.sidebar ? 2 : 1 }
 
     private var shown: Set<FocusArea> {
         var areas: Set<FocusArea> = [.titleRow, .terminal]

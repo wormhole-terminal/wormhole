@@ -71,14 +71,17 @@ public struct SettingsSchema: Sendable {
     }
 
     /// These pages without the rows `ids` name: a build that has no use for a row (the beta has one update channel and must not
-    /// install a global command line tool) never shows it, and search never finds it, since both read this schema.
+    /// install a global command line tool) never shows it, and search never finds it, since both read this schema. A group
+    /// that loses every row goes with them: its title would stand over nothing.
     public func hiding(_ ids: Set<String>) -> SettingsSchema {
         guard !ids.isEmpty else { return self }
-        func kept(_ group: Group) -> Group {
-            Group(title: group.title, blurb: group.blurb, aside: group.aside, entries: group.entries.filter { !ids.contains($0.id) })
+        func kept(_ group: Group) -> Group? {
+            let entries = group.entries.filter { !ids.contains($0.id) }
+            guard !entries.isEmpty || group.entries.isEmpty else { return nil }
+            return Group(title: group.title, blurb: group.blurb, aside: group.aside, entries: entries)
         }
         let sections = sections.map {
-            Section(id: $0.id, title: $0.title, intro: $0.intro, nav: $0.nav, navTitle: $0.navTitle, preview: $0.preview, groups: $0.groups.map(kept))
+            Section(id: $0.id, title: $0.title, intro: $0.intro, nav: $0.nav, navTitle: $0.navTitle, preview: $0.preview, groups: $0.groups.compactMap(kept))
         }
         return SettingsSchema(sections: sections, defaults: defaults)
     }

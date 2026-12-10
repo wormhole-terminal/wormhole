@@ -112,7 +112,6 @@ extension AppController {
             guard let self, let session else { return }
             tearChipMoved(id, to: point, in: session)
         }
-        hub.actions.showTerminalsInSidebar = { [weak self] in self?.settingsModel.backend.set("terminals_in", to: .string("sidebar")) }
         hub.actions.shells = { [weak self] in
             (self?.settingsModel.host.shellChoices() ?? []).map { ShellOffer(key: $0.key, name: $0.name, isDefault: $0.isDefault) }
         }

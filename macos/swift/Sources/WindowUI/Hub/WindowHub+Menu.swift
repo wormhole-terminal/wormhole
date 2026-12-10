@@ -12,7 +12,7 @@ extension WindowHub {
         let profiles = actions.profiles()
         var menu = MenuStateMaker.make(
             MenuFacts(
-                state: state, statusBar: look.ownStatusBar, tabsOnTop: look.tabsOnTop, isFullScreen: isFullScreen,
+                state: state, statusBar: look.ownStatusBar, isFullScreen: isFullScreen,
                 isSplit: panes.isSplit, isZoomed: panes.isZoomed, canSplitRight: canSplit(.row), canSplitDown: canSplit(.column), minimap: look.ownMinimap, zen: look.zen != nil,
                 implemented: implemented, flagsOn: flagsOn, hasFolds: selectedOverlay?.hasFolds ?? false, hasBlocks: selectedOverlay?.hasBlocks ?? false,
                 profiles: profiles.map(\.name), currentProfile: profiles.firstIndex { $0.current }, windowProfile: profiles.firstIndex { $0.here }, offeredTabs: panelTabs))
@@ -40,14 +40,14 @@ extension WindowHub {
         if let found { send(.select(found.id)) }
     }
 
-    /// ⌃⌥1–9 and ⌃⌥]/[: the tab set with that number in the switcher's list, or the one a step from the selected terminal's
-    /// (Ungrouped last, folded groups included, empty ones passed over), in both layouts; it opens as the switcher opens it.
+    /// ⌃⌥1–9 and ⌃⌥]/[: the group with that number in the list's order, or the one a step from the selected terminal's
+    /// (the terminals in no group last, folded groups included, empty ones passed over).
     public func selectGroup(number: Int) {
-        if let at = TabSets.numbered(tabBar.sets, number) { openSet(at: at) }
+        if let at = TabSets.numbered(tabSets, number) { openSet(at: at) }
     }
 
     public func selectGroup(step: Int) {
-        let sets = tabBar.sets
+        let sets = tabSets
         guard let current = state.selected.flatMap({ TabSets.current(sets, containing: $0) }),
               let at = TabSets.step(sets, from: current, forward: step > 0) else { return }
         openSet(at: at)

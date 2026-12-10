@@ -19,7 +19,7 @@ struct ControlsSpecimen: View {
             }
             Picker("", selection: $segment) { Text("One").tag(0); Text("Two").tag(1); Text("Three").tag(2) } // text: the Studio gallery's specimen
                 .pickerStyle(.segmented).labelsHidden().marked("segmented")
-            ProfileChip(choices: TabSamples.profiles)
+            ProfileChip(choices: ProfileSamples.profiles)
             VStack(spacing: Space._2) {
                 Banner(kind: .info, text: "A banner says something quietly.") // text: the Studio gallery's specimen
                 Banner(kind: .warning, text: "This project asks to run commands.") // text: the Studio gallery's specimen

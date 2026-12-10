@@ -9,7 +9,7 @@ import WorkspaceModel
 @Suite struct WindowMenuTests {
     private func facts(_ state: WorkspaceState, implemented: Set<ActionID> = ["newTerminal", "find"]) -> MenuFacts {
         MenuFacts(
-            state: state, statusBar: false, tabsOnTop: false, isFullScreen: false, isSplit: false, isZoomed: false,
+            state: state, statusBar: false, isFullScreen: false, isSplit: false, isZoomed: false,
             canSplitRight: true, canSplitDown: true, implemented: implemented)
     }
 
@@ -18,6 +18,11 @@ import WorkspaceModel
         #expect(menu.disabled.contains("bigger"))
         #expect(!menu.disabled.contains("newTerminal"))
         #expect(menu.hidden.isDisjoint(with: ["bigger", "newWindow"]))
+    }
+
+    /// The terminals are the sidebar's list: the core's switch to a tab bar is in no menu, palette or shortcut sheet.
+    @Test func showTerminalsAsTabsIsNeverOffered() {
+        #expect(MenuStateMaker.make(facts(MockWorkspace.state)).hidden.contains("toggleTerminalTabs"))
     }
 
     @Test func titlesFlipForWhatIsOff() {

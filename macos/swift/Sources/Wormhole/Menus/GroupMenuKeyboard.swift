@@ -1,5 +1,4 @@
-// A group's menu (`sidebar/group_popover.rs` `group_menu`), native: a right-click on the group's head or on its card in the
-// tab bar's switcher asks for it, and ⌃↩ on the head opens it under the head (`group_head.rs` `group_key_menu`). Its items
+// A group's menu (`sidebar/group_popover.rs` `group_menu`), native (`group_head.rs` `group_key_menu`). Its items
 // are `PlatformModel.GroupMenu`'s, the nine colours a row of dots in the hues the head's own dot has (from the theme's
 // palette, not from a token); "Other colour…" opens the system's Colours window (the popover in a test instance, which shows no system panel). A test instance keeps a keyed menu for `menu` and
 // `menu-pick`, as the row's.
@@ -19,8 +18,7 @@ extension AppController {
         menu.popUp(positioning: nil, at: NSPoint(x: frame.minX + 24, y: content.bounds.height - frame.maxY + 4), in: content)
     }
 
-    /// The group's menu as it is now, with the nine colours as a row of dots; a right-click on its head or on its card in
-    /// the tab bar's switcher asks for it too.
+    /// The group's menu as it is now, with the nine colours as a row of dots.
     func groupMenu(_ id: GroupID, in session: WindowSession) -> NSMenu? {
         guard let head = session.hub.state.groups.first(where: { $0.id == id }) else { return nil }
         var facts = GroupMenuFacts(group: Int64(id))

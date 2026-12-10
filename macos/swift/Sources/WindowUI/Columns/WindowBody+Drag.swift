@@ -63,7 +63,7 @@ extension WindowBody {
             return
         }
         var layout = widths
-        layout.sidebarOpen = sidebarWanted
+        layout.sidebarOpen = state.sidebarVisible
         layout.panelWanted = state.panelVisible
         let resize = ColumnResize(extent: extent, range: edge.range, max: layout.maxWidth(of: edge, window: window))
         local(edge, width: resize.width)

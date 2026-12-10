@@ -20,10 +20,6 @@ struct TerminalColumn: View {
     @Environment(\.chrome) private var colours
     @Environment(WindowLook.self) private var look
     @Environment(WindowFocus.self) private var focus
-    @State private var hold = CommandHoldMonitor()
-
-    /// ⌘ held on its own shows the numbers on the tabs, as it does on the rows (`sidebar_cmd_hints`).
-    private var hints: Bool { look.sidebar.forcesHints || (look.sidebar.showsCommandHints && hold.showing) }
 
     var body: some View {
         let cover = hub.panel.cover
@@ -45,11 +41,6 @@ struct TerminalColumn: View {
             .overlay { TitleTintLine(group: hub.state.selectedGroupHead) }
             .background(WindowDragArea())
 
-            if look.tabsOnTop {
-                TabBarView(model: hub.tabBar, profiles: hub.actions.profiles(), profileActions: hub.actions.profile, actions: hub.tabActions(appearance: look.sidebar), hints: hints)
-                    .environment(\.columnMargins, look.margins)
-            }
-
             TerminalStage {
                 TerminalPanes(hub: hub)
             } cover: {
@@ -67,8 +58,6 @@ struct TerminalColumn: View {
             .padding([.horizontal, .bottom], Chrome.surfaceInset)
         }
         .background(look.columnSurface(colours.terminal, colours))
-        .onAppear { hold.start() }
-        .onDisappear { hold.stop() }
     }
 }
 

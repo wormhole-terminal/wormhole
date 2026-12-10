@@ -16,7 +16,7 @@ enum GalleryCatalog {
         Specimen("files", "Files", "the tree's folder and file rows, the path button", area: .panel, column: .right),
         Specimen("diff", "Diff", "header, hunk, context, removed, added, filler", area: .panel, column: .right),
         Specimen("chrome", "Chrome", "icon buttons, badges, status glyphs, rows, a hit area", area: .chrome, column: .left),
-        Specimen("tiles", "Tiles and tabs", "status tiles at three sizes and the list's in every state, a status change, a count turning, the tab bar", area: .sidebar, column: .left),
+        Specimen("tiles", "Tiles", "status tiles at three sizes and the list's in every state, a status change, a count turning", area: .sidebar, column: .left),
         Specimen("drops", "Drag and drop", "a drop that makes a split, a drop between two cards, the chain mark", area: .sidebar, column: .left),
         Specimen("find", "Find", "the find bar, matches and the current one", area: .chrome, column: .left),
         Specimen("panes", "Panes", "pane headers, focused and not, the dividers, a pane as a terminal is dragged over it", area: .chrome, column: .left),

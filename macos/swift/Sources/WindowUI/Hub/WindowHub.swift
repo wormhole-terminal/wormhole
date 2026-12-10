@@ -33,10 +33,6 @@ public final class WindowHub {
     public var exampleBand: ExampleBand?
     /// The sidebar's note after a first run without agents (`FirstRun::agents_note`).
     public var agentsTip = AgentsTip.off
-    /// Asks the tab bar to open its group switcher, each time it counts up (the control folder's `switcher open`).
-    public var switcherAsk = 0
-    /// What the group switcher's search field holds while the switcher is on screen; nil while it is not (`switcher`).
-    @ObservationIgnored public var switcherOnScreen: String?
     /// A click on the chip that says an update is ready: the app restarts into it (asking first when that ends something).
     public var onRestartToUpdate: (() -> Void)?
     /// The Project tab's "View all N…": the app opens the window of the project's commands.
@@ -145,9 +141,7 @@ public struct HubActions {
     /// The shells a right-click of a + offers, and what choosing one does (the menu bar's New Terminal With ▸).
     public var shells: @MainActor () -> [ShellOffer] = { [] }
     public var newTerminalWith: @MainActor (String) -> Void = { _ in }
-    /// The Show terminals in ▸ Sidebar choice (the tab bar's group switcher offers it).
-    public var showTerminalsInSidebar: @MainActor () -> Void = {}
-    /// A group's native menu, for a right-click on its head or on its card in the tab bar's switcher.
+    /// A group's native menu.
     public var groupMenu: @MainActor (GroupID) -> NSMenu? = { _ in nil }
     /// Settings, open on the setting with this id (`RevealSetting`).
     public var revealSetting: @MainActor (String) -> Void = { _ in }
@@ -169,7 +163,7 @@ public struct HubActions {
     public var palette = PaletteSources()
     /// Settings, where the title row's parts are also arranged.
     public var openSettings: @MainActor () -> Void = {}
-    /// The profiles the tab bar's chip offers (none while there is one) and what its menu does.
+    /// The profiles the sidebar's chip offers (none while there is one) and what its menu does.
     public var profiles: @MainActor () -> [ProfileChoice] = { [] }
     public var profile = ProfileActions()
     /// Every terminal of every window in sight, for the status bar's counts (nil: this window's own), and what a click on one does:

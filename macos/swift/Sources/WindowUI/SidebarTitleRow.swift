@@ -1,6 +1,6 @@
 // The sidebar's 38 pt row: it leaves room for the traffic lights and the collapse button that float over its start
-// holds the profile chip first after them (while there are two profiles or more and the terminals are not shown as tabs,
-// whose bar has the chip: `window/chrome.rs` `render_sidebar_header`) and the + that starts a terminal at its end. The terminal's row is PanesUI's `TitleRowView`, between
+// holds the profile chip first after them (while there are two profiles or more: `window/chrome.rs`
+// `render_sidebar_header`) and the + that starts a terminal at its end. The terminal's row is PanesUI's `TitleRowView`, between
 // paddings that make room for whatever floats at each end (`TitlePads`). The rows hold no toggles of their own:
 // those are `WindowControls`, at fixed spots of the window.
 
