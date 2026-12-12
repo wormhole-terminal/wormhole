@@ -1,6 +1,5 @@
 // The sidebar's 38 pt row: it leaves room for the traffic lights and the collapse button that float over its start
-// holds the profile chip first after them (while there are two profiles or more: `window/chrome.rs`
-// `render_sidebar_header`) and the + that starts a terminal at its end. The terminal's row is PanesUI's `TitleRowView`, between
+// (`window/chrome.rs` `render_sidebar_header`) and holds the + that starts a terminal at its end. The terminal's row is PanesUI's `TitleRowView`, between
 // paddings that make room for whatever floats at each end (`TitlePads`). The rows hold no toggles of their own:
 // those are `WindowControls`, at fixed spots of the window.
 
@@ -16,13 +15,9 @@ struct SidebarTitleRow: View {
     let send: @MainActor (WorkspaceAction) -> Void
     /// "New terminal with ▸", under a right-click of the +.
     let menu: AnyView
-    /// The profiles the chip offers; empty draws none.
-    var profiles: [ProfileChoice] = []
-    var profileActions = ProfileActions()
 
     var body: some View {
         HStack(spacing: 0) {
-            ProfileChip(choices: profiles, actions: profileActions)
             Spacer(minLength: 0)
             TitleButton(
                 label: Words.text("window-new-terminal", fallback: "New terminal"), help: Words.text("window-new-terminal-help", fallback: "New terminal (⌘T)"), stop: 1, motion: .quarter) { color in

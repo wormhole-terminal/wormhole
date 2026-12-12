@@ -48,8 +48,8 @@ public enum NoticeOutcome: Sendable, Equatable {
 }
 
 public protocol NoticeDeciding: Sendable {
-    /// Read every terminal and say what changed since the last look. `settings` are the look's own, for a
-    /// terminal in a profile that names none; `timeSensitive`: the build is entitled and the person allows it.
+    /// Read every terminal and say what changed since the last look. `settings` are the person's;
+    /// `timeSensitive`: the build is entitled and the person allows it.
     func observe(
         _ tabs: [NoticeTab], settings: NoticeSettings, appActive: Bool, timeSensitive: Bool, nowMs: UInt64,
         wallMs: UInt64

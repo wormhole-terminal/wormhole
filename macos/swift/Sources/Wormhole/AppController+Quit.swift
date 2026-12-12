@@ -8,10 +8,6 @@ import AuxWindows
 import PanelModel
 import WorkspaceModel
 
-#if WITH_UNIFFI
-    import SettingsBridge
-#endif
-
 extension AppController {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         switch QuitStage.reply(during: quitStage, asks: confirmsQuit) {
@@ -107,37 +103,19 @@ extension AppController {
     }
 
     /// What the quit question is decided from, every window's terminals. A terminal whose session host cannot be shown counts
-    /// as running (`needs_close_confirmation`); the terminals of a profile that is not shown run on out of sight, and the question
-    /// names that profile with how many (`window::windows::quit_asking`).
+    /// as running (`needs_close_confirmation`).
     var quitFacts: QuitFacts {
-        let running = sessions.flatMap { session in asking(in: session).map { (session: session, terminal: $0) } }
-        let counts = HostedCounts(running: running.map(\.terminal.id), all: sessions.flatMap { $0.hub.state.all.map(\.id) }) { id in
+        let running = sessions.flatMap(asking)
+        let counts = HostedCounts(running: running.map(\.id), all: sessions.flatMap { $0.hub.state.all.map(\.id) }) { id in
             self.session(holding: id)?.hub.store.hosting(of: id)
         }
-        var elsewhere: [(name: String, count: Int)] = []
-        // Out of sight only: a window of another profile that is open in front of the person is counted as any window.
-        let names = profileNames()
-        for (session, _) in running where session.parked {
-            let name = names[session.windows.profile] ?? session.windows.profile
-            if let at = elsewhere.firstIndex(where: { $0.name == name }) { elsewhere[at].count += 1 } else { elsewhere.append((name, 1)) }
-        }
         return QuitFacts(
-            running: running.map(\.terminal.runningFact), programs: running.compactMap(\.terminal.command), otherProfiles: elsewhere, hostedRunning: counts.hostedRunning,
+            running: running.map(\.runningFact), programs: running.compactMap(\.command), hostedRunning: counts.hostedRunning,
             localRunning: counts.localRunning, anyHosted: counts.anyHosted)
     }
 
     private func hostUnavailable(_ id: TerminalID, in session: WindowSession) -> Bool {
         if case .unavailable? = session.hub.store.hostProblem(of: id) { true } else { false }
-    }
-
-    /// The profiles' names as the person gave them, by id (read once).
-    private func profileNames() -> [String: String] {
-        #if WITH_UNIFFI
-            Dictionary(
-                ((try? (settingsModel.host as? RustSettingsHost)?.profiles()) ?? []).map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
-        #else
-            [:]
-        #endif
     }
 
     /// Closes a terminal (of `session`, else the window that holds it), asking first when an agent or a command runs in it. One

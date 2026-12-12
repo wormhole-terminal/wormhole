@@ -31,7 +31,6 @@ extension L10n {
     static var noticePutInvisible: String { tr("notice-failed-put-invisible", "Not put at the prompt: it has characters you can't see") }
     static var noticePutLines: String { tr("notice-failed-put-lines", "Not put at the prompt: each line would run in this shell") }
     static var noticeHostFallback: String { tr("notice-warned-host-fallback", "This terminal ends when Wormhole quits") }
-    static var noticeDataFolder: String { tr("notice-warned-data-folder", "Wormhole can't open a profile's data folder, so it saves nothing there") }
     static var noticeMoveToApplications: String { tr("notice-warned-move-to-applications", "Move Wormhole to Applications to keep terminals running when it quits") }
     static func noticeUpdateReady(_ version: String) -> String { tr("notice-warned-update-ready", ["version": .text(version)], "Wormhole \(version) is ready — Restart") }
     static var noticeInfoHostHeading: String { tr("notice-info-host-heading", "This terminal can't outlive Wormhole") }

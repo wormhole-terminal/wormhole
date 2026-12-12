@@ -12,44 +12,40 @@ import WorkspaceModel
     import WormholeBindings
 #endif
 
-/// One profile's windows: what is saved of them and where each window's workspace comes from.
+/// The app's windows: what is saved of them and where each window's workspace comes from.
 @MainActor
 struct WindowsHost {
+    /// The id of the core's store these windows are kept in, asked once at launch: the core's calls that take one get this.
     let profile: String
     let backend: any WindowsBackend
     /// A window's workspace and the source of each of its terminals (nil when its program did not start); no function at
     /// all means the sample workspace and the mock sources.
     let workspace: ((WindowID) -> (backend: any WorkspaceBackend, source: (TerminalID) -> (any FrameSource)?))?
-    /// Another profile's windows, open beside these (nil for the sample, which has one profile).
-    let beside: ((String) throws -> WindowsHost)?
 
-    /// The profile Wormhole is in. Throws when the core's store cannot be opened (the data folder is not the
-    /// experiment's, or is damaged).
+    /// Throws when the core's store cannot be opened (the data folder is not the experiment's, or is damaged).
     static func make(_ options: Options) throws -> WindowsHost {
         #if WITH_UNIFFI
             if options.isReal {
                 CoreWindowRules.install()
-                return real(try RustWindowsBackend(), profile: try activeProfile().id, program: options.program, adoptsOrphans: true)
+                return real(try RustWindowsBackend(), profile: try activeProfile().id, program: options.program)
             }
         #endif
-        return WindowsHost(profile: "default", backend: MemoryWindows(), workspace: nil, beside: nil)
+        return WindowsHost(profile: "default", backend: MemoryWindows(), workspace: nil)
     }
 
     #if WITH_UNIFFI
-        private static func real(_ windows: RustWindowsBackend, profile: String, program: String?, adoptsOrphans: Bool) -> WindowsHost {
-            var first = adoptsOrphans
+        private static func real(_ windows: RustWindowsBackend, profile: String, program: String?) -> WindowsHost {
+            var first = true
             return WindowsHost(
                 profile: profile, backend: windows,
                 workspace: { id in
                     // Persistent terminals follow Settings' flag (off in a release build unless unlocked). The terminals
                     // are saved under their window's id, and one window brings in the hosts nobody names.
-                    let hosting = HostingSetup(window: Int64(id), adoptsOrphans: first, profile: adoptsOrphans ? nil : profile)
+                    let hosting = HostingSetup(window: Int64(id), adoptsOrphans: first)
                     first = false
-                    let setup = WorkspaceSetup(program: program, profile: profile, hosting: hosting)
-                    let backend = windows.workspace(window: id, setup: setup)
+                    let backend = windows.workspace(window: id, setup: WorkspaceSetup(program: program, hosting: hosting))
                     return (backend, { backend.frameSource(for: $0) })
-                },
-                beside: { other in real(try windows.beside(profile: other), profile: other, program: program, adoptsOrphans: false) })
+                })
         }
     #endif
 }

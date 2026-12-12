@@ -33,11 +33,8 @@ public protocol WorktreeBackend: Sendable {
     func remove(_ worktree: MadeWorktree) async -> String?
     /// The settings `worktree_base` (as written, `~` and all) and `worktree_clone_build_folders`.
     func setOptions(base: String?, cloneBuildFolders: Bool)
-    /// The window is in profile `id`: the worktrees it makes and remembers (and their ports) are that profile's.
-    func followProfile(_ id: String)
 }
 
 extension WorktreeBackend {
     public func setOptions(base: String?, cloneBuildFolders: Bool) {}
-    public func followProfile(_ id: String) {}
 }

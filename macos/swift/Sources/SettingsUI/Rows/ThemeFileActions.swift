@@ -1,4 +1,4 @@
-// What the theme cards do with files (`theme_picker`): Import theme… copies a theme file into the profile's themes folder and picks
+// What the theme cards do with files (`theme_picker`): Import theme… copies a theme file into the themes folder and picks
 // it, Move to Trash… (on a theme the person imported) asks first and says which picks change. The open panel has a seam for a
 // driver (`WORMHOLE_THEME_IMPORT_FILE`, a path in a scratch folder), so a test instance never shows one.
 

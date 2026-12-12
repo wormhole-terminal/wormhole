@@ -36,9 +36,6 @@ final class ActionRouter {
         case .action(let id): run(id)
         case .ambient(let command): app.ambient?.run(command)
         case .context(let action): app.runContext(action)
-        case .switchProfile(let index): app.switchProfile(index: index)
-        case .openInProfile(let index): app.openWindow(inProfileIndex: index)
-        case .moveToProfile(let index): app.moveFrontWindow(toProfileIndex: index)
         case .newTerminalWith(let index):
             let shells = app.settingsModel.host.shellChoices()
             if shells.indices.contains(index) { app.newTerminal(shellKey: shells[index].key) }

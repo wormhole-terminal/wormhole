@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// File icon themes: a family in the profile's `icon-themes` folder is offered in Settings → Appearance, the `icon_theme`
+/// File icon themes: a family in the `icon-themes` folder is offered in Settings → Appearance, the `icon_theme`
 /// setting makes it the one the rows draw from, a file type it does not know draws no icon of its, None draws none at all,
 /// and the bundled theme comes back. Read from the icon source the Files, Changes and History rows ask (`file-icon`).
 extension EndToEnd {

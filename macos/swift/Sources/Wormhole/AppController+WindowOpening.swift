@@ -26,17 +26,15 @@ extension AppController {
 
     /// A window with nothing but a new terminal, laid out like the one in front, a step from it (⌘N, the Dock's menu).
     func openNewWindow(folder: String? = nil) {
-        // In the profile of the window in front, an odd one too (`new_window_in`: `self.profile`), not the shown profile.
-        let windows = front.windows
-        let planned = windows.backend.plan(from: front.hub.store.source, folder: folder)
-        openPlanned(window: planned.window, activate: true, in: windows)
+        let planned = windowsHost.backend.plan(from: front.hub.store.source, folder: folder)
+        openPlanned(window: planned.window, activate: true)
     }
 
     /// The window the core planned (`plan`, or `wh new-window`): its workspace is filled from the plan. It opens a step
     /// from the one in front; behind the others and without the keys unless `activate`.
-    func openPlanned(window id: WindowID, activate: Bool, in windows: WindowsHost? = nil) {
+    func openPlanned(window id: WindowID, activate: Bool) {
         let source = frame(of: front)
-        let session = makeSession(window: id, in: windows)
+        let session = makeSession(window: id)
         present(session, frame: source.map(cascaded), activate: activate)
     }
 
@@ -60,7 +58,7 @@ extension AppController {
         } ?? frame.map { CGSize(width: $0.width, height: $0.height) } ?? CGSize(width: 1320, height: 820)
         let title = "Wormhole (Swift experiment)" + (sessions.first === session ? "" : " \(session.id)") // text: a stderr line
         let controller = WorkspaceWindowController(
-            title: title, contentSize: size, minSize: windowsHost.backend.minSize, content: WorkspaceRootView(hub: hub, dress: session.dress))
+            title: title, contentSize: size, minSize: windowsHost.backend.minSize, content: WorkspaceRootView(hub: hub, look: look))
         wire(controller, of: session)
         session.controller = controller
         followWindow(session)
@@ -68,7 +66,7 @@ extension AppController {
         // A torn-off terminal's window grows from its chip: it starts as the chip, before it is shown.
         if let start = growing, let window = controller.window {
             growing = nil
-            session.grow = TearOffGrow(window: window, start: start, appearance: session.dress.look.sidebar, themes: session.dress.look.themes, backend: session.windows.backend) { [weak session] in
+            session.grow = TearOffGrow(window: window, start: start, appearance: look.sidebar, themes: look.themes, backend: windowsHost.backend) { [weak session] in
                 session?.grow = nil
             }
         }
@@ -102,7 +100,7 @@ extension AppController {
             return self?.shouldClose(session) ?? true
         }
         controller.gridFacts = { [weak session] in session?.hub.gridFacts }
-        controller.snapsToGrid = { [weak session] in !(session?.dress.look.smoothResize ?? false) }
+        controller.snapsToGrid = { [weak self] in !(self?.look.smoothResize ?? false) }
         controller.onState = { [weak self, weak session] active, seen in
             guard let session else { return }
             session.hub.windowState(active: active, seen: seen)
@@ -123,7 +121,7 @@ extension AppController {
 
     func cameToFront(_ session: WindowSession) {
         lastFront = session
-        session.windows.backend.saveFront(session.id)
+        windowsHost.backend.saveFront(session.id)
         menus?.windowsChanged()
     }
 }

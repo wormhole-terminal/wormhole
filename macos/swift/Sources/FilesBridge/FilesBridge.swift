@@ -43,13 +43,12 @@ public enum FilesBridge {
     }
 
     /// - Parameters:
-    ///   - profile: the window's own profile (not the one Wormhole is in).
+    ///   - profile: the id of the core's store whose settings hold the Files tab's pins.
     ///   - usage: the app's one usage backend, which every window draws and the hook socket feeds (GPUI's app-wide
     ///     entity); nil makes one.
     public static func makeBackends(profile: String, usage: RustUsageBackend? = nil) throws -> PanelBackends {
         let files = RustFilesBackend(service: try FilesService())
-        // Its pins are the window's own profile's (`features/files/pins.rs`).
         files.followProfile(profile)
-        return PanelBackends(files: files, usage: try usage?.bound(to: profile) ?? Self.makeUsage().bound(to: profile))
+        return PanelBackends(files: files, usage: try usage ?? Self.makeUsage())
     }
 }

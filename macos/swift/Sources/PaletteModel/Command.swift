@@ -15,15 +15,12 @@ public enum Lead: Sendable, Equatable {
 /// The groups of the Actions scope with nothing typed (core `keymap::palette::Section`).
 public enum ActionSection: Int, Sendable, CaseIterable {
     case terminal, view, app
-    /// The profile rows after App's (core's palette has them only with another profile to go to).
-    case profiles
 
     public var title: String {
         switch self {
         case .terminal: Words.text("palette-section-terminal", fallback: "Terminal")
         case .view: Words.text("palette-section-view", fallback: "View")
         case .app: Words.text("palette-section-app", fallback: "App")
-        case .profiles: Words.text("palette-section-profiles", fallback: "Profiles")
         }
     }
 
@@ -33,7 +30,6 @@ public enum ActionSection: Int, Sendable, CaseIterable {
         case "Terminal": self = .terminal // text: the core's section name, matched not shown
         case "View": self = .view
         case "App": self = .app
-        case "Profiles": self = .profiles
         default: return nil
         }
     }
@@ -44,16 +40,12 @@ public struct Command: Sendable, Equatable, Identifiable {
     public enum Target: Sendable, Equatable {
         case setting(String)
         case commit(String)
-        /// A profile by its place in the list.
-        case profile(ProfileCommand, Int)
         /// A terminal of any window, a folder with terminals, by path.
         case terminal(TerminalID)
         case folder(String)
         /// A new terminal running the shell with this key.
         case newTerminalWith(String)
     }
-
-    public enum ProfileCommand: Sendable, Equatable { case switchTo, openWindowIn, moveWindowTo }
 
     public var id: String
     public var title: String

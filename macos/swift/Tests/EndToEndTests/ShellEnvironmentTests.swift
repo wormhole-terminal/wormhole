@@ -2,8 +2,8 @@ import Foundation
 import Testing
 
 /// What a terminal is started with that no other scenario shows reaching one: the login shell when nothing names a shell,
-/// and a profile's git identity, agent logins and start folder (`SpawnOptions::apply_profile`: the start folder only when no
-/// folder was asked for, which ⌘T always does). Read in the terminal itself: the shell says what it was given.
+/// and the git identity, agent logins and environment of Settings' first page (`SpawnOptions::apply_profile`: the start
+/// folder only when no folder was asked for, which ⌘T always does). Read in the terminal itself: the shell says what it was given.
 extension EndToEnd {
     @Test("with no shell named anywhere a terminal runs the person's login shell, as a login shell")
     @MainActor func loginShellByDefault() async throws {
@@ -27,12 +27,12 @@ extension EndToEnd {
         }
     }
 
-    @Test("a profile's git identity, agent logins and environment reach a terminal; its start folder the first terminal of its first window, not ⌘T's")
-    @MainActor func profileIdentityLoginsAndStartFolder() async throws {
+    @Test("the git identity, agent logins and environment of Settings reach a terminal; the start folder is not ⌘T's")
+    @MainActor func identityLoginsAndEnvironment() async throws {
         try await Instance.with(shell: .zsh) { app in
             let start = app.scratch.home.appendingPathComponent("profile-start")
             try FileManager.default.createDirectory(at: start, withIntermediateDirectories: true)
-            // The Profile page's fields, committed as it commits them.
+            // The page's fields, committed as it commits them.
             let said = await app.reply("profile git=Ada-Lovelace env=WH_E2E_PROFILE=from-profile start=\(start.path)")
             app.expect(said, contains: "problem=none")
             // The email and the agents' login folders, written into `profiles.json` as a person edits the file: a terminal reads
@@ -48,7 +48,7 @@ extension EndToEnd {
             json["profiles"] = profiles
             try JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys]).write(to: file, options: .atomic)
 
-            // ⌘T: the environment is the profile's; the folder is the selected terminal's, never the profile's start folder.
+            // ⌘T: the environment is Settings'; the folder is the selected terminal's, never the start folder.
             await app.send(["key cmd-t"])
             await app.until("rows") { Listing($0).live.count == 2 }
             // A fact a line, each short enough for a narrow window's terminal.
@@ -59,28 +59,6 @@ extension EndToEnd {
                 app.expect(beside.split(separator: "\n").contains { $0.trimmingCharacters(in: .whitespaces) == fact }, "\(fact) reached the terminal:\n\(beside)")
             }
             app.expect(!beside.contains("at=\(start.path)="), "⌘T opens where the selected terminal is:\n\(beside)")
-
-            // A profile's first window has no terminal to take a folder from: its one terminal starts in that profile's start
-            // folder. A second profile, written into the list as a person edits the file, entered for the first time.
-            var other = profiles[index]
-            other["id"] = "work"
-            other["name"] = "Work"
-            other["start_dir"] = start.path
-            other["env"] = ["WH_E2E_PROFILE": "from-work"]
-            json["profiles"] = profiles + [other]
-            try JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys]).write(to: file, options: .atomic)
-            await app.until("profiles") { $0.contains("\"Work\"") }
-            await app.send(["profile-switch work"])
-            await app.until("sessions") { $0.split(separator: "\n").contains { $0.contains("profile=work ") && $0.contains("visible=true") } }
-            guard let window = await app.window(inProfile: "work") else { return app.fail("a Work window in sight:\n\(await app.reply("sessions"))") }
-            await app.until("rows", window: window) { Listing($0).live.count == 1 }
-            // As large as the suite's windows: the new one is as large as the screen lets it be, and what it prints would wrap.
-            await app.size(window: window)
-            await app.send(["type " + words + "\\n"], window: window)
-            let fresh = await app.until("screen", window: window) { $0.contains("at=/") }
-            let logical = Instance.unwrapped(fresh).replacingOccurrences(of: "/private/tmp", with: "/tmp")
-            app.expect(logical, contains: "at=\(start.path.replacingOccurrences(of: "/private/tmp", with: "/tmp"))=")
-            app.expect(logical, contains: "p=from-work=")
         }
     }
 }

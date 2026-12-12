@@ -10,7 +10,7 @@ extension WindowHub {
     /// The note's ×: it gives way to the offer of Don't show again.
     public func closeAgentsTip() { agentsTip = .offer }
 
-    /// Don't show again: never again in this profile.
+    /// Don't show again: never again.
     public func neverAgentsTip() {
         actions.dismissAgentsTip()
         agentsTip = .off

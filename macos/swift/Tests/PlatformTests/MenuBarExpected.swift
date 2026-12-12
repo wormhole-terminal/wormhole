@@ -31,19 +31,6 @@ enum MenuBarExpected {
           ---
           Open Folder…  ⌘O
           ---
-          Profile ▸
-            ✓ Default
-            Work
-            ---
-            Open Window in ▸
-              Default
-              Work
-            Move Window to ▸
-              Work
-            ---
-            New Profile…
-            Manage Profiles…
-          ---
           Close Terminal  ⌘W
           Close Window  ⇧⌘W
         Edit

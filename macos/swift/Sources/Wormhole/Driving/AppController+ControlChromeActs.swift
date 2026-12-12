@@ -13,9 +13,6 @@
 //   `review`                         what pasting the review would paste (`Review.message`), or `review: none`
 //   `title-words` / `exited-words`   what the title row says after the name, what the exited bar says ("fish exited"), or none
 //   `overlay`                        the palette or the shortcut sheet up over the window: `overlay <palette|shortcuts|none>`
-//   `profile-chip [switch <n>]`      the profiles the chip is given (`HubActions.profiles`, what it draws: none while there is
-//                                    one): `profile-chip choices=<n>` then `choice <id> "<name>" [current] [here]`; `switch <n>` is
-//                                    its menu's n-th profile chosen (`ProfileActions.switchTo`, what the menu's row calls)
 
 import AppKit
 import AuxModel
@@ -53,7 +50,6 @@ extension AppController {
             hub.sidebarLink.ask(.popover(id))
             reply("group-popover \(id)")
         case "sidebar-tip": reply(sidebarTip(argument))
-        case "profile-chip": reply(profileChip(argument))
         case "plus-menu":
             let shells = hub.actions.shells()
             let words = argument.split(separator: " ", maxSplits: 1).map(String.init)
@@ -75,25 +71,6 @@ extension AppController {
     }
 
     /// The list's note after a first run without agents: the stage `SideColumns` draws and its buttons' own actions.
-    /// `profile-chip [switch <n>]`: the chip as its view decides it (`ProfileChoice.named(by:)`, what `ProfileChip` draws from:
-    /// the profile it names, or `hidden` while it draws none) and its menu's rows, or its menu's n-th profile chosen.
-    private func profileChip(_ argument: String) -> String {
-        let choices = hub.actions.profiles()
-        let words = argument.split(separator: " ").map(String.init)
-        guard words.first == "switch" else {
-            let named = ProfileChoice.named(by: choices)
-            let head = Readout.line(
-                "profile-chip", pairs: [("choices", String(choices.count))] + (named.map { [("named", $0.name)] } ?? []),
-                flags: [Readout.flag("hidden", named == nil)])
-            return ([head] + choices.map {
-                Readout.line("choice", [$0.id], quoted: [$0.name], flags: [Readout.flag("current", $0.current), Readout.flag("here", $0.here)])
-            }).joined(separator: "\n")
-        }
-        guard let n = words.dropFirst().first.flatMap({ Int($0) }), choices.indices.contains(n - 1) else { return "error: profile-chip switch <n> of \(choices.count)" }
-        hub.actions.profile.switchTo(choices[n - 1].id)
-        return "profile-chip switch \(choices[n - 1].id)"
-    }
-
     private func sidebarTip(_ argument: String) -> String {
         switch argument {
         case "": return "sidebar-tip \(hub.agentsTipStage)"

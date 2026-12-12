@@ -22,9 +22,8 @@ extension AppController {
             settingsModel.set(parts[0], value)
             reply("set \(parts[0]) -> \(settingsModel.value(parts[0]))\(settingsModel.backend.refusal.map { " refused: \($0)" } ?? "")")
         case "flags":
-            // The feature flags that are on as the window in front has them (its own profile's, read from the file a moment
-            // after `set` wrote it): what a driver waits on before it relies on a flag.
-            reply("flags on=" + flagsOn(front).sorted().joined(separator: ","))
+            // The feature flags that are on: what a driver waits on before it relies on a flag.
+            reply("flags on=" + flagsOn.sorted().joined(separator: ","))
         case "panel-pick":
             // The answer of the next open panel of Settings (Choose app…, a folder, Import theme…); a test instance shows none.
             PanelPick.answer(with: argument.isEmpty ? nil : URL(fileURLWithPath: argument))
@@ -111,24 +110,21 @@ extension AppController {
             reply("  ids " + settingsModel.hits.map { "\($0.section)/\($0.entry.id)" }.joined(separator: " "))
             reply("  pages " + settingsModel.hitCounts.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))
         case "profile":
-            // `profile name=Home color=green env=A=b`: the fields a person types, committed as blur does.
+            // `profile start=~/code env=A=b git=Ada`: the fields of the core's `profile` page as a person types them, committed
+            // as blur does.
             let draft = settingsModel.profile
             for pair in argument.split(separator: " ", maxSplits: 8).map(String.init) {
                 let parts = pair.split(separator: "=", maxSplits: 1).map(String.init)
                 guard parts.count == 2 else { continue }
                 switch parts[0] {
-                case "name": draft.form?.name = parts[1]
-                case "avatar": draft.form?.avatar = parts[1]
-                case "color": draft.form?.color = parts[1]
                 case "start": draft.form?.startDir = parts[1]
                 case "env": draft.form?.env = parts[1].replacingOccurrences(of: ";", with: "\n")
                 case "git": draft.form?.gitName = parts[1]
-                case "folder": draft.form?.folders.append(parts[1])
                 default: break
                 }
             }
             draft.commit()
-            reply("profile \(draft.form.map { "\($0.name)|\($0.letter)|\($0.color)|\($0.startDir)|\($0.folders)|\($0.env)" } ?? "none") problem=\(draft.problem ?? "none")")
+            reply("profile \(draft.form.map { "\($0.startDir)|\($0.env)|\($0.gitName)" } ?? "none") problem=\(draft.problem ?? "none")")
         case "import-open":
             settingsModel.importDraft.toggle(argument)
             reply("import-open open=\(settingsModel.importDraft.open ?? "none") reviews=\(settingsModel.importDraft.reviews.keys.sorted())")

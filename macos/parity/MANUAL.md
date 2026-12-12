@@ -100,7 +100,7 @@ system panel. Start a normal (not `--background`) instance as in the setup above
     quitting and starting the app again.
 28. Open a theme that is not in use (New Theme From ▸ Nord, with Wormhole Dark picked). **Expect** a "Preview" chip with Use beside the title:
     Use saves (it asks for a name first) and makes the theme the pick of its appearance in Settings → Appearance.
-29. Put a Zed icon theme folder in the profile's `icon-themes/`, turn on the Icon themes feature flag and pick it under Settings → Appearance →
+29. Put a Zed icon theme folder in the data folder's `icon-themes/`, turn on the Icon themes feature flag and pick it under Settings → Appearance →
     File icon theme. **Expect** the Files tab and the Changes rows to draw its icons, "None" to draw the system's symbols, and the bundled
     Wormhole Icons again with the flag off.
 

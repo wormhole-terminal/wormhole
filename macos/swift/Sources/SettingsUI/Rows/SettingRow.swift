@@ -5,7 +5,7 @@
 // control answers the pointer. VoiceOver reads the row as a group with the label and description.
 // A row with config keys has a menu (`style::row_keys`): Copy Key, Copy as JSON, Reset to Default, opened by a right click
 // or by ⌃↩ on any control of the row, since a pointer's menu reaches neither the keyboard nor VoiceOver. A row without keys
-// has no menu attached at all, so a text field in it keeps its own Cut, Copy and Paste (`own_menu`): the Profile page's
+// has no menu attached at all, so a text field in it keeps its own Cut, Copy and Paste (`own_menu`): the first page's
 // fields, the only text fields in setting rows, sit in rows without keys.
 
 import AppKit

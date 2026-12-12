@@ -53,7 +53,6 @@ extension Notice {
         case let .warned(warning):
             switch warning {
             case .hostFallback: L10n.noticeHostFallback
-            case .dataFolder: L10n.noticeDataFolder
             case .moveToApplications: L10n.noticeMoveToApplications
             case let .updateReady(version): L10n.noticeUpdateReady(version)
             case let .probeOffer(_, _, words), let .probePaused(words): words

@@ -42,8 +42,6 @@
                     _ = desk(of: app)?.setCapability(id: number, stored: stored, capability: capability, on: on)
                 }
             }
-            platform.profileCreated = { [weak app] in app?.switchProfile(to: $0) }
-            platform.willDeleteProfile = { [weak app] in app?.end(profile: $0) }
             // Owner authentication is Touch ID in a real run and WORMHOLE_AUTH's answer in a test instance.
             platform.owner = { [weak app] in
                 guard let policy = app?.policy else { return nil }

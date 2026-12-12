@@ -8,6 +8,8 @@ import WordsModel
 import WorkspaceModel
 
 enum PanesText {
+    /// The heading of the + menu's shells.
+    static var newTerminalWith: String { Words.text("tab-new-with", fallback: "New terminal with") }
     static var splitRight: String { Words.text("pane-menu-split-right", fallback: "Split right") }
     static var splitDown: String { Words.text("pane-menu-split-down", fallback: "Split down") }
     static var zoom: String { Words.text("pane-menu-zoom", fallback: "Zoom pane") }

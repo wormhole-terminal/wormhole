@@ -28,7 +28,7 @@ extension AppController {
             // The box's own binding: the cards on screen narrow, and `theme-cards` reads them.
             settingsModel.themeFilter = argument
             reply(Readout.line("theme-filter", quoted: [settingsModel.themeFilter]))
-        case "status-items": reply(hub.statusItems(look: windowLook, width: window?.contentView?.bounds.width ?? 0))
+        case "status-items": reply(hub.statusItems(look: look, width: window?.contentView?.bounds.width ?? 0))
         default: return runPanelReadouts(command: command, argument: argument)
         }
         return true

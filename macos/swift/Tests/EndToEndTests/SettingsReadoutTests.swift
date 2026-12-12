@@ -23,17 +23,6 @@ extension EndToEnd {
         }
     }
 
-    @Test("a corrupt profiles.json is set aside and rebuilt, and the Profile page says so (128)")
-    @MainActor func settingsProfilesRebuilt() async throws {
-        try await Instance.with { app in
-            await app.quit(command: "quit")
-            try Data("{ not json".utf8).write(to: app.scratch.data.appendingPathComponent("profiles.json"))
-            try await app.start()
-            let profile = await Self.page(app, "profile") { !$0.all("banner").isEmpty }
-            app.expect(profile.all("banner").contains { $0.words.first == "warning" }, "the Profile page's banner:\n\(profile.text)")
-        }
-    }
-
     @Test("a hotkey macOS keeps for itself, set by hand, shows its problem under the recorder (148)")
     @MainActor func settingsHotkeyProblem() async throws {
         try await Instance.with(config: #"{"hotkey": "cmd-space"}"#) { app in

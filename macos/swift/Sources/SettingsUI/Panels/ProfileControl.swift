@@ -1,14 +1,11 @@
-// The Profile page's fields (`profile.rs`): name, letter and colour, where terminals start and the folders that open
-// in the profile, the environment, the git identity and the agents' login folders. Text applies on blur or Return,
-// a swatch or the folder list at once; what core refuses stays under the fields as its sentence.
+// The first page's fields (`profile.rs`): where terminals start, the environment, the git identity and the agents' login
+// folders. Text applies on blur or Return; what core refuses stays under the fields as its sentence.
 
 import AppKit
 import DesignSystem
 import SettingsModel
-import SidebarUI
 import SwiftUI
 import WordsModel
-import WorkspaceModel
 
 struct ProfileControl: View {
     let draft: ProfileDraft
@@ -18,14 +15,13 @@ struct ProfileControl: View {
     var body: some View {
         VStack(alignment: .trailing, spacing: Space._2) {
             switch name {
-            case "profile-name": identity
             case "profile-start": start
             case "profile-env": env
             case "profile-git": git
             case "profile-logins": logins
             default: EmptyView()
             }
-            if draft.problem != nil, name == "profile-name" { problem }
+            if draft.problem != nil, name == "profile-start" { problem }
         }
     }
 
@@ -39,54 +35,10 @@ struct ProfileControl: View {
         InputField(placeholder: placeholder, text: text(path), width: width, frameId: id, onCommit: draft.commit)
     }
 
-    private var identity: some View {
-        VStack(alignment: .trailing, spacing: Space._2) {
-            HStack(spacing: Space._2) {
-                ProfileChip(letter: draft.form?.letter ?? "", color: draft.form?.color ?? "blue")
-                field(Words.text("settings-profile-name-field", fallback: "Name"), \.name, width: SettingsMetric.fieldPairWidth, id: "profile.name")
-                field("W", \.avatar, width: SettingsMetric.fieldLetterWidth, id: "profile.avatar")
-            }
-            HStack(spacing: Space._1) {
-                ForEach(GroupColor.allCases, id: \.self) { color in
-                    Button { draft.edit { $0.color = color.rawValue } } label: {
-                        Circle().fill(color.mark(tokens).color).frame(width: Metric.glyph, height: Metric.glyph)
-                            .overlay {
-                                // The chosen colour's mark (a selection, not the keyboard's ring).
-                                if draft.form?.color == color.rawValue {
-                                    Circle().strokeBorder(tokens.textPrimary, lineWidth: tokens.metrics.focusRingWidth).padding(-Space._1)
-                                }
-                            }
-                            .frame(width: Metric.hitMin, height: Metric.hitMin).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .recordFrame("profile.color.\(color.rawValue)")
-                    .accessibilityLabel(color.rawValue.capitalized)
-                    .accessibilityAddTraits(draft.form?.color == color.rawValue ? .isSelected : [])
-                }
-            }
-        }
-    }
-
     private var start: some View {
-        VStack(alignment: .trailing, spacing: Space._2) {
-            HStack(spacing: Space._2) {
-                field(Words.text("settings-profile-the-home-folder", fallback: "~ (the home folder)"), \.startDir, id: "profile.start")
-                chooser { path in draft.form?.startDir = path; draft.commit() }
-            }
-            ForEach(draft.form?.folders ?? [], id: \.self) { folder in
-                HStack(spacing: Space._2) {
-                    Image(Icon.folder).foregroundStyle(tokens.textMuted)
-                    Text(folder).textRole(.body).lineLimit(1).truncationMode(.middle)
-                    Spacer(minLength: 0)
-                    IconButton(symbol: Icon.remove.rawValue, label: Words.text("settings-profile-stop-opening-folder", fallback: "Stop opening this folder in the profile")) {
-                        draft.edit { $0.folders.removeAll { $0 == folder } }
-                    }
-                }
-                .frame(width: SettingsMetric.fieldWidth + Metric.control + Space._2, height: Metric.control)
-            }
-            LinkButton(title: Words.text("settings-profile-add-a-folder", fallback: "Add a folder…")) {
-                FolderPanel.choose { path in draft.edit { if !$0.folders.contains(path) { $0.folders.append(path) } } }
-            }
+        HStack(spacing: Space._2) {
+            field(Words.text("settings-profile-the-home-folder", fallback: "~ (the home folder)"), \.startDir, id: "profile.start")
+            chooser { path in draft.form?.startDir = path; draft.commit() }
         }
     }
 

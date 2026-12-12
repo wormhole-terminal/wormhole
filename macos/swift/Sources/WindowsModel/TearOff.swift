@@ -7,7 +7,7 @@ import CoreGraphics
 
 /// A window of the app on the screens (the stack the backend is given runs front to back).
 public struct TearOffWindow: Sendable, Equatable {
-    /// Set when the window shows terminals that can take one (the dragging window's profile, in sight); nil for any other
+    /// Set when the window shows terminals, so it can take one; nil for any other
     /// window of the app (Settings, the Theme Studio), which hides what lies behind it and takes nothing.
     public var window: WindowID?
     public var bounds: CGRect

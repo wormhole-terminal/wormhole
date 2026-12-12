@@ -1,6 +1,6 @@
 // The terminal's editing verbs and the few window verbs the menus reach by id: Clear Buffer, Hide from Agents, a terminal
-// in a new worktree, and the intros played again (Help's trial entries). The line editor's keys (⌘← ⌘→ ⌘⌫), the Studio's
-// own keys and the profile actions that need a profile are the views' (`viewed`).
+// in a new worktree, and the intros played again (Help's trial entries). The line editor's keys (⌘← ⌘→ ⌘⌫) and the Studio's
+// own keys are the views' (`viewed`).
 
 import AppKit
 import AuxModel
@@ -28,11 +28,9 @@ extension ActionRouter {
     }
 
     /// Actions the keymap lists that a view carries out itself, as in the GPUI app (`actions::gpui_action` has none for
-    /// them): the terminal's line editor keys, the Theme Studio's save and duplicate, and the profile actions, which act on
-    /// the profile a menu item or palette row names (`dispatch`).
+    /// them): the terminal's line editor keys and the Theme Studio's save and duplicate.
     static let viewed: Set<ActionID> = [
         "lineStart", "lineEnd", "deleteLine", "saveTheme", "duplicateTheme",
-        "switchProfile", "openWindowInProfile", "moveWindowToProfile",
         // ⌃↩ on a sidebar row: the list opens the row's menu itself (`SidebarView+Keys`, `openRowMenu`).
         "rowMenu",
     ]

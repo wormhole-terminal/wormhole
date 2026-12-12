@@ -1,6 +1,7 @@
-// The Profile page's fields and the draft the page edits. The fields are core's (`profiles.json` through
-// `ProfileList::edit`); a text field applies when it loses focus or takes Return, a swatch and the folder list at
-// once (`profile_form.rs`). What core refuses, it says in a sentence the page shows, and the profile stays as it was.
+// The first page's fields and the draft the page edits. The record is core's (`profiles.json` through
+// `ProfileList::edit`) and goes back whole, the parts no page shows included (name, letter, colour, folders); a text field
+// applies when it loses focus or takes Return (`profile_form.rs`). What core refuses, it says in a sentence the page
+// shows, and nothing changes.
 
 import Observation
 
@@ -28,23 +29,17 @@ public struct ProfileForm: Sendable, Equatable {
     public var gitName: String
     public var gitEmail: String
     public var logins: [Login]
-    /// "Folders under ~/work open in Home too.", in the catalogs' words.
-    public var startCaption: String
 
     public init(
         id: String, name: String, avatar: String = "", color: String = "blue", startDir: String = "", folders: [String] = [],
-        env: String = "", gitName: String = "", gitEmail: String = "", logins: [Login] = [], startCaption: String = ""
+        env: String = "", gitName: String = "", gitEmail: String = "", logins: [Login] = []
     ) {
         (self.id, self.name, self.avatar, self.color, self.startDir) = (id, name, avatar, color, startDir)
         (self.folders, self.env, self.gitName, self.gitEmail, self.logins) = (folders, env, gitName, gitEmail, logins)
-        self.startCaption = startCaption
     }
-
-    /// The letter in the chip: the typed one, else the name's first.
-    public var letter: String { avatar.isEmpty ? String(name.prefix(1)).uppercased() : avatar.uppercased() }
 }
 
-/// The page's copy of the profile Wormhole is in: edited by the fields, written back by `commit`.
+/// The page's copy of the record: edited by the fields, written back by `commit`.
 @MainActor @Observable
 public final class ProfileDraft {
     public var form: ProfileForm?
@@ -57,7 +52,7 @@ public final class ProfileDraft {
         reload()
     }
 
-    /// Reads the profile again: the window opened, or Wormhole is in another profile.
+    /// Reads the record again: the window opened.
     public func reload() { form = host.profileForm() }
 
     /// Writes the fields; core's sentence stays when it refuses, and the fields keep what was typed.
@@ -65,13 +60,5 @@ public final class ProfileDraft {
         guard let form else { return }
         problem = host.saveProfile(form)
         if problem == nil { reload() }
-    }
-
-    /// An edit that is not a text field (a swatch, the folder list) lands at once.
-    public func edit(_ change: (inout ProfileForm) -> Void) {
-        guard let before = form else { return }
-        change(&form!)
-        commit()
-        if problem != nil { form = before }
     }
 }

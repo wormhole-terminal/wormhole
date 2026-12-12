@@ -12,7 +12,7 @@ public struct TearOffChipView: View {
     let appearance: SidebarAppearance
     /// Room around the chip for its shadow (a window of its own is cut at its edge).
     let bleed: Bool
-    /// The theme of the window the terminal was dragged out of (a window of another profile has its own).
+    /// The theme of the window the terminal was dragged out of.
     let themes: ThemeStore
 
     public init(terminal: TerminalSummary?, title: String, appearance: SidebarAppearance, bleed: Bool = true, themes: ThemeStore = .shared) {

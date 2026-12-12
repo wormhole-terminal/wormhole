@@ -54,7 +54,7 @@ final class UpdateFollower {
     /// While an update waits and its chip was not closed, the window in front has it: where it was, it goes. A closed chip is closed for
     /// the version, so a window coming forward does not show it again; a newer version is another chip.
     func keepOffered() {
-        guard let version = told, dismissed != version, let front = app.shown.first(where: { $0 === app.lastFront }) ?? app.shown.first,
+        guard let version = told, dismissed != version, let front = app.sessions.first(where: { $0 === app.lastFront }) ?? app.sessions.first,
             offeredIn !== front
         else { return }
         offeredIn?.hub.notices.withdraw()

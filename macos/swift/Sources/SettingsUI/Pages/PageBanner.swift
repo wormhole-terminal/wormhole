@@ -13,7 +13,6 @@ enum PageBanner {
     case broken(String)
     /// Any other page while the file does not read: changes are not saved.
     case unreadable
-    case profiles(String)
     case records(String)
 
     @MainActor
@@ -27,7 +26,6 @@ enum PageBanner {
         } else if model.backend.unreadable {
             banners.append(.unreadable)
         }
-        if section.id == "profile", let problem = model.host.profilesProblem() { banners.append(.profiles(problem)) }
         if let problem = model.host.panelRecords().problem { banners.append(.records(problem)) }
         return banners
     }
@@ -35,14 +33,14 @@ enum PageBanner {
     var kind: BannerKind {
         switch self {
         case .preview, .zen: .info
-        case .broken, .unreadable, .profiles: .warning
+        case .broken, .unreadable: .warning
         case .records: .danger
         }
     }
 
     var text: String {
         switch self {
-        case .preview(let text), .broken(let text), .profiles(let text), .records(let text): text
+        case .preview(let text), .broken(let text), .records(let text): text
         case .zen: ZenNote.text
         case .unreadable: SettingsText.configUnreadable
         }

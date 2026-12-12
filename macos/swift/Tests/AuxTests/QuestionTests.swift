@@ -15,23 +15,15 @@ final class QuestionTests: XCTestCase {
             "Your terminals come back next time, but what runs in them ends. Still running: claude, caffeinate.")
     }
 
-    func testQuittingNamesTheOtherProfilesThatStillRunSomething() {
-        XCTAssertEqual(
-            QuitQuestion.detail(running: [busy(false)], programs: [], otherProfiles: [("Work", 1), ("Client", 3)]),
-            "Your terminals come back next time, but what runs in them ends. An agent is still working. "
-                + "1 terminal in Work is running an agent or a command. "
-                + "3 terminals in Client are running an agent or a command.")
-    }
-
     func testQuittingWithTheBoxSaysWhatGoesOnAndWhatEnds() {
         let running = [StillRunning.Fact(status: .idle, commandRunning: true)]
         XCTAssertEqual(
             QuitQuestion.detail(running: running, programs: ["claude"], hostedRunning: 2, localRunning: 0),
             "Your terminals come back next time and what runs in them keeps going. Untick the box to end them. Still running: claude.")
         XCTAssertEqual(
-            QuitQuestion.detail(running: running, programs: ["claude"], otherProfiles: [("Work", 1)], hostedRunning: 2, localRunning: 1),
+            QuitQuestion.detail(running: running, programs: ["claude"], hostedRunning: 2, localRunning: 1),
             "Your terminals come back next time. 2 terminals keep running; 1 terminal ends because it runs inside Wormhole. "
-                + "Untick the box to end the others too. Still running: claude. 1 terminal in Work is running an agent or a command.")
+                + "Untick the box to end the others too. Still running: claude.")
         XCTAssertTrue(
             QuitQuestion.detail(running: running, programs: [], hostedRunning: 1, localRunning: 3)
                 .contains("1 terminal keeps running; 3 terminals end because they run inside Wormhole."))

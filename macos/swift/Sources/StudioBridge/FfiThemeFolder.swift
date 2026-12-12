@@ -9,14 +9,9 @@ import StudioModel
 import WormholeBindings
 
 public struct FfiThemeFolder: ThemeFolder {
-    /// The themes folder, asked at each call: an open Studio's list and new saves follow a profile switch (GPUI's Studio
-    /// reads its profile per call); a file already open is written where it is (`home(of:)`).
-    private let folder: @Sendable () -> URL
-    public var directory: URL { folder() }
+    public let directory: URL
 
-    public init(directory: URL) { folder = { directory } }
-
-    public init(folder: @escaping @Sendable () -> URL) { self.folder = folder }
+    public init(directory: URL) { self.directory = directory }
 
     public func files() -> [URL] { studioFolderFiles(themesDir: directory.path).map { URL(fileURLWithPath: $0) } }
 
@@ -36,7 +31,6 @@ public struct FfiThemeFolder: ThemeFolder {
 
     public func trash(_ file: URL) throws { try Trash.move(file) }
 
-    /// The themes folder a theme file belongs to: the one holding it. A draft opened before a profile switch is kept, as
-    /// in the GPUI Studio, and saved back to its own file; its earlier saves stay beside it, never in the profile switched to.
+    /// The themes folder a theme file belongs to: the one holding it, where its earlier saves stay beside it.
     private static func home(of file: URL) -> String { file.deletingLastPathComponent().path }
 }

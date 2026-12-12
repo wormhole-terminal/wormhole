@@ -1,8 +1,7 @@
-// The rest of what a settings page is made of, native controls coloured by the theme: a slider, a stepper, a
-// segmented control and the profile chip, and the four banners (`gallery/settings.rs`).
+// The rest of what a settings page is made of, native controls coloured by the theme: a slider, a stepper and a
+// segmented control, and the four banners (`gallery/settings.rs`).
 
 import DesignSystem
-import PanesUI
 import SwiftUI
 
 struct ControlsSpecimen: View {
@@ -19,7 +18,6 @@ struct ControlsSpecimen: View {
             }
             Picker("", selection: $segment) { Text("One").tag(0); Text("Two").tag(1); Text("Three").tag(2) } // text: the Studio gallery's specimen
                 .pickerStyle(.segmented).labelsHidden().marked("segmented")
-            ProfileChip(choices: ProfileSamples.profiles)
             VStack(spacing: Space._2) {
                 Banner(kind: .info, text: "A banner says something quietly.") // text: the Studio gallery's specimen
                 Banner(kind: .warning, text: "This project asks to run commands.") // text: the Studio gallery's specimen

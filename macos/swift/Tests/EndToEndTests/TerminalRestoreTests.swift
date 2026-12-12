@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// A terminal's text kept between launches (`restore_terminal_text`): after a quit, after a crash once a minute's save has run,
-/// erased by ⌘K at once and never kept for a terminal that opted out; and what a profile gives the terminals it starts.
+/// erased by ⌘K at once and never kept for a terminal that opted out; and the environment Settings gives the terminals started.
 extension EndToEnd {
     @Test("a terminal's text comes back after a quit above a restored line, not for a terminal that opted out, nor with the setting off")
     @MainActor func savedText() async throws {
@@ -69,8 +69,8 @@ extension EndToEnd {
         }
     }
 
-    @Test("a profile's environment reaches the terminals it starts, with WORMHOLE_PROFILE; ⌘T opens where the selected terminal is")
-    @MainActor func profileEnvironment() async throws {
+    @Test("the environment of Settings reaches the terminals started, with WORMHOLE_PROFILE; ⌘T opens where the selected terminal is")
+    @MainActor func startEnvironment() async throws {
         try await Instance.with(shell: .zsh) { app in
             let start = app.scratch.home.appendingPathComponent("profile-start")
             try FileManager.default.createDirectory(at: start, withIntermediateDirectories: true)
@@ -82,10 +82,10 @@ extension EndToEnd {
             await app.shell("echo env=$WH_E2E_PROFILE id=$WORMHOLE_PROFILE; pwd")
             let shown = await app.screen { $0.contains("env=from-profile") }
             app.expect(shown, contains: "id=default")
-            // ⌘T opens where the selected terminal is (core `Workspace::start_folder`, as in the GPUI app): the profile's start
-            // folder is only for a terminal no folder was asked for (`apply_profile`), so this one is in the first one's folder.
+            // ⌘T opens where the selected terminal is (core `Workspace::start_folder`, as in the GPUI app): the start folder
+            // is only for a terminal no folder was asked for (`apply_profile`), so this one is in the first one's folder.
             app.expect(shown, contains: app.scratch.root.lastPathComponent + "/home ")
-            app.expect(!shown.contains("/profile-start"), "a new terminal beside one is not sent to the profile's start folder:\n\(shown)")
+            app.expect(!shown.contains("/profile-start"), "a new terminal beside one is not sent to the start folder:\n\(shown)")
         }
     }
 }

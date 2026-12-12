@@ -26,11 +26,9 @@ final class AppController: NSObject, NSApplicationDelegate {
     let dataDirectory: URL
     /// How the window itself looks: its translucency, glass, status bar. The theme is `ThemeStore.shared`.
     let look = WindowLook()
-    /// The windows of the profile Wormhole is in: what was saved of them and where each one's workspace comes from.
-    var windowsHost: WindowsHost
-    /// Every profile opened since launch, by id: the ones parked keep their windows (their terminals running, out of sight).
-    var profileHosts: [String: WindowsHost] = [:]
-    /// Every window of every profile, in the order they were made; the ones commands act on are `shown`.
+    /// The app's windows: what was saved of them and where each one's workspace comes from.
+    let windowsHost: WindowsHost
+    /// Every window, in the order they were made.
     /// The folder picker's recent folders follow every window's terminals from the first window on (`FolderPicking`).
     var sessions: [WindowSession] = [] {
         didSet { folderPicking.windowsChanged() }
@@ -77,20 +75,9 @@ final class AppController: NSObject, NSApplicationDelegate {
     /// The chip that follows a terminal dragged out of its window, and the growth the next window opens with (`TearOff/`).
     let tearChip = TearOffChip()
     var growing: TearOffGrow.Start?
-    #if WITH_UNIFFI
-        /// Feature switches read in a window's own profile (`flagsOn(_:)`).
-        let profileFlags = ProfileFlags()
-    #endif
     /// The fonts and colours every terminal is drawn with: Settings' and the theme's.
     private(set) lazy var terminalLook = TerminalLook(
-        terminals: { [weak self] in self?.ownSessions.map(\.hub.terminals) ?? [] }, engineProfile: { [weak self] in self?.windowsHost.profile })
-    /// The looks of the other profiles with a window open, by profile (`profileLook(for:)`). A look made or dropped changes
-    /// which parked profiles need a follower of their own (`followParkedAccess`), whatever made or dropped it.
-    var profileLooks: [String: ProfileLook] = [:] {
-        didSet { if Set(profileLooks.keys) != Set(oldValue.keys) { followParkedAccess() } }
-    }
-    /// The agent access of each parked profile nothing else follows (`ParkedAccess`).
-    var parkedAccess: [String: ParkedAccess] = [:]
+        terminals: { [weak self] in self?.sessions.map(\.hub.terminals) ?? [] }, engineProfile: windowsHost.profile)
     /// The settings the window follows, whether or not the Settings window is open: the core's when real.
     lazy var settingsModel = AppSettings.makeModel(app: self)
     private(set) lazy var studio = StudioLauncher(
@@ -133,23 +120,16 @@ final class AppController: NSObject, NSApplicationDelegate {
         // Then the log files and the panic record, and the data folder's older files made owner-only.
         LaunchLogging.start()
         windowsHost = try WindowsHost.make(options)
-        profileHosts[windowsHost.profile] = windowsHost
         super.init()
     }
 
     /// The notification rules' view of Settings.
     var settingsNotice: NoticeSettings { NoticeSettingsMaker.settings(settingsModel.backend.values) }
 
-    /// The windows in sight: the profile Wormhole is in, and the odd ones opened in another (the rest are parked).
-    var shown: [WindowSession] { sessions.filter { !$0.parked } }
-    /// The window commands act on: the key one, else the one that was in front last, else the first. In the middle of a
-    /// profile switch none is in sight for a moment (the ones left are parked, the target's not yet up) while the new
-    /// profile's settings are already applied and the menu bar asks: then the first window there is, never an index
-    /// into an empty list (that ended the app on every switch into a profile without a window in sight).
+    /// The window commands act on: the key one, else the one that was in front last, else the first.
     var front: WindowSession {
-        let shown = shown
-        if let n = commandWindow, shown.indices.contains(n - 1) { return shown[n - 1] }
-        return shown.first { $0.window?.isKeyWindow == true } ?? shown.first { $0 === lastFront } ?? shown.first ?? sessions[0]
+        if let n = commandWindow, sessions.indices.contains(n - 1) { return sessions[n - 1] }
+        return sessions.first { $0.window?.isKeyWindow == true } ?? sessions.first { $0 === lastFront } ?? sessions[0]
     }
     var hub: WindowHub { front.hub }
     /// What the right panel reads through.

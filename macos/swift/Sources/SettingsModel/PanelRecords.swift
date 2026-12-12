@@ -1,4 +1,4 @@
-// The records the list-like pages draw (agents and their hooks, terminals found to import from, the profile).
+// The records the list-like pages draw (agents and their hooks, terminals found to import from).
 // They come from the host (`SettingsHost`), since each reads the disk or the app's state in Rust; the pages show
 // them and send the buttons back as actions.
 
@@ -28,12 +28,12 @@ public struct AgentRecord: Sendable, Equatable, Identifiable {
     }
 }
 
-/// A profile's own login of an agent: a second place for the status hooks, with its folder and the state there.
+/// A second login of an agent: another place for the status hooks, with its folder and the state there.
 public struct AgentLoginRecord: Sendable, Equatable, Identifiable {
     /// The agent's command, and the folder (what `perform(_:login:)` takes).
     public let agent: String
     public let dir: String
-    /// The folder as shown (`~/.claude-work`), and "Work profile · Status hooks on in" before it.
+    /// The folder as shown (`~/.claude-work`), and the core's line before it.
     public let shown: String
     public let line: String
     public let state: AgentRecord.State
@@ -54,26 +54,12 @@ public struct ImportRecord: Sendable, Equatable, Identifiable {
     public init(id: String, app: String, summary: String) { (self.id, self.app, self.summary) = (id, app, summary) }
 }
 
-public struct ProfileRecord: Sendable, Equatable {
-    public var name: String
-    public var startFolder: String
-    public var gitName: String
-    public var gitEmail: String
-
-    public init(name: String, startFolder: String, gitName: String, gitEmail: String) {
-        (self.name, self.startFolder, self.gitName, self.gitEmail) = (name, startFolder, gitName, gitEmail)
-    }
-}
-
 public struct PanelRecords: Sendable, Equatable {
     public var agents: [AgentRecord]
-    /// The profiles' logins of the agents above, and whether the agents were read yet ("Looking for agents…" until then).
+    /// The second logins of the agents above, and whether the agents were read yet ("Looking for agents…" until then).
     public var logins: [AgentLoginRecord] = []
     public var agentsRead = true
     public var imports: [ImportRecord]
-    public var profile: ProfileRecord
-    /// Every profile, Default first.
-    public var profiles: [ProfileChoice] = []
     /// The `wh` script's standing, and whether its folder is on the PATH (nil until asked); nil tool: not offered here.
     public var commandLine: CommandLineToolRecord?
     public var commandLinePath: CommandLinePathNote?
@@ -82,13 +68,13 @@ public struct PanelRecords: Sendable, Equatable {
     public var mcpCommand = ""
     /// The programs let in, for Agent access.
     public var approvals: [ApprovalRecord] = []
-    /// Why the last button did nothing (a hook install, the command line tool, a new profile), until the next one.
+    /// Why the last button did nothing (a hook install, the command line tool), until the next one.
     public var problem: String?
     /// The scan for other terminals is running (the Import page says so instead of "none found").
     public var scanningImports = false
 
-    public init(agents: [AgentRecord], imports: [ImportRecord], profile: ProfileRecord) {
-        (self.agents, self.imports, self.profile) = (agents, imports, profile)
+    public init(agents: [AgentRecord], imports: [ImportRecord]) {
+        (self.agents, self.imports) = (agents, imports)
     }
 
     /// Sample records for previews and tests, until the FFI delivers real ones.
@@ -102,10 +88,9 @@ public struct PanelRecords: Sendable, Equatable {
         imports: [
             ImportRecord(id: "ghostty", app: "Ghostty", summary: "Font, theme, 14 shortcuts"), // text: sample record
             ImportRecord(id: "iterm", app: "iTerm2", summary: "Font, colours, scrollback"), // text: sample record
-        ],
-        profile: ProfileRecord(name: "Default", startFolder: "~", gitName: "", gitEmail: "")) // text: sample record
+        ])
 
-    /// The same with the rows the live pages draw from the disk: the `wh` script, two approvals and the profiles.
+    /// The same with the rows the live pages draw from the disk: the `wh` script and two approvals.
     public static let live: PanelRecords = {
         var records = PanelRecords.sample
         records.commandLine = CommandLineToolRecord(
@@ -119,10 +104,6 @@ public struct PanelRecords: Sendable, Equatable {
                 number: 4, isStored: true, label: "Claude Code", detail: "Always · Signed by Anthropic · last used 3 min ago", // text: sample record
                 location: "~/.local/bin/claude", allowed: ["Read", "Type", "Run"], agent: "claude"), // text: sample record
             ApprovalRecord(number: 9, isStored: false, label: "Scripts", detail: "While it runs", allowed: ["Read"]), // text: sample record
-        ]
-        records.profiles = [
-            ProfileChoice(id: "default", name: "Default", isDefault: true), // text: sample record
-            ProfileChoice(id: "work", name: "Work", isActive: true, deleteQuestion: "Delete Work? Its terminals, notes, tasks and settings are removed.", copyLabel: "A copy of Work"), // text: sample record
         ]
         records.problem = "Couldn't install wh: another wh is at /usr/local/bin/wh; Wormhole leaves it alone" // text: sample record
         return records

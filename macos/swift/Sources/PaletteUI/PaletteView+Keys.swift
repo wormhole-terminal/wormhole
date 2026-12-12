@@ -55,7 +55,7 @@ extension PaletteView {
         hits = searching && !text.trimmingCharacters(in: .whitespaces).isEmpty ? sources.settings(text) : []
     }
 
-    /// ⌘↩: a new window where the result is. A setting, an action, a shell and a profile are not places:
+    /// ⌘↩: a new window where the result is. A setting, an action and a shell are not places:
     /// they run as ↩ does (core `run_in_new_window`).
     func openInNewWindow(_ command: Command, context: OverlayContext) {
         switch command.target {

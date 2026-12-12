@@ -5,7 +5,7 @@ import SidebarUI
 import DesignSystem
 
 enum SidebarSettingsMaker {
-    /// `motion`: the Motion feature is on in the profile. Without it every motion is Classic whatever `config.json` holds
+    /// `motion`: the Motion feature is on. Without it every motion is Classic whatever `config.json` holds
     /// (core `motion_in_force`); with it a key that is absent is the core's default (Classic status, From side, Tuck).
     static func appearance(_ values: [String: JSONValue], current: SidebarAppearance, motion: Bool) -> SidebarAppearance {
         var next = current

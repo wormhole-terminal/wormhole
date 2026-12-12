@@ -31,12 +31,12 @@ extension AppController {
     /// The pointer of a terminal's drag is at `windowPoint` (nil: the drag is over): outside its window the chip follows it.
     func tearChipMoved(_ terminal: TerminalID, to windowPoint: CGPoint?, in session: WindowSession) {
         guard let windowPoint, let window = session.window, let global = globalPoint(windowPoint, in: window),
-            !window.frame.contains(global), flagsOn(session).contains("tear_off"), !window.styleMask.contains(.fullScreen)
+            !window.frame.contains(global), flagsOn.contains("tear_off"), !window.styleMask.contains(.fullScreen)
         else { return windowPoint == nil ? tearChip.end() : tearChip.hide() }
         let summary = session.hub.state.terminals.first { $0.id == terminal }
         tearChip.show(
             TearOffChipView(
-                terminal: summary, title: summary?.title ?? "", appearance: session.dress.look.sidebar, themes: session.dress.look.themes),
+                terminal: summary, title: summary?.title ?? "", appearance: look.sidebar, themes: look.themes),
             at: global,
             touchesSystem: policy.touchesSystem)
     }
@@ -45,17 +45,17 @@ extension AppController {
     /// front there; a script says it is not (nil: the system is asked).
     func land(_ terminal: TerminalID, from session: WindowSession, at global: CGPoint, covered: Bool? = nil) {
         // The feature's flag, and no outside in a window that is full screen (another Space lies there).
-        guard flagsOn(session).contains("tear_off"),
+        guard flagsOn.contains("tear_off"),
             session.window?.styleMask.contains(.fullScreen) != true
         else { return }
         let ours = Set(NSApp.windows.map(\.windowNumber))
         let covered = covered ?? !ours.contains(NSWindow.windowNumber(at: global, belowWindowWithWindowNumber: 0))
         let stack = NSApp.orderedWindows.filter { $0.isVisible && !$0.isMiniaturized }.map { window in
-            // Only a window in sight that shows this profile's terminals takes one; any other window of the app takes nothing.
-            let taking = sessions.first { $0.window === window && !$0.parked && $0.windows.profile == session.windows.profile }
+            // Only a window that shows terminals takes one; any other window of the app takes nothing.
+            let taking = sessions.first { $0.window === window }
             return TearOffWindow(window: taking?.id, bounds: window.frame)
         }
-        switch session.windows.backend.tearOffLanding(over: stack, at: global, from: session.id, covered: covered) {
+        switch windowsHost.backend.tearOffLanding(over: stack, at: global, from: session.id, covered: covered) {
         case .stay: break
         case .newWindow: tearOffToNewWindow(terminal, from: session, at: global)
         case .into(let id): if let target = sessions.first(where: { $0.id == id }) { move(terminal, from: session, into: target) }
@@ -75,7 +75,7 @@ extension AppController {
         // The chip's card as it was drawn, in the display's space: to the pointer's right and a little above it.
         let card = tearChip.cardSize
         let chip = CGRect(x: spot.x + TearOffChip.gap, y: spot.y - TearOffChip.rise, width: card.width, height: card.height)
-        let placed = session.windows.backend.tearOffPlace(at: spot, chip: chip, size: size, visible: visible)
+        let placed = windowsHost.backend.tearOffPlace(at: spot, chip: chip, size: size, visible: visible)
         let rect = NSRect(x: full.minX + placed.bounds.minX, y: full.maxY - placed.bounds.maxY, width: placed.bounds.width, height: placed.bounds.height)
         let number = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber // text: a stderr line
         if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {

@@ -64,9 +64,9 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(model.query, "")
     }
 
-    func testTheNavListsEverySectionButProfileAndChanged() {
+    func testTheNavListsEverySectionButTheFirstPageAndChanged() {
         let (model, _) = make()
         XCTAssertEqual(model.navSections.count, 16)
-        XCTAssertFalse(model.navSections.contains { $0.id == "profile" })
+        XCTAssertFalse(model.navSections.contains { $0.id == SettingsModel.startID })
     }
 }

@@ -50,9 +50,7 @@ import Testing
         shell.performActionForItem(at: shell.indexOfItem(withTitle: "New Terminal"))
         let window = try #require(menu.items.first { $0.title == "Window" }?.submenu)
         window.performActionForItem(at: window.indexOfItem(withTitle: "diff perf"))
-        let profile = try #require(shell.item(withTitle: "Profile")?.submenu)
-        profile.performActionForItem(at: profile.indexOfItem(withTitle: "Work"))
-        #expect(got == [.action("newTerminal"), .action(.terminal(2)), .switchProfile(1)])
+        #expect(got == [.action("newTerminal"), .action(.terminal(2))])
     }
 
     @Test func checkedDisabledAndPlaceholderItemsKeepTheirState() throws {

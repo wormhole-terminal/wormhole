@@ -16,8 +16,8 @@ extension AppController {
         // A number no window in sight has is an error in that file's answer, never the window in front: a scenario about
         // "the other window" must not be answered by the wrong one.
         // (`sync` is a batch's own mark and `delay` its pause, the same whatever the window, so the batch still ends.)
-        if let number, !shown.indices.contains(number - 1), !line.hasPrefix("sync "), !line.hasPrefix("delay ") {
-            reply("error: no window \(number) (\(shown.count) in sight)")
+        if let number, !sessions.indices.contains(number - 1), !line.hasPrefix("sync "), !line.hasPrefix("delay ") {
+            reply("error: no window \(number) (\(sessions.count) open)")
             return
         }
         let parts = line.split(separator: " ", maxSplits: 1).map(String.init)

@@ -1,7 +1,6 @@
-// A profile's settings as its windows and terminals show them: the keys of the theme, of the window's own look and of
-// what a terminal does with the bell, Option and the clipboard. One place for both followers: the app's, for the profile
-// Wormhole is in (`SettingsApplier`), and each other profile's with a window open (`ProfileLook`). Each key is applied
-// only when its value moved (`changed`).
+// The settings as the windows and terminals show them: the keys of the theme, of the window's own look and of what a
+// terminal does with the bell, Option and the clipboard (`SettingsApplier` follows them). Each key is applied only when
+// its value moved (`changed`).
 
 import DesignSystem
 import FontPickerModel
@@ -26,8 +25,8 @@ enum LookSettings {
     }
 
     /// How the window itself looks. `keepsStatusBar`: the command line asked for the bar, which the setting then leaves
-    /// alone; `automation`: the Automation feature is on in this profile (a row's menu offers "Hide from Agents");
-    /// `motion`: the Motion feature is on in it.
+    /// alone; `automation`: the Automation feature is on (a row's menu offers "Hide from Agents");
+    /// `motion`: the Motion feature is on.
     static func apply(
         _ values: [String: JSONValue], to look: WindowUI.WindowLook, changed: (String...) -> Bool, keepsStatusBar: Bool, automation: Bool, motion: Bool
     ) {

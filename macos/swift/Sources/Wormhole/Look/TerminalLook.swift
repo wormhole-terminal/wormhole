@@ -30,11 +30,10 @@ final class TerminalLook {
     private let terminals: () -> [TerminalViews]
     private let themes: ThemeStore
     /// Each terminal's view tells the engine the colours it is drawn in (`MetalTerminalView.setPalette`); the engine also
-    /// keeps one palette per profile for a terminal no view has dressed yet, which this look tells for the profile it is
-    /// (asked each time: the app's own look is the shown profile's, whichever that is now).
-    private let engineProfile: () -> String?
+    /// keeps a palette for a terminal no view has dressed yet, under the id the core's store has (`WindowsHost.profile`).
+    private let engineProfile: String
 
-    init(terminals: @escaping () -> [TerminalViews], themes: ThemeStore = .shared, engineProfile: @escaping () -> String?) {
+    init(terminals: @escaping () -> [TerminalViews], themes: ThemeStore = .shared, engineProfile: String) {
         self.terminals = terminals
         self.themes = themes
         self.engineProfile = engineProfile
@@ -75,10 +74,6 @@ final class TerminalLook {
         })
     }
 
-    /// The theme's colours as they are now, without waiting for `followTheme`'s next turn: a profile switch moved the theme
-    /// and is about to dress windows in this look (the next turn then finds nothing new).
-    func followThemeNow() { take(themes.tokens) }
-
     private func take(_ tokens: ThemeTokens) {
         let glow = NSColor(tokens.agentAttention), radius = CGFloat(tokens.metrics.radiusLg)
         if glow != bellColor || radius != bellRadius {
@@ -96,12 +91,10 @@ final class TerminalLook {
         shareEngineColours()
     }
 
-    /// What a terminal of this look's profile starts with, and has until a view dresses it (the views above told the engine
-    /// their own). Told again when the shown profile changed: the colours may stay while the profile they are for does not.
-    /// From the theme as it is now, not the palette last followed: right after a switch that is still the profile left's.
-    func shareEngineColours() {
+    /// What a terminal starts with, and has until a view dresses it (the views above told the engine their own).
+    private func shareEngineColours() {
         #if WITH_UNIFFI
-            if palette != nil, let profile = engineProfile() { EngineColors.share(PaletteMaker.palette(for: themes.tokens), profile: profile) }
+            if let palette { EngineColors.share(palette, profile: engineProfile) }
         #endif
     }
 

@@ -50,7 +50,7 @@ public struct SettingsView: View {
         .onKeyPress(keys: ["f"], phases: .down) { unlockFlags($0) }
         // Locking the feature flags while their page is open takes the page away with its row.
         .onChange(of: model.navSections.map(\.id)) { _, ids in
-            if !ids.contains(model.selection), model.selection != "profile", model.selection != SettingsModel.changedID,
+            if !ids.contains(model.selection), model.selection != SettingsModel.startID, model.selection != SettingsModel.changedID,
                 !(model.selection == SettingsModel.componentsID && model.showsComponents), let first = ids.first {
                 model.show(first)
             }
@@ -58,7 +58,6 @@ public struct SettingsView: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(SettingsText.settings)
         .motion(Motion.selection, value: model.selection)
-        .sheet(isPresented: $model.showsNewProfile) { NewProfileSheet(model: model) }
     }
 
     @ViewBuilder private var page: some View {

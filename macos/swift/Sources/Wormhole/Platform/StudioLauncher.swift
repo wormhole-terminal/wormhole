@@ -19,8 +19,8 @@ import WindowUI
 @MainActor
 final class StudioLauncher {
     private let controller = StudioWindowController()
-    /// The themes folder of the profile Wormhole is in, asked each time the Studio opens (a profile switch moves it): what the
-    /// live theme reads its user themes from (`ThemeStore.themesDirectory`), else the data folder's own.
+    /// The themes folder, asked when the Studio opens: what the live theme reads its user themes from
+    /// (`ThemeStore.themesDirectory`), else the data folder's own.
     private let themesFolder: @MainActor () -> URL
 
     init(dataDirectory: URL, themesFolder: (@MainActor () -> URL)? = nil, keyChanged: @escaping @MainActor () -> Void = {}) {
@@ -55,15 +55,9 @@ final class StudioLauncher {
         #if WITH_UNIFFI
             let themes = themesFolder()
             try? FileManager.default.createDirectory(at: themes, withIntermediateDirectories: true)
-            // The folder is asked again at every call, so a profile switch moves an open Studio to the new profile's themes.
-            // Every caller asks from the main thread today; one from elsewhere waits for the main thread instead of trapping.
-            let live: @Sendable () -> URL = { [themesFolder] in
-                if Thread.isMainThread { return MainActor.assumeIsolated { themesFolder() } }
-                return DispatchQueue.main.sync { MainActor.assumeIsolated { themesFolder() } }
-            }
             let environment = StudioEnvironment(
-                resolver: FfiThemeResolver(), folder: FfiThemeFolder(folder: live), knowledge: GalleryKnowledge(uses: FfiTokenUses.all()),
-                files: FfiStudioFiles(folder: live),
+                resolver: FfiThemeResolver(), folder: FfiThemeFolder(directory: themes), knowledge: GalleryKnowledge(uses: FfiTokenUses.all()),
+                files: FfiStudioFiles(directory: themes),
                 exportFolder: ExportFolder(
                     recall: { studioExportDir().map { URL(fileURLWithPath: $0) } },
                     remember: { studioRememberExportDir(dir: $0.path) }))

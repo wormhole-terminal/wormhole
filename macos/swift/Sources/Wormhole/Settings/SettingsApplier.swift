@@ -1,8 +1,7 @@
 // Carries what Settings holds into the live window, as it changes (a control, a hand edit of `config.json`, another
 // window): the theme, how the window itself looks, the terminals' fonts, the sidebar's list, the title row and where the
 // terminals are shown. Each key is applied only when its value moved, so a control of the control folder that set a look
-// by hand is not undone by an unrelated setting. These are the settings of the profile Wormhole is in, and they reach its
-// windows only: a window of another profile follows its own (`ProfileLook`), with the same rules (`LookSettings`, `HubSettings`).
+// by hand is not undone by an unrelated setting. The rules are `LookSettings`' and `HubSettings`'.
 
 import DesignSystem
 import FileIconTheme
@@ -28,6 +27,8 @@ final class SettingsApplier {
     private var observation: SettingsObservation?
     private var applied: [String: JSONValue] = [:]
     private var appliedFolder = FontFolderState()
+    /// The features off and the flags on at the last look: the windows and the menus are told only when they moved.
+    private var appliedFeatures: [Set<String>] = []
 
     init(app: AppController, model: SettingsModel) {
         self.app = app
@@ -88,20 +89,25 @@ final class SettingsApplier {
             "changes_tree", "group_untracked", "diff_split", "diff_wrap", "tab_width", "size_units", "worktree_base",
             "worktree_clone_build_folders")
         {
-            PanelSettings.apply(values, to: ownHubs)
+            PanelSettings.apply(values, to: hubs)
         }
         if changed("update_channel") { app.updateFollower?.use(channel: values["update_channel"]?.string == "unstable" ? .preview : .stable) }
         if changed("auto_update"), app.aux.hasUpdater {
             app.aux.updateBackend().apply(autoUpdate: values["auto_update"]?.bool ?? true)
         }
         if changed("sidebar_changes_remember") { app.windowsHost.backend.keepChanges(values["sidebar_changes_remember"]?.bool ?? true) }
-        if changed("title_row") { HubSettings.applyTitleRow(values, zen: app.look.zen, to: ownHubs) }
-        if changed("open_in") { HubSettings.applyOpenIn(values, to: ownHubs) }
-        if changed("sidebar_numbers", "sidebar_changes_plain", "sidebar_changes_shared") { HubSettings.applySidebarRules(values, to: ownHubs) }
+        if changed("title_row") { HubSettings.applyTitleRow(values, zen: app.look.zen, to: hubs) }
+        if changed("open_in") { HubSettings.applyOpenIn(values, to: hubs) }
+        if changed("sidebar_numbers", "sidebar_changes_plain", "sidebar_changes_shared") { HubSettings.applySidebarRules(values, to: hubs) }
+        // The file was read again: the feature switches and flags may have moved with it, whatever the values say.
+        let features = [app.featuresOff, app.flagsOn]
+        if features != appliedFeatures {
+            appliedFeatures = features
+            app.featuresMoved()
+        }
     }
 
-    /// The windows in sight that are in the profile these settings are of.
-    private var ownHubs: [WindowHub] { app.ownSessions.filter { !$0.parked }.map(\.hub) }
+    private var hubs: [WindowHub] { app.sessions.map(\.hub) }
 
     /// The file icon theme in force: the setting, or the bundled one while the Icon themes flag is off (core's rule); "None"
     /// draws the system's symbols. Without the core the bundled theme stays.
@@ -116,10 +122,10 @@ final class SettingsApplier {
     /// A window made after the settings were applied takes what they said.
     func dress(_ session: WindowSession) {
         HubSettings.dress(session.hub, model.backend.values, zen: app.look.zen)
-        HubSettings.applyFeatures(off: app.featuresOff(session), to: session.hub)
+        HubSettings.applyFeatures(off: app.featuresOff, to: session.hub)
         PanelSettings.link(session.hub, to: model)
     }
 
     /// Zen mode started or ended: each window's row is the preset's, or the person's own again.
-    func applyZen() { HubSettings.applyTitleRow(model.backend.values, zen: app.look.zen, to: ownHubs) }
+    func applyZen() { HubSettings.applyTitleRow(model.backend.values, zen: app.look.zen, to: hubs) }
 }

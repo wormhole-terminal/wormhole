@@ -23,9 +23,8 @@ public struct PaletteView: View {
     @State var hovered: String?
     /// The actions as the window offered them when the palette opened (the core's list for this window).
     @State var actions: ActionList
-    /// The profiles when it opened, and what the settings index found for the query typed: both are looked up once, not on
-    /// every redraw (hovering a row redraws the palette).
-    @State var profiles: [PaletteProfile]
+    /// What the settings index found for the query typed: looked up once, not on every redraw (hovering a row redraws the
+    /// palette).
     @State var hits: [PaletteSetting] = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -46,7 +45,6 @@ public struct PaletteView: View {
         self.dismiss = dismiss
         self.sources = sources
         _actions = State(initialValue: sources.actions())
-        _profiles = State(initialValue: sources.profiles())
         self.startsPresented = startsPresented
         let (scope, rest) = PaletteScope.parse(query)
         _scope = State(initialValue: scope)
@@ -61,7 +59,7 @@ public struct PaletteView: View {
     func rows(now: Date) -> [PaletteRow] {
         let recent = RecentStore.shared.ids
         let commands = CommandCatalog.commands(
-            for: state, sources: sources, actions: actions, profiles: profiles, hits: hits, scope: scope, query: text, recent: recent, now: now)
+            for: state, sources: sources, actions: actions, hits: hits, scope: scope, query: text, recent: recent, now: now)
         return PaletteRows.rows(
             scope: scope, query: text, commands: commands, recent: recent, suggested: actions.suggested)
     }

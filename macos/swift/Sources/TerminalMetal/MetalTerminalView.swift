@@ -169,8 +169,8 @@ public final class MetalTerminalView: NSView {
     private var metalLayer: CAMetalLayer? { layer as? CAMetalLayer }
 
     /// A new theme's colours: the renderer's palette, and the scroll bar drawn for the new background. The engine hears
-    /// them too, so a program that asks (OSC 4, 10, 11, 12) is answered with the colours this terminal is drawn in,
-    /// whichever profile its window is in (`share_palette` in the GPUI app's terminal view).
+    /// them too, so a program that asks (OSC 4, 10, 11, 12) is answered with the colours this terminal is drawn in
+    /// (`share_palette` in the GPUI app's terminal view).
     public func setPalette(_ palette: TerminalPalette) {
         renderer.setPalette(palette)
         source.setEngineColors(palette.engineSlots)

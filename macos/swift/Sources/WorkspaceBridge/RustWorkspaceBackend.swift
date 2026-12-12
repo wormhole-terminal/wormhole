@@ -15,8 +15,6 @@ public struct WorkspaceSetup: Sendable {
     /// the terminal was opened with, a trusted project's, `default_shell`, else the login shell as a login shell).
     public var program: String?
     public var arguments: [String]
-    /// The profile the window's terminals start in (its settings and environment); nil: the one Wormhole is in.
-    public var profile: String?
     public var home: String?
     /// ⌘1…⌘9 count along the list as shown (`true`), or stay with their terminal.
     public var numbersFollowList: Bool
@@ -27,11 +25,11 @@ public struct WorkspaceSetup: Sendable {
     public var paneHeaderHeight: Double = 34
 
     public init(
-        program: String? = nil, arguments: [String] = [], profile: String? = nil, home: String? = HomeFolder.path,
+        program: String? = nil, arguments: [String] = [], home: String? = HomeFolder.path,
         numbersFollowList: Bool = false, hosting: HostingSetup? = nil
     ) {
         (self.program, self.arguments, self.home, self.numbersFollowList) = (program, arguments, home, numbersFollowList)
-        (self.profile, self.hosting) = (profile, hosting)
+        self.hosting = hosting
     }
 }
 
@@ -75,7 +73,7 @@ public final class RustWorkspaceBackend: WorkspaceBackend, AgentHookSink {
         }
         let wake = WakeRelay()
         // No start folder of the workspace's own: a terminal with no selected one to take a folder from is asked for none, so
-        // its profile's start folder applies, and the home without one (core `apply_profile`, `launch`), as in the GPUI app.
+        // the start folder of Settings applies, and the home without one (core `apply_profile`, `launch`), as in the GPUI app.
         let config = WorkspaceConfig(
             home: setup.home, numbersFollowList: setup.numbersFollowList, startFolder: nil,
             paneHeaderHeight: Float(setup.paneHeaderHeight))

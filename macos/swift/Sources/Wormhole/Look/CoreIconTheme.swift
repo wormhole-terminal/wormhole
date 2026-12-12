@@ -1,5 +1,5 @@
 // The file icon theme in force, answered by the core's lookup (`theme::icon_theme`: Zed's format, the bundled Wormhole
-// Icons or a family of the profile's `icon-themes` folder, light and dark, the case-insensitive fallback, folders by name).
+// Icons or a family of the `icon-themes` folder, light and dark, the case-insensitive fallback, folders by name).
 // The core says where an SVG is: a user theme's file, or the bundled theme's key, which is in this app's resources. Each name
 // is asked once; a list of a few hundred rows asks for the same few icons on every draw.
 

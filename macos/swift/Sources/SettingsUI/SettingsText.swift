@@ -32,7 +32,6 @@ enum SettingsText {
     }
     static var rescanPath: String { Words.text("settings-window-rescan-path", fallback: "Rescan PATH") }
     static var scanAgain: String { Words.text("settings-import-scan-again", fallback: "Scan again") }
-    static var newProfile: String { Words.text("settings-window-new-profile", fallback: "New profile…") }
     static var notSet: String { Words.text("settings-row-not-set", fallback: "Not set") }
     static var noneSet: String { Words.text("settings-row-none", fallback: "None") }
     static var notBuilt: String { Words.text("settings-panel-not-built", fallback: "Not in this build yet") }
@@ -54,23 +53,6 @@ enum SettingsText {
             "settings-agents-access-caps-note",
             fallback: "Closing a terminal always asks. A program uses the terminals it opened and the one it runs in; for any other it asks you first.")
     }
-    static var deleteProfile: String { Words.text("settings-profile-delete-profile", fallback: "Delete profile…") }
-    static var deleteProfileTitle: String { Words.text("settings-profile-delete", fallback: "Delete profile") }
-    static var cancel: String { Words.text("settings-profile-cancel", fallback: "Cancel") }
-    static var delete: String { Words.text("settings-profile-delete-button", fallback: "Delete") }
-    static var newProfileTitle: String { Words.text("settings-profile-new-profile", fallback: "New profile") }
-    static var profileName: String { Words.text("settings-profile-name-field", fallback: "Name") }
-    static var startFrom: String { Words.text("settings-profile-start-from", fallback: "Start from") }
-    static var wormholeDefaults: String {
-        Words.text("settings-profile-wormholes-defaults", fallback: "Wormhole’s defaults")
-    }
-    static var giveAName: String { Words.text("settings-profile-give-the-profile-a-name", fallback: "Give the profile a name") }
-    static var loginsNeverCopied: String {
-        Words.text(
-            "settings-profile-logins-never-copied",
-            fallback: "Agent logins are never copied: the new profile signs in on its own.")
-    }
-    static var create: String { Words.text("settings-profile-create", fallback: "Create") }
     static var preview: String { Words.text("settings-window-preview", fallback: "Preview") }
     static var previewTag: String { Words.text("settings-nav-preview", fallback: "Preview") }
     static var reset: String { Words.text("settings-row-reset", fallback: "Reset to default") }
@@ -103,7 +85,6 @@ enum SettingsText {
         Words.text("settings-row-recorder-prompt", fallback: "Press the shortcut…")
     }
     static var recorderNone: String { Words.text("settings-row-recorder-none", fallback: "Not set") }
-    static var profileDefault: String { Words.text("settings-nav-profile-default", fallback: "Default") }
     static func previewLabel(_ scene: String) -> String {
         Words.text(
             "settings-window-preview-label", ["scene": .text(scene)], fallback: "Preview of \(scene) with your current settings")

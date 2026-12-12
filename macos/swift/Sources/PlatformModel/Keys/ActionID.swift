@@ -28,8 +28,6 @@ public struct ActionID: Hashable, Sendable, Codable, RawRepresentable, Expressib
     public static let goToWaiting: ActionID = "goToWaiting"
     public static let undo: ActionID = "undo"
     public static let redo: ActionID = "redo"
-    public static let newProfile: ActionID = "newProfile"
-    public static let manageProfiles: ActionID = "manageProfiles"
     public static let newTerminal: ActionID = "newTerminal"
     public static let newWindow: ActionID = "newWindow"
     public static let openFolder: ActionID = "openFolder"

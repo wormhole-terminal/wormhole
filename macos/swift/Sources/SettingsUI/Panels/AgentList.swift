@@ -55,7 +55,7 @@ struct AgentList: View {
             if let note = agent.note {
                 Text(note).textRole(.caption).foregroundStyle(tokens.textMuted).padding(.leading, Metric.tile + Space._3)
             }
-            // Each profile's own login of this agent: a second place for the hooks, with its own button.
+            // A second login of this agent (Settings' agent logins): another place for the hooks, with its own button.
             ForEach(logins.filter { $0.agent == agent.id }) { login in loginRow(login) }
         }
         .padding(.vertical, Space._2)

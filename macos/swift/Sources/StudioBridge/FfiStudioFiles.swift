@@ -1,18 +1,14 @@
 // `StudioFiles` over the core: every rule about a theme file (its format and versions, a copy's base, ids, a pair, an
-// update) is `wormhole-core`'s, asked through `studio_files.rs` with the profile's themes folder.
+// update) is `wormhole-core`'s, asked through `studio_files.rs` with the themes folder.
 
 import Foundation
 import StudioModel
 import WormholeBindings
 
 public struct FfiStudioFiles: StudioFiles {
-    /// The themes folder, asked at each call: an open Studio follows a profile switch.
-    let folder: @Sendable () -> URL
-    var directory: String { folder().path }
+    let directory: String
 
-    public init(directory: URL) { folder = { directory } }
-
-    public init(folder: @escaping @Sendable () -> URL) { self.folder = folder }
+    public init(directory: URL) { self.directory = directory.path }
 
     public func read(_ text: String) throws -> StudioFileRead {
         let read = try studioRead(text: text)
@@ -25,7 +21,7 @@ public struct FfiStudioFiles: StudioFiles {
 
     public func copyTheme(from: String, name: String) -> String? { studioCopyTheme(themesDir: directory, from: from, name: name) }
 
-    /// A file of the person's keeps its own id, looked up in the folder that holds it (a draft open across a profile switch).
+    /// A file of the person's keeps its own id, looked up in the folder that holds it.
     public func newID(name: String, itself: URL?) -> String {
         studioNewId(themesDir: itself?.deletingLastPathComponent().path ?? directory, name: name, itself: itself?.path)
     }

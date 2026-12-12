@@ -83,7 +83,7 @@ import Testing
         now = after(3)
         center.wake()
         #expect(center.shown == nil)
-        center.post(.warned(.dataFolder))
+        center.post(.warned(.moveToApplications))
         #expect(center.isClickable)
         center.dismiss()
         #expect(center.leaving, "the × closes a warning for good")
@@ -112,9 +112,9 @@ import Testing
         center.chipOn = { false }
         center.onBar = { told.append(($0, $1)) }
         center.post(.copied(.programCharacters(5)))
-        center.post(.warned(.dataFolder), detail: "why")
+        center.post(.warned(.hostFallback), detail: "why")
         #expect(center.shown == nil)
-        #expect(told.map(\.0) == [.copied(.programCharacters(5)), .warned(.dataFolder)])
+        #expect(told.map(\.0) == [.copied(.programCharacters(5)), .warned(.hostFallback)])
         #expect(told.last?.1 == "why")
     }
 }

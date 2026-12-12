@@ -3,7 +3,6 @@
 // (`StatusSummary`, `StatusBarDetail`). Nothing here decides. The shape is `DesignSystem.Readout`'s:
 //
 //     status-items detail="words" width="1600" shown
-//     profile "Work"
 //     attention 7 "api" words="needs input · 2m" tooltip="api, then web · go to the first (⌃⌘↓)" spoken="…"
 //     count working 2 first="4" words="2 working" spoken="2 terminals working"
 //     state "working · 4m"
@@ -29,7 +28,6 @@ extension WindowHub {
             Readout.line(
                 "status-items", pairs: [("detail", "\(detail)"), ("width", String(Int(width)))], flags: [look.statusBar ? "shown" : "hidden"])
         ]
-        if let profile = actions.windowProfile?(), detail.words { lines.append(Readout.line("profile", quoted: [profile.name])) }
         if let waiting = summary.attention {
             let prefix = detail.words ? Words.text("window-state-needs-input", fallback: "needs input") : ""
             let words = waiting.since.flatMap { store.waited(since: $0) }.map { (prefix.isEmpty ? "" : prefix + " · ") + $0.words } ?? prefix

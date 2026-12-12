@@ -23,10 +23,6 @@ extension AppController {
             // The log of HEAD of the selected terminal's folder, read through the core when the palette opens (`load_commits`), not the
             // History tab's model (which follows the tab's revision and path filter).
             commits: { commits.commits },
-            profiles: { [weak self, weak session] in
-                guard let self, let session else { return [] }
-                return self.profileList(for: session)().map { PaletteProfile(name: $0.name, isShown: $0.current, isHere: $0.here) }
-            },
             perform: { [weak self] in self?.router.run(ActionID(rawValue: $0)) },
             reveal: { [weak self, weak session] target in
                 switch target {
@@ -36,15 +32,6 @@ extension AppController {
                 case .setting(let id):
                     self?.showSettings()
                     self?.settingsModel.reveal(id)
-                case .profile(let command, let index):
-                    // The menus' own commands by index: the router carries them out.
-                    let menu: MenuCommand =
-                        switch command {
-                        case .switchTo: .switchProfile(index)
-                        case .openWindowIn: .openInProfile(index)
-                        case .moveWindowTo: .moveToProfile(index)
-                        }
-                    self?.router.dispatch(menu)
                 case .commit(let sha):
                     session?.hub.send(.showPanelTab(.history))
                     // Also a commit the loaded log does not list (a filtered log, another branch): History goes to it.
@@ -75,7 +62,7 @@ extension AppController {
             opened: { [weak self, weak session] in
                 guard let self, let session else { return }
                 // With History off there is nowhere to show a commit.
-                guard !self.featuresOff(session).contains("history") else { return commits.load(from: nil, folder: nil) }
+                guard !self.featuresOff.contains("history") else { return commits.load(from: nil, folder: nil) }
                 let selected = session.hub.state.selected
                 let folder = session.hub.state.terminals.first { $0.id == selected }?.folder.map { HomeFolder.expanding($0) }
                 commits.load(from: session.panelBackends.git, folder: folder)

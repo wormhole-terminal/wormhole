@@ -38,11 +38,6 @@ extension RustWorkspaceBackend {
     /// The persistent terminals' object while Settings has them on.
     var hosting: HostedSessions? { hosted.flatMap { $0.enabled ? $0 : nil } }
 
-    /// The window moved to profile `id`: the rows of the terminals it starts from now on, and of those it runs, are kept there.
-    public func followProfile(_ id: String) {
-        do { try hosted?.desk.followProfile(profile: id) } catch { FileHandle.standardError.write(Data("persistent terminals: \(error)\n".utf8)) }  // text: a diagnostic written to stderr
-    }
-
     /// Begin starting or attaching terminal `id` off the main actor; `connected` takes the result.
     func connect(_ id: TerminalID, _ what: HostedStart, attach host: String?, relay: TerminalRelay, desk: HostedTerminals) {
         relays[id] = relay
@@ -174,7 +169,7 @@ extension RustWorkspaceBackend {
         }
     }
 
-    /// "Restore terminal text after restart" went off: the profile's saved texts go; it, Persistent terminals or Restore
+    /// "Restore terminal text after restart" went off: the saved texts go; it, Persistent terminals or Restore
     /// after restart went off: the hosts stop writing checkpoints and what they wrote goes. Nothing while they are on.
     public func settingsChanged() {
         _ = core.eraseSavedTextIfOff()
@@ -247,14 +242,12 @@ extension RustWorkspaceBackend {
 
     /// What terminal `id` starts with: the core's facts (the shell it was opened with, the profile, the text it showed when
     /// the app last quit), the setup's program, the folder and the size until its view fits it.
-    /// The profile is the one the window is in now (the core's `facts`, which a move to another profile changes), the setup's
-    /// only where the core knows none: a moved window's new terminal never starts under the profile it left.
     func request(_ id: TerminalID, in folder: String?, old: String? = nil, text: String? = nil) -> HostedStart {
         let size = Self.startSize
         let facts = core.launchFacts(id: Int64(id))
         return HostedStart(
             tab: Int64(id), shell: facts.shell, program: setup.program, args: setup.program == nil ? [] : setup.arguments, cwd: folder,
             cols: UInt16(size.cols), rows: UInt16(size.rows), cellWidth: size.cellWidth, cellHeight: size.cellHeight,
-            oldHost: old, savedText: text ?? facts.savedText, profile: facts.profile ?? setup.profile)
+            oldHost: old, savedText: text ?? facts.savedText, profile: facts.profile)
     }
 }

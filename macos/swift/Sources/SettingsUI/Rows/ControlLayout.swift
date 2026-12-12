@@ -15,7 +15,7 @@ enum ControlLayout {
 
 extension ControlSpec {
     /// Row panels whose control runs over more than one line.
-    private static let tallPanels: Set<String> = ["profile-name", "profile-start", "profile-env", "profile-logins"]
+    private static let tallPanels: Set<String> = ["profile-start", "profile-env", "profile-logins"]
 
     var layout: ControlLayout {
         switch self {

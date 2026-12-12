@@ -24,19 +24,6 @@ final class RecordMappingTests: XCTestCase {
         XCTAssertEqual(agent(onPath: true, .unreadable(reason: "bad json")).detail, "detail · bad json")
     }
 
-    func testTheProfileRecordIsTheActiveOnesWithHomeForAnEmptyStart() {
-        let row = { (id: String, active: Bool, start: String) in
-            SettingsProfileRow(
-                id: id, name: id.capitalized, isDefault: id == "default", isActive: active, startDir: start, gitName: "Ada",
-                gitEmail: "ada@example.com", color: "blue")
-        }
-        let profile = RecordMapping.profile([row("default", false, ""), row("work", true, "~/work")])
-        XCTAssertEqual(profile?.name, "Work")
-        XCTAssertEqual(profile?.startFolder, "~/work")
-        XCTAssertEqual(RecordMapping.profile([row("default", true, "")])?.startFolder, "~")
-        XCTAssertNil(RecordMapping.profile([]))
-    }
-
     func testAnImportRowKeepsItsWords() {
         let record = RecordMapping.imported(
             SettingsImportRow(id: "ghostty", app: "Ghostty", summary: "13 settings", settings: 13, skipped: 2, files: []))

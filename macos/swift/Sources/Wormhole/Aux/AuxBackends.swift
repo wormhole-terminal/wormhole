@@ -34,7 +34,7 @@ struct AuxBackends {
                     // look, so a terminal attached or ended later shows the right standing.
                     return try AuxBridge.makeHostsBackend { [weak app] in
                         guard let app else { return ([], false) }
-                        return (app.hostAttachments(), app.profileFlags.on(profile: app.windowsHost.profile).contains("persistent_terminals"))
+                        return (app.hostAttachments(), app.flagsOn.contains("persistent_terminals"))
                     }
                 } catch { fallback("session hosts", error) } // text: names the part in a stderr line
             }

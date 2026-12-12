@@ -1,4 +1,4 @@
-// The Profile page's fields, the Import page's review and the update header, over core: each is one FFI call whose
+// The first page's fields, the Import page's review and the update header, over core: each is one FFI call whose
 // rules and words are core's (`ProfileList::edit`, `import::scan_one` and `apply`, `counted_user_agent`).
 
 import CoreText
@@ -25,7 +25,7 @@ extension RustSettingsHost {
 
     public func saveProfile(_ form: ProfileForm) -> String? {
         do {
-            if try settingsProfileSave(form: RecordMapping.record(form)) { refreshProfile() }
+            _ = try settingsProfileSave(form: RecordMapping.record(form))
             return nil
         } catch {
             return SettingsFailure.sentence(error)
@@ -66,8 +66,6 @@ extension RustSettingsHost {
 
     public func changedSummary(count: Int) -> String { settingsChangedSummaryLine(count: UInt32(count)) }
 
-    public func profilesProblem() -> String? { settingsProfilesProblem() }
-
     public func importSelectedLine(selected: Int, total: Int) -> String {
         settingsImportSelectedLine(selected: UInt32(selected), total: UInt32(total))
     }
@@ -88,8 +86,7 @@ extension RecordMapping {
         ProfileForm(
             id: row.id, name: row.name, avatar: row.avatar, color: row.color, startDir: row.startDir, folders: row.folders,
             env: row.env, gitName: row.gitName, gitEmail: row.gitEmail,
-            logins: row.logins.map { ProfileForm.Login(agent: $0.agent, name: $0.name, placeholder: $0.placeholder, dir: $0.dir) },
-            startCaption: row.startCaption)
+            logins: row.logins.map { ProfileForm.Login(agent: $0.agent, name: $0.name, placeholder: $0.placeholder, dir: $0.dir) })
     }
 
     static func record(_ form: ProfileForm) -> SettingsProfileForm {
@@ -97,7 +94,8 @@ extension RecordMapping {
             id: form.id, name: form.name, avatar: form.avatar, color: form.color, startDir: form.startDir,
             folders: form.folders, env: form.env, gitName: form.gitName, gitEmail: form.gitEmail,
             logins: form.logins.map { SettingsLoginField(agent: $0.agent, name: $0.name, placeholder: $0.placeholder, dir: $0.dir) },
-            startCaption: form.startCaption)
+            // The caption is the core's to say, not to be told.
+            startCaption: "")
     }
 
     static func review(_ row: SettingsImportReview) -> ImportReview {

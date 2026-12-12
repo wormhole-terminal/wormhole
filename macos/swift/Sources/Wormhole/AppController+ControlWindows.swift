@@ -17,13 +17,6 @@ extension AppController {
         case "sessions":
             reply(sessionLines())
             return true
-        case "profile-new":
-            reply("profile-new \(argument) \(settingsModel.host.makeProfile(name: argument, copyOf: nil) ?? "ok")")
-            return true
-        case "profile-switch":
-            switchProfile(to: argument)
-            reply("profile-switch \(argument) now=\(windowsHost.profile) shown=\(shown.map(\.id)) parked=\(sessions.filter(\.parked).map(\.id))")
-            return true
         case "use-window":
             guard let id = numbers.first, let session = sessions.first(where: { $0.id == id }) else {
                 reply("error: use-window needs the id of a window (see sessions)")
@@ -61,15 +54,6 @@ extension AppController {
             } else if numbers.count == 5 {
                 WindowFrames.place(WindowFrame(x: Double(numbers[1]), y: Double(numbers[2]), width: Double(numbers[3]), height: Double(numbers[4]), display: WindowFrames.displays().first?.id), on: window)
             }
-        case "profile-menu":
-            // The Profile menu's "Open Window in" / "Move Window to" by the row's place in the list: `profile-menu open 1`.
-            guard let index = numbers.first, let kind = argument.split(separator: " ").first else {
-                reply("error: profile-menu open|move INDEX")
-                return true
-            }
-            router.dispatch(kind == "open" ? .openInProfile(index) : .moveToProfile(index))
-            reply("profile-menu \(argument)")
-            return true
         case "tear-off":
             // As the sidebar's gesture lets a terminal go: `tear-off ID X Y` at the window's own space (the front window's),
             // `tear-off-at ID X Y` at the primary display's (from its top left, y down) with nothing covering it.
@@ -128,8 +112,7 @@ extension AppController {
             let hosts = session.hub.state.live.map { id in
                 "\(id):\(store.hosting(of: id).map { String(describing: $0) } ?? "off")\(store.hostProblem(of: id).map { " problem=\($0)" } ?? "")"
             }.joined(separator: ", ")
-            // `visible` is "in sight" as `cmd<n>` counts it (not parked), so a number read from these lines is the file's.
-            return "window=\(session.id) profile=\(session.windows.profile) visible=\(!session.parked) front=\(session === front) terminals=[\(ids)] selected=\(session.hub.state.selected.map(String.init) ?? "none") frame=\(frame) hosting=[\(hosts)]"
+            return "window=\(session.id) front=\(session === front) terminals=[\(ids)] selected=\(session.hub.state.selected.map(String.init) ?? "none") frame=\(frame) hosting=[\(hosts)]"
         }.joined(separator: "\n")
     }
 

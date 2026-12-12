@@ -1,6 +1,6 @@
 // `SettingsHost` over core's lists and the platform's closures. Core answers what it can headlessly (the shell and
-// icon theme selects, the folders, resetting everything, the agents' hooks, the terminals to import from, the
-// profiles); what only the app can do (the default terminal, notifications, the update check, the installed apps,
+// icon theme selects, the folders, resetting everything, the agents' hooks, the terminals to import
+// from); what only the app can do (the default terminal, notifications, the update check, the installed apps,
 // system fonts) stays a closure the app passes in. The records are read off the main thread and kept: a page asks for
 // them on every draw, and reading them stats every PATH entry and parses other terminals' files.
 
@@ -16,7 +16,7 @@ public final class RustSettingsHost: SettingsHost {
     /// What only the app can do.
     public struct Platform {
         /// A button core does not answer: the default terminal, notification permission and test, the update check,
-        /// the tips, the new-profile form, developer tools.
+        /// the tips, developer tools.
         public var perform: @MainActor (SettingsAction) -> Void = { _ in }
         /// The bundled font's files (JetBrains Mono's four), so its name draws in its own face; none if the app has no folder.
         public var bundledFonts: @MainActor () -> [URL] = { [] }
@@ -35,11 +35,6 @@ public final class RustSettingsHost: SettingsHost {
         public var setApprovalCapability: @MainActor (_ number: UInt64, _ stored: Bool, _ capability: AccessCapability, _ on: Bool) -> Void = { _, _, _, _ in }
         /// Asked before a Probe that needs it is approved (Touch ID, or the password); nil: no Extensions page.
         public var owner: @MainActor () -> (any OwnerAuthenticator)? = { nil }
-        /// A profile was made: Wormhole goes into it, as the GPUI app's Create does (`switch_to`).
-        public var profileCreated: @MainActor (String) -> Void = { _ in }
-        /// A profile is about to be deleted: Wormhole leaves it when it is in it and its windows end with their terminals, so
-        /// its folder and databases are under nothing open when core removes them.
-        public var willDeleteProfile: @MainActor (String) -> Void = { _ in }
         public init() {}
     }
 
@@ -64,15 +59,11 @@ public final class RustSettingsHost: SettingsHost {
         } else {
             probes = nil
         }
-        let profile = RecordMapping.profile((try? settingsProfiles()) ?? [])
-        records = PanelRecords(
-            agents: [], imports: [],
-            profile: profile ?? ProfileRecord(name: "", startFolder: "~", gitName: "", gitEmail: ""))
+        records = PanelRecords(agents: [], imports: [])
         records.agentsRead = false
         refreshAgents()
         refreshSkills()
         refreshImports()
-        refreshProfiles()
         refreshCommandLine()
     }
 
@@ -106,7 +97,6 @@ public final class RustSettingsHost: SettingsHost {
         refreshTips()
         refreshAgents()
         refreshSkills()
-        refreshProfiles()
         refreshCommandLine()
         refreshApprovals()
     }
@@ -154,7 +144,7 @@ public final class RustSettingsHost: SettingsHost {
         }
     }
 
-    /// Reads the agents, their hooks and the profiles' logins again (after an install, a removal, Rescan PATH).
+    /// Reads the agents, their hooks and their second logins again (after an install, a removal, Rescan PATH).
     public func refreshAgents() {
         Task.detached {
             let rows = settingsAgentRows().map(RecordMapping.agent)
@@ -171,10 +161,5 @@ public final class RustSettingsHost: SettingsHost {
             let rows = settingsImportRows(home: home).map(RecordMapping.imported)
             await MainActor.run { (self.records.imports, self.records.scanningImports) = (rows, false) }
         }
-    }
-
-    /// Reads the profile record again, after a switch or an edit of the profile.
-    public func refreshProfile() {
-        if let profile = RecordMapping.profile((try? settingsProfiles()) ?? []) { records.profile = profile }
     }
 }

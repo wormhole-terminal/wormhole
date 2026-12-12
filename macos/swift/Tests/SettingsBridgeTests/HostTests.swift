@@ -56,34 +56,10 @@ final class HostTests: BridgeTestCase {
         XCTAssertEqual(ghostty.app, "Ghostty")
         XCTAssertTrue(ghostty.summary.hasSuffix("settings"), ghostty.summary)
     }
-
-    func testProfilesAreMadeSwitchedAndDeleted() throws {
-        let host = try makeKit().host
-        XCTAssertEqual(host.panelRecords().profile.name, "Default")
-        let id = try host.createProfile(name: "Work")
-        try host.switchProfile(to: id)
-        XCTAssertEqual(host.panelRecords().profile.name, "Work")
-        try host.switchProfile(to: "default")
-        try host.deleteProfile(id)
-        XCTAssertEqual(try host.profiles().count, 1)
-        XCTAssertThrowsError(try host.deleteProfile("default"))
-    }
 }
 
 @MainActor
 final class HostListsTests: BridgeTestCase {
-    func testAProfileIsMadeFromTheHostAndDeletedWithCoresRefusals() throws {
-        let host = try makeKit().host
-        XCTAssertNil(host.makeProfile(name: "Work", copyOf: nil))
-        let work = try XCTUnwrap(host.panelRecords().profiles.first { $0.name == "Work" })
-        XCTAssertTrue(work.deleteQuestion.contains("Work"), work.deleteQuestion)
-        XCTAssertTrue(work.copyLabel.contains("Work"), work.copyLabel)
-        XCTAssertNotNil(host.makeProfile(name: "  ", copyOf: nil), "a blank name is core's refusal, said in its words")
-        XCTAssertNotNil(host.removeProfile("default"), "Default cannot go")
-        XCTAssertNil(host.removeProfile(work.id))
-        XCTAssertFalse(host.panelRecords().profiles.contains { $0.name == "Work" })
-    }
-
     func testAnApprovalsRevokeGoesToTheApp() throws {
         var revoked: [(UInt64, Bool)] = []
         var platform = RustSettingsHost.Platform()

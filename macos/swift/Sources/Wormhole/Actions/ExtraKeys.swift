@@ -31,7 +31,7 @@ final class ExtraKeys {
             let spec = Self.spec(of: event)
         else { return false }
         guard let session = app.sessions.first(where: { $0.window === window })
-            ?? (window.canBecomeMain && !app.shown.isEmpty ? app.front : nil)
+            ?? (window.canBecomeMain && !app.sessions.isEmpty ? app.front : nil)
         else { return false }
         let keymap = Keymap.shared
         let inMenus = Self.menuActions(keymap.layout)
@@ -40,7 +40,7 @@ final class ExtraKeys {
         else { return false }
         // The first key of an action in a menu is that item's key equivalent: AppKit runs it, with its enabled state.
         if inMenus.contains(entry.id), entry.keys.first?.sameKey(spec) == true { return false }
-        // What the menus hide (its feature is off in this window's profile) or grey, a key does not run either.
+        // What the menus hide (its feature is off) or grey, a key does not run either.
         let state = app.menuState(for: session.hub)
         guard !state.hidden.contains(entry.id), !state.disabled.contains(entry.id) else { return false }
         app.router.run(entry.id)

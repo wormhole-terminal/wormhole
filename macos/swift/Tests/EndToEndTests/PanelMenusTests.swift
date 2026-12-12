@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// What the menus, the palette and the shortcut sheet offer (`menus`, `palette-rows`, `shortcut-rows`, `available`), as the
-/// features and flags of the window's profile decide, and the panel's tab keys.
+/// features and flags decide, and the panel's tab keys.
 extension EndToEnd {
     /// The `shown` of `shortcut-rows`' head line, `<shown> of <total>`.
     static func shownShortcuts(_ said: String) -> Int { Int(said.split(separator: " ").first ?? "") ?? -1 }

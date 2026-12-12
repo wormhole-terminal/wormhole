@@ -14,7 +14,9 @@ struct SettingsPage: View {
     var body: some View {
         // A section opened from a search keeps the matches marked until the search changes.
         let marks = Dictionary(model.hits.map { ($0.entry.id, $0) }, uniquingKeysWith: { first, _ in first })
-        PageScaffold(title: section.title, intro: section.intro, revealed: model.revealed, clearReveal: model.clearReveal, action: { HeaderAction(model: model, section: section.id) }) {
+        // The core's intro of the first page is about making profiles, which this app does not offer.
+        let intro = section.id == SettingsModel.startID ? "" : section.intro
+        PageScaffold(title: section.title, intro: intro, revealed: model.revealed, clearReveal: model.clearReveal, action: { HeaderAction(model: model, section: section.id) }) {
             ForEach(Array(PageBanner.of(section, model).enumerated()), id: \.offset) { _, banner in self.banner(banner) }
             if let scene = PreviewScene(section: section.id) { PreviewStrip(model: model, scene: scene) }
             ForEach(Array(section.groups.enumerated()), id: \.offset) { _, group in
@@ -39,7 +41,7 @@ struct SettingsPage: View {
             Banner(kind: banner.kind, text: banner.text) {
                 ActionButton(title: SettingsText.open, symbol: nil, frameId: "banner.open") { model.host.perform(.openConfig) }
             }
-        case .unreadable, .profiles, .records: Banner(kind: banner.kind, text: banner.text)
+        case .unreadable, .records: Banner(kind: banner.kind, text: banner.text)
         }
     }
 }

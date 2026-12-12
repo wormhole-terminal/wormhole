@@ -22,8 +22,7 @@ public enum QuitQuestion {
     /// What the question says. Said from the counts: what is kept goes on, and what runs inside the app ends,
     /// however the box is.
     public static func detail(
-        running: [StillRunning.Fact], programs: [String], otherProfiles: [(name: String, count: Int)] = [],
-        hostedRunning: Int = 0, localRunning: Int = 0
+        running: [StillRunning.Fact], programs: [String], hostedRunning: Int = 0, localRunning: Int = 0
     ) -> String {
         let head: String
         if hostedRunning == 0 {
@@ -33,8 +32,7 @@ public enum QuitQuestion {
         } else {
             head = AuxText.quitKeepsSome(kept: hostedRunning, ended: localRunning)
         }
-        let elsewhere = otherProfiles.map { " " + AuxText.quitOtherProfile(count: $0.count, profile: $0.name) }.joined()
-        return head + StillRunning.detail(running, programs: programs) + elsewhere
+        return head + StillRunning.detail(running, programs: programs)
     }
 
     /// The question, with the box when `ask` says so.

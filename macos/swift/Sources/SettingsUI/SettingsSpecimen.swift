@@ -32,7 +32,7 @@ public struct SettingsSpecimen: View {
         }
     }
 
-    /// Tall enough for the nav's profile row, Changed, and the pages under their headings.
+    /// Tall enough for the nav's first row, Changed, and the pages under their headings.
     private static let navHeight: CGFloat = 320
 
     /// The setting row in each of its states: default, changed, the reset arrow kept in view, a slider, a link and found

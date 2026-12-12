@@ -109,7 +109,7 @@ public enum PaletteRows {
             let members = commands.filter { $0.group == .actions && $0.section == section }
             return members.isEmpty ? [] : [.label(title: section.title, count: nil)] + results(members)
         }
-        return section(.terminal) + section(.view) + section(.app) + section(.profiles)
+        return section(.terminal) + section(.view) + section(.app)
     }
 
     /// A query, or a narrowed scope's whole list: every group that found something, in the palette's order,

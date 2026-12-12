@@ -2,9 +2,8 @@
 // the interface font (the theme's `ui_font_size`, 13 pt by default, in its `ui_font_family` or the system
 // font), so at the default they are 12 / 13 / 14 / 16 / 20. Line height is GPUI's own ratio unless a row fixes it (`NAME_LINE`, `META_LINE`).
 //
-// A view reads a role through the tokens of its window (`tokens.size(.caption)`, `tokens.font(.body)`, `.textRole(.body)`):
-// a window of another profile than the one Wormhole is in has that profile's interface font. The role's own `size` and
-// `font` read the app's store, for the windows that are the app's (Settings, the Studio).
+// A view reads a role through the tokens of its window (`tokens.size(.caption)`, `tokens.font(.body)`, `.textRole(.body)`).
+// The role's own `size` and `font` read the app's store, for the windows that are the app's (Settings, the Studio).
 
 import CoreText
 import SwiftUI
@@ -58,8 +57,7 @@ public enum TextRole: CaseIterable, Sendable {
 
     @MainActor func font(in metrics: ThemeMetrics, scale: CGFloat, weight: Font.Weight?, design: Font.Design?) -> Font {
         let size = size(in: metrics) * scale
-        // Font files are registered for the whole process, so the app's count stands for every window's (a profile's
-        // own fonts folder moves it too).
+        // Font files are registered for the whole process, so the app's count stands for every window's.
         _ = ThemeStore.shared.fontFiles
         if let family = metrics.uiFontFamily, family != Self.systemFont, let face = CTFont.face(of: family, size: size) {
             return Font(face).weight(weight ?? self.weight)

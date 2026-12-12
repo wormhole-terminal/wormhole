@@ -22,7 +22,7 @@ public enum ControlSpec: Sendable, Equatable {
     case link(section: String, label: String)
     case action(SettingsAction, label: String, icon: String)
     case info(String)
-    /// A block the page draws from records of its own (agents, imports, the profile).
+    /// A block the page draws from records of its own (agents, imports, the first page's fields).
     case panel(String)
     /// A switch and, beside it, the number of seconds it waits for, in `steps`.
     case toggleStepper(stepKey: String, steps: [Int])

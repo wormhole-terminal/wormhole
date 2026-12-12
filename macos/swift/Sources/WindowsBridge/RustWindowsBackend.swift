@@ -12,16 +12,10 @@ import WormholeBindings
 public final class RustWindowsBackend: WindowsBackend {
     fileprivate let windows: Windows
 
-    /// The profile Wormhole is in. Throws `FfiError.NotIsolated` outside an experiment data folder, or when the
-    /// database cannot be opened.
+    /// Throws `FfiError.NotIsolated` outside an experiment data folder, or when the database cannot be opened.
     public init() throws {
         windows = try Windows()
     }
-
-    private init(_ windows: Windows) { self.windows = windows }
-
-    /// Another profile's windows, open at once with these: its own database and saved windows, the same ids.
-    public func beside(profile: String) throws -> RustWindowsBackend { RustWindowsBackend(try windows.beside(profile: profile)) }
 
     /// Window `window`'s workspace, among this backend's: filled by `restore()` from what was saved or planned for it.
     public func workspace(window: WindowID, setup: WorkspaceSetup) -> RustWorkspaceBackend {
@@ -48,11 +42,6 @@ public final class RustWindowsBackend: WindowsBackend {
     public func saveFront(_ window: WindowID) { windows.saveFront(window: Int64(window)) }
 
     public func forget(_ window: WindowID) { windows.forget(window: Int64(window)) }
-
-    public func rehome(window: WindowID, workspace: any WorkspaceBackend, frame: WindowFrame?, to: any WindowsBackend) -> Bool {
-        guard let rust = workspace as? RustWorkspaceBackend, let target = to as? RustWindowsBackend else { return false }
-        return windows.rehome(window: Int64(window), workspace: rust.core, frame: frame?.record, to: target.windows)
-    }
 
     public func tearOffLanding(over stack: [TearOffWindow], at point: CGPoint, from source: WindowID, covered: Bool) -> TearOffLanding {
         let windows = stack.map { TearWindow(window: $0.window.map(Int64.init), bounds: $0.bounds.tearRect) }

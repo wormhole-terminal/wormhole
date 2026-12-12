@@ -15,10 +15,6 @@ public struct MenuState: Equatable, Sendable {
     public var currentTerminal: Int?
     /// The shells New Terminal With offers, by name.
     public var shells: [String] = []
-    /// The profiles' names, which one Wormhole is in, and which one the window in front is in.
-    public var profiles: [String] = []
-    public var currentProfile: Int?
-    public var windowProfile: Int?
     /// The selected terminal is in a split: ⌘W closes its pane.
     public var split = false
     /// What Undo and Redo would undo in the key window (`Change “primary”`).

@@ -17,11 +17,10 @@ final class AuxController {
     let introPlayer = IntroPlayer()
     /// Watches for the key or click that cuts a first launch's run short (`playFirstLaunch`).
     var skipWatch: Any?
-    /// Each profile's agent-access questions, as sheets (a profile is its own trust domain: its desk, its approvals).
-    private var access: [String: AccessDriver] = [:]
-    private var accessBackends: [String: any AccessBackend] = [:]
-    /// The shown profile's agent-access desk, shared with the hook socket; nil in the sample.
-    var accessBackend: (any AccessBackend)? { accessBackends[app.windowsHost.profile] }
+    /// The agent-access questions, as sheets (the control folder's `agent-ask` answers them too).
+    private(set) var accessDriver: AccessDriver?
+    /// The agent-access desk, shared with the hook socket; nil in the sample.
+    private(set) var accessBackend: (any AccessBackend)?
     unowned let app: AppController
     var backends: AuxBackends { AuxBackends(app: app) }
 
@@ -59,28 +58,18 @@ final class AuxController {
         if backend.phase == .idle || backend.phase == .upToDate { Task { await backend.check() } }
     }
 
-    /// Agents' questions (the control API's approval) as sheets on the window, one at a time, as they arrive: profile
-    /// `profile`'s (the shown one's by default), which the hook socket judges its windows' requests by from now on.
-    func startAccess(profile: String? = nil) {
-        let id = profile ?? app.windowsHost.profile
-        guard access[id] == nil, let backend = backends.access(profile: id) else { return }
-        accessBackends[id] = backend
-        let driver = AccessDriver(backend: backend) { [weak self] in self?.window(ofProfile: id) }
-        access[id] = driver
+    /// Agents' questions (the control API's approval) as sheets on a window, one at a time, as they arrive. The window is
+    /// the one in front, else any (`agent_access/ask.rs` `window_for`); with none open the question counts as not answered.
+    func startAccess() {
+        guard accessDriver == nil, let backend = backends.access(profile: app.windowsHost.profile) else { return }
+        accessBackend = backend
+        let driver = AccessDriver(backend: backend) { [weak app] in
+            guard let app else { return nil }
+            let sessions = app.sessions
+            return (sessions.first { $0.window?.isKeyWindow == true } ?? sessions.first { $0 === app.lastFront } ?? sessions.first)?.window
+        }
+        accessDriver = driver
         driver.start()
-        #if WITH_UNIFFI
-            if let desk = (backend as? FFIAccessBackend)?.desk { app.hooks?.addDesk(desk) }
-        #endif
-    }
-
-    /// The shown profile's question driver, for the control folder's `agent-ask`.
-    var accessDriver: AccessDriver? { access[app.windowsHost.profile] }
-
-    /// The window a question of `profile` goes on: the one in front if it is of that profile, else any shown one of it
-    /// (`agent_access/ask.rs` `window_for`); nil when none is open.
-    private func window(ofProfile profile: String) -> NSWindow? {
-        let own = app.shown.filter { $0.windows.profile == profile }
-        return (own.first { $0.window?.isKeyWindow == true } ?? own.first { $0 === app.lastFront } ?? own.first)?.window
     }
 
     /// A sample of the question, for the control folder's `access`: nothing real asks until the control socket serves one.

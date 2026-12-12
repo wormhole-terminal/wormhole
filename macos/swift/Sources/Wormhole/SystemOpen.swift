@@ -27,7 +27,7 @@ extension AppController {
 
     /// A second launch of this data folder asked the running one to come forward: with no window open, one opens.
     func activateFromSecondLaunch() {
-        if !shown.isEmpty && shown.allSatisfy({ $0.window.map { !$0.isVisible && !$0.isMiniaturized } ?? true }) { openNewWindow() }
+        if !sessions.isEmpty && sessions.allSatisfy({ $0.window.map { !$0.isVisible && !$0.isMiniaturized } ?? true }) { openNewWindow() }
         if policy.touchesSystem { NSApp.activate() }
     }
 }

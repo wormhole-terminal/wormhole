@@ -10,7 +10,7 @@ extension WindowHub {
         guard let overlay = selectedOverlay else { return }
         if overlay.sayInBar(notice) { return }
         switch notice {
-        case .warned(.hostFallback), .warned(.dataFolder), .warned(.moveToApplications):
+        case .warned(.hostFallback), .warned(.moveToApplications):
             overlay.bars.hostNotice = detail ?? notice.words
         default: break
         }

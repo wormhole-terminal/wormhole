@@ -1,7 +1,6 @@
-// A profile's palette, told to the engine (`set_terminal_colors`): what a terminal of that profile starts with and answers
-// programs' colour queries with (OSC 4, 10, 11, 12, `CSI ? 996 n`, mode 2031) until its view tells it the colours it is
-// drawn in (`MetalTerminalView.setPalette`, `Terminal.set_colors`). Each profile has its own, so a window of another
-// profile than the shown one starts its terminals in its own colours.
+// The palette, told to the engine (`set_terminal_colors`): what a terminal starts with and answers programs' colour
+// queries with (OSC 4, 10, 11, 12, `CSI ? 996 n`, mode 2031) until its view tells it the colours it is drawn in
+// (`MetalTerminalView.setPalette`, `Terminal.set_colors`). The engine keeps it under the id of the core's store.
 
 #if WITH_UNIFFI
     import TerminalCore

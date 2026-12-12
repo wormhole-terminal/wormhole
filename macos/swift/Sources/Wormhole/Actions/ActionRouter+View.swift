@@ -18,11 +18,10 @@ extension ActionRouter {
                 // A panel that closed may have had the keys in a list: the terminal takes them (`toggle_notes`).
                 if !hub.state.panelVisible { hub.focus.focusTerminal() }
             },
-            // The setting itself, in the front window's own profile (Settings and the menu are one switch, kept across launches).
+            // The setting itself (Settings and the menu are one switch, kept across launches).
             "toggleStatusBar": { [unowned self] in
-                let session = app.front
-                guard session.dress.look.zen == nil else { return }
-                app.settingsBackend(of: session).set("status_bar", to: .bool(!session.dress.look.statusBar))
+                guard app.look.zen == nil else { return }
+                app.settingsModel.backend.set("status_bar", to: .bool(!app.look.statusBar))
             },
             "toggleZenMode": { [unowned self] in app.toggleZen() },
             "focusNextArea": { hub.focus.step(1) },

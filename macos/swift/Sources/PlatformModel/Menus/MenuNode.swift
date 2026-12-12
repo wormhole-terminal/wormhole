@@ -8,9 +8,6 @@ import Foundation
 public enum MenuCommand: Hashable, Sendable {
     case action(ActionID)
     case newTerminalWith(Int)
-    case switchProfile(Int)
-    case openInProfile(Int)
-    case moveToProfile(Int)
     case context(ContextAction)
     /// From the status item and the Dock menu.
     case ambient(AmbientCommand)

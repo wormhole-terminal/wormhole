@@ -21,7 +21,7 @@ public struct MenuBuilder: MenuProviding {
     public func menus(for state: MenuState) -> [Menu] {
         keymap.layout
             .filter { $0.when != "debug" || state.debug }
-            .map { Menu(title: $0.title, items: tidy(fill($0.slots, state))) }
+            .map { Menu(title: $0.title, items: Self.tidy(fill($0.slots, state))) }
     }
 
     func fill(_ slots: [MenuLayout.Slot], _ state: MenuState) -> [MenuNode] {
@@ -31,7 +31,7 @@ public struct MenuBuilder: MenuProviding {
             case .separator: [.separator]
             case .services: [.services]
             case .submenu(let title, let slots):
-                { inner in inner.isEmpty ? [] : [.submenu(title: title, items: inner)] }(tidy(fill(slots, state)))
+                { inner in inner.isEmpty ? [] : [.submenu(title: title, items: inner)] }(Self.tidy(fill(slots, state)))
             case .dynamic(let part): dynamic(part, state)
             }
         }
@@ -51,7 +51,7 @@ public struct MenuBuilder: MenuProviding {
     }
 
     /// No separator at either end of a menu or next to another one.
-    func tidy(_ items: [MenuNode]) -> [MenuNode] {
+    public static func tidy(_ items: [MenuNode]) -> [MenuNode] {
         var out: [MenuNode] = []
         for item in items {
             if item == .separator, out.last.map({ $0 == .separator }) ?? true { continue }

@@ -23,7 +23,7 @@ enum GalleryCatalog {
         Specimen("labels", "Labels", "titles, section labels, empty notes, toolbars", area: .chrome, column: .left),
         Specimen("shape", "Shape", "radii, the focus ring, everything chip-shaped", area: .chrome, column: .left),
         Specimen("settings", "Settings", "the nav, setting rows in their states, recorders, the arranged list", area: .settings, column: .both),
-        Specimen("controls", "Profile and controls", "slider, stepper, segments, profile chip, banners", area: .settings, column: .right),
+        Specimen("controls", "Controls", "slider, stepper, segments, banners", area: .settings, column: .right),
         Specimen("buttons", "Buttons", "variants and sizes", area: .settings, column: .right),
         Specimen("inputs", "Inputs", "fields, checkboxes, switches, radios", area: .settings, column: .right),
         Specimen("menus", "Menus", "the select, the pop-up button, an opened list with its search row", area: .settings, column: .right),

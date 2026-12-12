@@ -100,9 +100,9 @@ extension AppController {
         case "second-launch":
             // A second launch of this data folder asks the first to come forward (`second-launch hide` has the windows out of
             // sight first, as when none is open).
-            if argument == "hide" { shown.forEach { $0.window?.orderOut(nil) } }
+            if argument == "hide" { sessions.forEach { $0.window?.orderOut(nil) } }
             activateFromSecondLaunch()
-            reply("second-launch windows=\(shown.filter { $0.window?.isVisible == true }.count)")
+            reply("second-launch windows=\(sessions.filter { $0.window?.isVisible == true }.count)")
         default: return false
         }
         return true

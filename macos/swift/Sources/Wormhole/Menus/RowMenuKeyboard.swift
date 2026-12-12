@@ -16,8 +16,7 @@ extension AppController {
         var facts = RowMenuFacts(id: Int64(id))
         facts.pinned = terminal.isPinned
         facts.forgetText = terminal.forgetsText
-        // The window's own profile's switches.
-        let sidebar = session.dress.look.sidebar
+        let sidebar = look.sidebar
         facts.agentHide = sidebar.offersAgentHide || terminal.isAgentHidden ? terminal.isAgentHidden : nil
         facts.restoring = sidebar.restoresText
         facts.inSplit = terminal.splitID != nil

@@ -1,4 +1,4 @@
-// The question before something that cannot be undone in Settings (a profile deleted, settings put back, a theme moved to the
+// The question before something that cannot be undone in Settings (settings put back, a theme moved to the
 // Trash): the same sheet on the Settings window as every other question of the app, so a test instance holds it for the control
 // folder (`question confirm|cancel`) instead of showing a native alert nobody can answer.
 

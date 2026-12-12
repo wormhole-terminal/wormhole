@@ -32,7 +32,7 @@ enum GalleryUses {
         ]),
         TokenUse(id: "status.bar", label: "status bar", area: .sidebar, tokens: [
             "agent.attention.text", "agent.attention.tint", "band.hover", "border", "metrics.border_width",
-            "metrics.radius", "metrics.radius_chip", "primary", "sidebar.background", "text.faint", "text.muted",
+            "metrics.radius", "metrics.radius_chip", "sidebar.background", "text.faint", "text.muted",
         ]),
         TokenUse(id: "branch.chip", label: "branch chip", area: .sidebar, tokens: [
             "banner.warning.background", "git.branch", "git.branch.background", "metrics.radius_chip",

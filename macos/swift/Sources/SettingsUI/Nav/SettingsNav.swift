@@ -1,6 +1,6 @@
 // The sidebar (`render_nav`) as the system draws one: a `List` in the sidebar style, so the material, the selection,
-// the focus ring, arrow keys, type-select and each group's collapse are the system's. The profile is its first row (as
-// the account is in System Settings), Changed comes next without a heading, then the pages under their group's name.
+// the focus ring, arrow keys, type-select and each group's collapse are the system's. The page of what terminals start
+// with is its first row, Changed comes next without a heading, then the pages under their group's name.
 // While a search runs each page shows how many results it holds and dims when it holds none; nothing is selected.
 
 import DesignSystem
@@ -15,7 +15,9 @@ struct SettingsNav: View {
 
     var body: some View {
         List(selection: Binding(get: { model.showsResults ? nil : model.selection }, set: { open($0) })) {
-            profileRow
+            if let start = model.schema.sections.first(where: { $0.id == SettingsModel.startID }) {
+                row(id: start.id, title: start.title, badge: nil)
+            }
             row(id: SettingsModel.changedID, title: SettingsText.changedTitle, badge: changedBadge)
             groupRows
             // The developer page of every control, behind the `components` flag.
@@ -32,20 +34,7 @@ struct SettingsNav: View {
     }
 
     // The list's parts as properties of their own: as one expression the body is more than the type checker gets through.
-    private var profileName: String { model.profile.form?.name ?? SettingsText.profileDefault }
-
     private var changedBadge: String? { model.isSearching || model.changedCount == 0 ? nil : "\(model.changedCount)" }
-
-    private var profileRow: some View {
-        Label {
-            Text(profileName)
-        } icon: {
-            ProfileChip(letter: model.profile.form?.letter ?? "D", color: model.profile.form?.color ?? "blue")
-        }
-        .tag("profile")
-        .accessibilityLabel(Words.text("settings-section-profile", fallback: "Profile"))
-        .accessibilityValue(profileName)
-    }
 
     private var groupRows: some View {
         // One search for the whole list: `hitCounts` searches the index each time it is read, and read for every page's
@@ -93,7 +82,7 @@ struct SettingsNav: View {
         badge(section, searching: model.isSearching, counts: model.isSearching ? model.hitCounts : [:])
     }
 
-    /// Coding agents wears a mark while an installed agent's hooks (or a profile's login of it) are only partly there.
+    /// Coding agents wears a mark while an installed agent's hooks (or a second login's) are only partly there.
     private func attention(_ section: SettingsSchema.Section) -> Bool { Self.attention(section, model) }
 
     /// The same, for the control folder's `settings-page`.
@@ -103,7 +92,7 @@ struct SettingsNav: View {
         return records.agents.contains { $0.state == .needsRepair } || records.logins.contains { $0.state == .needsRepair }
     }
 
-    /// The sections in nav order under their heading; the profile and changed pages have a place of their own.
+    /// The sections in nav order under their heading; the first page and Changed have a place of their own.
     private var groups: [(title: String, sections: [SettingsSchema.Section])] {
         var out: [(title: String, sections: [SettingsSchema.Section])] = []
         for section in model.navSections {

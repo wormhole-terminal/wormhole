@@ -40,12 +40,6 @@ extension AuxText {
             fallback: "Your terminals come back next time. \(kept == 1 ? "1 terminal keeps" : "\(kept) terminals keep") running; \(ended == 1 ? "1 terminal ends because it runs" : "\(ended) terminals end because they run") inside \(brand). Untick the box to end the others too.")
     }
 
-    public static func quitOtherProfile(count: Int, profile: String) -> String {
-        tr(
-            "dialog-quit-other-profile", ["count": .whole(count), "profile": .text(profile)],
-            fallback: count == 1 ? "1 terminal in \(profile) is running an agent or a command." : "\(count) terminals in \(profile) are running an agent or a command.")
-    }
-
     public static var agentWaiting: String { tr("close-agent-waiting", "An agent is waiting for an answer.") }
     public static var agentWorking: String { tr("close-agent-working", "An agent is still working.") }
     public static var commandRunning: String { tr("close-command-running", "A command is still running.") }

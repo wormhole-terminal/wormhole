@@ -1,5 +1,5 @@
-// What sits at the right of a page's title (`header_action`): Coding agents' Rescan PATH, Import's Scan again,
-// Profile's New profile. They ask the host, which refreshes the page's records.
+// What sits at the right of a page's title (`header_action`): Coding agents' Rescan PATH and Import's Scan again.
+// They ask the host, which refreshes the page's records.
 
 import DesignSystem
 import SettingsModel
@@ -17,7 +17,6 @@ struct HeaderAction: View {
             if let probes = model.probesModel {
                 IconButton(symbol: Icon.refresh.rawValue, label: ExtensionsText.refresh) { Task { await probes.refresh() } }
             }
-        case "profile": ActionButton(title: SettingsText.newProfile, symbol: Icon.add.rawValue, frameId: "header.new-profile") { model.showsNewProfile = true }
         default: EmptyView()
         }
     }

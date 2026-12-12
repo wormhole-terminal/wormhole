@@ -78,10 +78,7 @@
         /// The new-worktree sheet of window `window` came up or went away, however it was opened.
         func worktreeSheet(window: Int, up: Bool) { handle.worktreeSheet(window: Int64(window), up: up) }
 
-        /// A profile opened beside the first one: its windows' requests are judged by its own desk.
-        func addDesk(_ desk: AccessDesk) { handle.addDesk(desk) }
-
-        /// Settings changed profile `profile`'s agent-access mode: the server reads it again.
+        /// Settings changed the agent-access mode (of the core's store `profile`): the server reads it again.
         func settingsChanged(profile: String) { handle.settingsChanged(profile: profile) }
 
         /// What the Probes set changed: the status bar says it, and every terminal takes a frame (rules, tints and folds are
@@ -100,7 +97,7 @@
             case .closeAsked(let terminal):
                 app.closeTerminal(Int(terminal), fromCommandLine: true) { [weak self] in self?.handle.closeQuestionOver() }
             case .worktreeAsked(let window, let folder, let branch, let command):
-                // In the window the request reached (whose profile judged the trust), not the one in front. Each window's store
+                // In the window the request reached, not the one in front. Each window's store
                 // tells the control line when its sheet is up or gone (`AppController+Windows`), so a second request is answered Failed.
                 guard let reached = app.sessions.first(where: { $0.id == Int(window) }) else {
                     // That window is gone: the question goes to the first, whose sheet says when it is up, and the gone one's

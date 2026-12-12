@@ -12,9 +12,6 @@ extension AppController {
         switch words.first ?? "" {
         case "chip": return "chip shown=\(notices.shown?.words ?? "none") sticky=\(notices.isClickable) info=\(notices.infoOpen) detail=\(notices.detail ?? "-") bar=\(hub.selectedBarText ?? "-") hostNotice=\(hub.selectedHostNotice ?? "-")"
         case "update-ready": notices.post(.warned(.updateReady(version: rest.isEmpty ? "9.9.9" : rest)))
-        case "data-folder":
-            let detail = NoticeReason.dataFolder(profile: "default", folder: dataDirectory.path, error: rest.isEmpty ? "permission denied" : rest)
-            notices.post(.warned(.dataFolder), detail: detail)
         case "host-fallback": notices.post(.warned(.hostFallback), detail: NoticeReason.clean(rest.isEmpty ? "no such file: wormhole-host" : rest))
         case "sticky":
             // A warning that stays until it is clicked (`notice-click`): the session host's, whose explanation says `text`.

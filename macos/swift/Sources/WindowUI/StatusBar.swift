@@ -18,8 +18,6 @@ struct StatusBar: View {
     let selected: TerminalSummary?
     /// What runs in front of the shown terminal (the title row's last chip says it too): the size item's first word.
     var program: String?
-    /// The window's profile when it is not the one Wormhole is in.
-    var profile: ProfileChoice?
     let size: String?
     /// Where the shown terminal runs; nil while persistent terminals are off (the bar then says nothing of it).
     var hosting: HostingState?
@@ -44,20 +42,6 @@ struct StatusBar: View {
         let summary = StatusSummary(terminals)
         let detail = StatusSummary.Detail(windowWidth: windowWidth)
         HStack(spacing: Self.gap) {
-            if let profile, detail.words {
-                HStack(spacing: Space._1) {
-                    Circle().fill(profile.colour ?? colours.primary).frame(width: Metric.statusDot, height: Metric.statusDot)
-                    Text(profile.name).lineLimit(1)
-                }
-                .padding(.horizontal, Chrome.itemPad)
-                .help(
-                    Words.text(
-                        "window-status-profile-edge", ["profile": .text(profile.name)],
-                        fallback: "This window is in \(profile.name), not the profile Wormhole is in"))
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(
-                    Words.text("window-status-profile-spoken", ["profile": .text(profile.name)], fallback: "Window in profile \(profile.name)"))
-            }
             if let waiting = summary.attention {
                 Button { select(waiting.id) } label: {
                     HStack(spacing: Space._1) {

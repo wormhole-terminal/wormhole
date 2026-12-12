@@ -64,16 +64,6 @@ import WorkspaceModel
         #expect(PaletteRows.rows(scope: .commits, query: "tab", commands: found).compactMap(\.result?.id) == ["commit-abc1234ffff"])
     }
 
-    @Test func profilesOfferASwitchAWindowAndAMoveOnlyWithAnotherToGoTo() {
-        #expect(CommandCatalog.commands(for: sample(), profiles: [PaletteProfile(name: "Default", isShown: true, isHere: true)]).isEmpty == false)
-        let one = [PaletteProfile(name: "Default", isShown: true, isHere: true)]
-        #expect(CommandCatalog.commands(for: sample(), profiles: one).filter { $0.section == .profiles }.isEmpty)
-        let two = one + [PaletteProfile(name: "Work", isShown: false, isHere: false)]
-        let rows = CommandCatalog.commands(for: sample(), profiles: two).filter { $0.section == .profiles }
-        #expect(rows.map(\.title) == ["Switch to Work", "Open window in Default", "Open window in Work", "Move this window to Work"])
-        #expect(rows.first?.target == .profile(.switchTo, 1))
-    }
-
     @Test func glyphsFollowAppleOrderAndParseBack() {
         #expect(Shortcut([.command, .shift, .option, .control], "T").glyphs == "⌃⌥⇧⌘T")
         #expect(Shortcut(glyphs: "⇧⌥⌘I") == Shortcut([.shift, .option, .command], "I"))

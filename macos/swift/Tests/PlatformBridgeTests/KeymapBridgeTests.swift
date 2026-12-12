@@ -21,10 +21,11 @@ import WormholeBindings
             let fromCore = MenuDump.text(CoreMenus().menus(for: state))
             #expect(fromCore == MenuDump.text(MenuBuilder(keymap: dumped).menus(for: state)))
             // The Swift values lose nothing of what core's own dump says, but the two submenus that list a project folder's
-            // things, which this app leaves out.
+            // things and the one of the profiles (with the separator after it), which this app leaves out.
             let core = keymapMenusDump(state: state.record)
                 .replacingOccurrences(of: "  Open Recent ▸\n    No Recent Folders  (disabled)\n", with: "")
                 .replacingOccurrences(of: "  Project Actions ▸\n    No Project Actions  (disabled)\n", with: "")
+                .replacingOccurrences(of: "  Profile ▸\n    New Profile…\n    Manage Profiles…\n  ---\n", with: "")
             #expect(fromCore == core)
         }
     }
@@ -118,8 +119,6 @@ import WormholeBindings
         front.checked = ["showChanges"]
         front.terminals = ["sidebar polish", "diff perf", "zsh"]
         front.currentTerminal = 1
-        front.profiles = ["Default", "Work"]
-        (front.currentProfile, front.windowProfile) = (0, 0)
         front.shells = ["zsh", "fish"]
         front.debug = true
         var split = MenuState()

@@ -39,12 +39,6 @@ public final class MemoryWindows: WindowsBackend {
         forgotten.append(window)
     }
 
-    public func rehome(window: WindowID, workspace: any WorkspaceBackend, frame: WindowFrame?, to: any WindowsBackend) -> Bool {
-        guard to.save(window: window, workspace: workspace, frame: frame) else { return false }
-        records[window] = nil
-        return true
-    }
-
     public func tearOffLanding(over stack: [TearOffWindow], at point: CGPoint, from source: WindowID, covered: Bool) -> TearOffLanding {
         .stay
     }

@@ -44,9 +44,6 @@ public protocol WindowsBackend: AnyObject {
     func saveFront(_ window: WindowID)
     /// The person closed the window: it and what it held are forgotten.
     func forget(_ window: WindowID)
-    /// Window `window` goes to the profile `to` belongs to: its record is written there and removed here, and its
-    /// terminals are untouched. False when the write failed (the window stays where it was).
-    func rehome(window: WindowID, workspace: any WorkspaceBackend, frame: WindowFrame?, to: any WindowsBackend) -> Bool
     /// Where to open a window saved as `frame` with these displays attached: still reachable stays, else it is brought
     /// onto a display.
     func fit(_ frame: WindowFrame, on displays: [DisplayArea]) -> WindowFrame

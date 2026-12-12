@@ -51,20 +51,16 @@ public protocol SettingsHost: AnyObject {
     /// The font pickers' rules and sources: core's, or the same in Swift when there is no core.
     var fontRules: any FontRules { get }
     func perform(_ action: SettingsAction)
-    /// What the agents, import and profile pages list.
+    /// What the agents and import pages list.
     func panelRecords() -> PanelRecords
     /// Installs, repairs or removes the status hooks of the agent with this id (a row's button).
     func perform(_ hooks: AgentRecord.HookAction, agent id: String)
-    /// The same for a profile's login of an agent: the hooks in its folder.
+    /// The same for a second login of an agent: the hooks in its folder.
     func perform(_ hooks: AgentRecord.HookAction, login: AgentLoginRecord)
     /// Takes an approval back (a row's Revoke): the program is asked again, and what it started is closed.
     func revoke(_ approval: ApprovalRecord)
     /// Switches one capability of an approved program on or off, kept with the approval (the ticks of its row).
     func setCapability(_ capability: ApprovalCapability, on: Bool, of approval: ApprovalRecord)
-    /// Makes a profile, as a copy of `copyOf`'s settings or with the defaults, and deletes one (never Default). The
-    /// reason it was refused, or nil.
-    func makeProfile(name: String, copyOf: String?) -> String?
-    func removeProfile(_ id: String) -> String?
     /// The Settings window was opened: what a page reads from the disk is read again.
     func windowOpened()
     /// The Probes behind the Extensions page; nil where there are none (the mock).
@@ -78,7 +74,8 @@ public protocol SettingsHost: AnyObject {
     @discardableResult func toggleFlagsUnlocked() -> Bool
     /// The pages the nav shows for this build and these settings; nil shows every page.
     func shownSections() -> Set<String>?
-    /// The fields of the profile Wormhole is in, and writing them back: core's sentence when it refuses, or nil.
+    /// Where terminals start, their environment, the git identity and the agents' logins as fields, and writing them back:
+    /// core's sentence when it refuses, or nil.
     func profileForm() -> ProfileForm?
     func saveProfile(_ form: ProfileForm) -> String?
     /// One terminal's settings as the Import page lists them (nil: none found), and taking the ticked rows (indexes
@@ -99,14 +96,12 @@ public protocol SettingsHost: AnyObject {
     func copyJSON(keys: [String]) -> String
     func changedJSON() -> String
     func changedSummary(count: Int) -> String
-    /// Why the list of profiles was set aside and rebuilt at launch, in a sentence; nil when it read.
-    func profilesProblem() -> String?
     /// What a preview section says at its top, naming the feature flag it is behind; nil for one that always ships.
     func previewNote(section: String) -> String?
     /// The shell profiles listed under the Shells row, and where worktrees go once a folder is named.
     func shellProfiles() -> [ShellLine]
     func worktreeCaption(base: String) -> String?
-    /// A theme file copied into the profile's themes folder and picked: core's reason when it is no theme, or nil.
+    /// A theme file copied into the themes folder and picked: core's reason when it is no theme, or nil.
     func importTheme(path: String) -> String?
     /// What the question before moving the user theme `value` to the Trash says (nil: it has no file), and the move itself
     /// (the picks that name it go back to the defaults first and come back if it fails): whether it was done.
@@ -133,7 +128,6 @@ extension SettingsHost {
     /// A host that holds no approvals (the mock) has none to take back.
     public func revoke(_ approval: ApprovalRecord) {}
     public func setCapability(_ capability: ApprovalCapability, on: Bool, of approval: ApprovalRecord) {}
-    public func makeProfile(name: String, copyOf: String?) -> String? { Self.noProfiles }
     public func windowOpened() {}
     public var probes: (any ProbesBackend)? { nil }
     public func perform(skill id: String, install: Bool) {}
@@ -164,7 +158,6 @@ extension SettingsHost {
             "settings-changed-summary", ["count": .whole(count)],
             fallback: "\(count) setting\(count == 1 ? "" : "s") changed")
     }
-    public func profilesProblem() -> String? { nil }
     public func resetQuestion(count: Int) -> String {
         Words.text(
             "settings-advanced-reset-question", ["count": .whole(count)],
@@ -180,13 +173,10 @@ extension SettingsHost {
     public func showTitlePart(_ part: String, shown: Bool) -> Bool { false }
     public func setThemeHidden(_ value: String, hidden: Bool) -> Bool { false }
     public func trashTheme(_ value: String) -> Bool { false }
-    public func saveProfile(_ form: ProfileForm) -> String? { Self.noProfiles }
+    public func saveProfile(_ form: ProfileForm) -> String? { nil }
     public func importReview(_ id: String) async -> ImportReview? { nil }
-    public func applyImport(_ id: String, ticked: [Int], shown: Int) -> (text: String, failed: Bool) { (Self.noProfiles, true) }
-    public func removeProfile(_ id: String) -> String? { Self.noProfiles }
-    private static var noProfiles: String {
-        Words.text("settings-profile-unavailable", fallback: "Profiles are not available in this build.")
-    }
+    /// Never asked of a host with no review to apply.
+    public func applyImport(_ id: String, ticked: [Int], shown: Int) -> (text: String, failed: Bool) { ("", true) }
 }
 
 /// The question before a theme the person imported goes to the Trash.

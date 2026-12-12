@@ -1,9 +1,8 @@
 // What the person chose about how the window itself looks, and what the system overrules: the settings that
 // are not theme tokens (`opacity`, `blur`, `liquid_glass`, the status bar, column dividers) beside Reduce
 // Transparency and Increase Contrast, which make every surface opaque whatever the settings say
-// (`settings::derive`, `platform::look`). One observable per profile with windows on screen (the app's, and one for
-// each other profile a window is open in), read by every part of a window; it names the theme store its windows are
-// coloured from, so a window never draws with another profile's theme.
+// (`settings::derive`, `platform::look`). One observable, read by every part of every window; it names the theme store
+// the windows are coloured from.
 
 import AppKit
 import DesignSystem
@@ -53,7 +52,7 @@ public final class WindowLook {
     }
     /// How a side column slides in and out (`motion.column`: `classic`, `soft-spring`, `content-after`).
     public var columnMotion = "classic"
-    /// The Motion feature is on in this window's profile: the rows' and the status bar's motions, and the window's own
+    /// The Motion feature is on: the rows' and the status bar's motions, and the window's own
     /// open and close, play only then (core `motion_in_force`, `window_animation`).
     public var motionFeature = false
     /// What code is drawn in: the diff, the file viewer (`code_font_family`, else the terminal's; `code_font_size`).
@@ -69,7 +68,7 @@ public final class WindowLook {
     /// Reduce Transparency or Increase Contrast is on, as the theme store follows them live (it observes the
     /// system's own notifications), so a change redraws the window.
     var systemOpaque: Bool { themes.reduceTransparency || themes.increaseContrast }
-    /// The theme its windows are coloured from: the profile's own picks, colours and interface font.
+    /// The theme the windows are coloured from: the person's picks, colours and interface font.
     public let themes: ThemeStore
 
     public init(themes: ThemeStore = .shared) { self.themes = themes }

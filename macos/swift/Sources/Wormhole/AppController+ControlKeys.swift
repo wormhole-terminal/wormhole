@@ -70,7 +70,7 @@ extension AppController {
         // among them; only what they leave goes on to the menu.
         // A key the keymap gives a view's own action (⌘← ⌘→ ⌘⌫ are the terminal's line editor: `ActionRouter.viewed`) goes the
         // keyboard's way, so the view's `performKeyEquivalent` has it before the menus, as a real key's does.
-        // An action the window's menus leave out (its feature is off in the window's profile: `FeatureMask::hidden_actions`)
+        // An action the window's menus leave out (its feature is off: `FeatureMask::hidden_actions`)
         // has no item to answer the key: it goes the keyboard's way too, and is whoever's it is there (nobody's, for ⌥⌘S
         // with Notes off).
         if !fieldCopy, window === self.window, let id = menuAction(for: name, flags), !ActionRouter.viewed.contains(id),

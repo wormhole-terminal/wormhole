@@ -6,7 +6,7 @@ import XCTest
 
 @MainActor
 final class BackendTests: BridgeTestCase {
-    func testAFreshProfileShowsTheSchemasDefaults() throws {
+    func testAFreshDataFolderShowsTheSchemasDefaults() throws {
         let kit = try makeKit()
         for (key, value) in kit.schema.defaults { XCTAssertEqual(kit.backend.values[key], value, key) }
         XCTAssertNil(kit.backend.banner())

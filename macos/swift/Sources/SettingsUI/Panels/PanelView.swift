@@ -1,6 +1,6 @@
 // The blocks and records of the pages that are lists rather than switches. A block (the agents, what can be
 // imported) draws the host's records on the card; a row panel (a status and a button: updates, notification
-// permission, the profile's fields) sits in a row with its label. Anything the build can't do yet says so
+// permission, the first page's fields) sits in a row with its label. Anything the build can't do yet says so
 // instead of drawing a dead control.
 
 import DesignSystem

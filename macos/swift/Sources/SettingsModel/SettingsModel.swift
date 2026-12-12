@@ -9,6 +9,8 @@ import Observation
 public final class SettingsModel {
     /// The page Changed shows is not a section of the schema: it lists the others' rows.
     public static let changedID = "changed"
+    /// The core's id of the page of what terminals start with (the start folder, environment, git identity, agent logins).
+    public static let startID = "profile"
     /// The Components page is not in the schema either: it is drawn from the controls themselves.
     public static let componentsID = "components"
 
@@ -16,7 +18,7 @@ public final class SettingsModel {
     public let backend: any SettingsBackend
     public let host: any SettingsHost
     public private(set) var values: [String: JSONValue]
-    /// The Profile page's fields and the Import page's open card: pages with state of their own.
+    /// The first page's fields and the Import page's open card: pages with state of their own.
     public let profile: ProfileDraft
     public let importDraft: ImportDraft
     /// The open page: a section id or `changed`.
@@ -28,8 +30,6 @@ public final class SettingsModel {
     public var themeFilter = ""
     /// The query a section was opened under: the page shows that section, its matches still marked, until the query changes.
     public private(set) var browsing: String?
-    /// The New profile sheet is up, and the question before deleting the profile Wormhole is in.
-    public var showsNewProfile = false
     /// The font an open font picker is looking at; the Fonts page's scene shows it instead of the settings' own.
     public var fontPreview: FontPreview?
     /// A row to bring into view and mark for a moment, after a search result was chosen.
@@ -128,12 +128,12 @@ public final class SettingsModel {
         }
     }
 
-    /// Sections in nav order, the Profile page (reached from the select above the list) apart.
+    /// Sections in nav order, the first page (above the list, with no heading) apart.
     public var navSections: [SettingsSchema.Section] {
         // `values` is read so a flag turned on (which shows its page) redraws the nav.
         _ = values
         let shown = host.shownSections()
-        return schema.sections.filter { $0.id != "profile" && $0.id != Self.changedID && shown?.contains($0.id) ?? true }
+        return schema.sections.filter { $0.id != Self.startID && $0.id != Self.changedID && shown?.contains($0.id) ?? true }
     }
 
     /// The Components page is on for this build and these settings (the `components` feature flag): a developer page in the nav.

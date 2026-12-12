@@ -81,7 +81,7 @@ extension AppController {
         } ?? ("", "")
         switch word {
         case "open":
-            guard flagsOn(front).contains("folder_picker") else { return reply("error: the Folder picker flag is off: set feature_flags={\"folder_picker\":true}") }
+            guard flagsOn.contains("folder_picker") else { return reply("error: the Folder picker flag is off: set feature_flags={\"folder_picker\":true}") }
             if folderPicking.driver == nil { folderPicking.open() }
             return reply("folder-picker open")
         case "close":

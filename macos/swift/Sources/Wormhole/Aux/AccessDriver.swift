@@ -1,4 +1,4 @@
-// Puts the access backend's questions on a window of the profile they are about as sheets, one at a time, as they are queued
+// Puts the access backend's questions on a window as sheets, one at a time, as they are queued
 // or settled elsewhere (the core's queue wakes it): first a mode widened outside the app, then the programs'. A sheet closed
 // without an answer counts as no for now, not remembered; one nobody answers in a minute goes by itself (the core times it
 // out and wakes this, which finds the question gone).
@@ -10,7 +10,7 @@ import AuxWindows
 @MainActor
 final class AccessDriver {
     private let backend: any AccessBackend
-    /// The window to ask on: one of this profile's, nil when none is open (the question then counts as not answered).
+    /// The window to ask on; nil when none is open (the question then counts as not answered).
     private let window: @MainActor () -> NSWindow?
     private var showing: (sheet: AccessSheet, stillWaiting: () -> Bool)?
     private var watching: Task<Void, Never>?
@@ -53,7 +53,7 @@ final class AccessDriver {
     private func ask(_ sheet: AccessSheet, waiting: @escaping () -> Bool, settle: @escaping (AccessButton?) -> Void) {
         showing = (sheet, waiting)
         Task {
-            // A profile with no window open cannot be asked: not answered.
+            // With no window open nobody can be asked: not answered.
             let button = window() == nil ? nil : await sheet.ask(in: window())
             settle(button)
             showing = nil

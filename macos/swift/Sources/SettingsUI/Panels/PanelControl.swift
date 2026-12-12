@@ -1,6 +1,5 @@
-// The control of a row panel (`ControlSpec.isRowPanel`): the profile's name, start folder and git identity as
-// fields, a status line for the rest. Edits of the profile go through the host when it exists (`newProfile`
-// opens the form there); here the fields show the record.
+// The control of a row panel (`ControlSpec.isRowPanel`): the start folder, the environment, the git identity and the
+// agents' logins as fields, a status line for the rest.
 
 import DesignSystem
 import SettingsModel
@@ -15,7 +14,7 @@ struct PanelControl: View {
 
     var body: some View {
         switch name {
-        case "profile-name", "profile-start", "profile-env", "profile-git", "profile-logins": ProfileControl(draft: model.profile, name: name)
+        case "profile-start", "profile-env", "profile-git", "profile-logins": ProfileControl(draft: model.profile, name: name)
         case "cliTool": CommandLineControl(model: model)
         case "agent-mcp": McpControl(command: model.host.panelRecords().mcpCommand)
         // Who may drive Wormhole from outside: nothing beyond listing, a question the first time, or everything while it runs.
@@ -26,20 +25,8 @@ struct PanelControl: View {
                 selected: model.value("agent_access") == .null ? .string("ask") : model.value("agent_access"), label: entry.label,
                 segmented: true
             ) { model.set("agent_access", $0) }
-        case "profile-delete":
-            ActionButton(title: SettingsText.deleteProfile, symbol: Icon.trash.rawValue, isDestructive: true, frameId: "profile.delete") { deleteProfile() }
-                .disabled(model.host.panelRecords().profiles.first(where: \.isActive)?.isDefault ?? true)
         case "notify-permission", "notify-test": NotifyControl(model: model, name: name)
         default: Text(SettingsText.notBuilt).textRole(.label).foregroundStyle(tokens.textFaint)
-        }
-    }
-
-    /// The profile Wormhole is in is deleted after the question (never Default: the button is off there).
-    private func deleteProfile() {
-        guard let profile = model.host.panelRecords().profiles.first(where: \.isActive), !profile.isDefault else { return }
-        Task {
-            guard await SettingsQuestion.confirm(title: SettingsText.deleteProfileTitle, detail: profile.deleteQuestion, confirm: SettingsText.delete) else { return }
-            _ = model.host.removeProfile(profile.id)
         }
     }
 }

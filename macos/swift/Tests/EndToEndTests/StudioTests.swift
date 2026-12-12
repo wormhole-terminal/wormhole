@@ -6,7 +6,7 @@ extension EndToEnd {
     @MainActor func studio() async throws {
         try await Instance.with { app in
             // A theme of the person's own in the older format and with no id: its first save converts it.
-            // The themes folder is the active profile's, beside its `config.json`.
+            // The themes folder is beside `config.json`.
             guard let profile = app.configFile()?.deletingLastPathComponent() else { return app.fail("the app has written no config.json yet") }
             try app.scratch.write(profile, "themes/Mine.json", "{ \"name\": \"Mine\", \"extends\": \"Nord\" }\n")
             await app.send(["studio"])

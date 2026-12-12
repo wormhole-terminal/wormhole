@@ -1,4 +1,4 @@
-// The theme files of the profile, from the Appearance cards: Import theme and Move to Trash. Core decides what is a theme, which
+// The theme files, from the Appearance cards: Import theme and Move to Trash. Core decides what is a theme, which
 // picks a trashed one changes and what the question says (`settings/theme_files.rs`); the Trash is the system's.
 
 import DesignSystem

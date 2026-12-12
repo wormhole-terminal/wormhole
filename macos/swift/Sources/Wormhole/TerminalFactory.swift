@@ -14,13 +14,14 @@ final class TerminalFactory {
     var onExit: (TerminalID, Int32?) -> Void = { _, _ in }
     /// The window's jump to the previous or next prompt (`MetalTerminalView.onPrompt`); set once the window exists.
     var jumpPrompt: (PromptDirection) -> Void = { _ in }
-    /// The fonts and colours a new terminal starts with (Settings and the theme); set once the window exists.
-    var look: TerminalLook?
+    /// The fonts and colours a new terminal starts with (Settings and the theme).
+    private let look: TerminalLook
     /// The source of a terminal that the core's workspace runs; nil means the mock sources.
     private let real: ((TerminalID) -> (any FrameSource)?)?
 
-    init(options: Options, source: ((TerminalID) -> (any FrameSource)?)?) {
+    init(options: Options, look: TerminalLook, source: ((TerminalID) -> (any FrameSource)?)?) {
         self.options = options
+        self.look = look
         real = source
     }
 
@@ -41,12 +42,11 @@ final class TerminalFactory {
             } else {
                 source = try SourceFactory.make(options, size: GridSize(cols: 100, rows: 30))
             }
-            // Its colours before its view exists: a program that asks first is answered in this window's profile's colours,
-            // not the shown profile's that the engine starts with.
-            if let palette = look?.palette { source.setEngineColors(palette.engineSlots) }
+            // Its colours before its view exists: a program that asks first is answered in them.
+            if let palette = look.palette { source.setEngineColors(palette.engineSlots) }
             let view = try MetalTerminalView(source: source, configuration: configuration)
             view.fixedGrid = options.grid
-            look?.dress(view)
+            look.dress(view)
             #if WITH_UNIFFI
                 // A test instance stays behind the person's windows: a program's raise does not bring it forward.
                 WindowOps.attach(view, raises: !options.background)

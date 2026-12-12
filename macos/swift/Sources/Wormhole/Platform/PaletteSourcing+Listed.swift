@@ -9,10 +9,10 @@ import WindowUI
 import WorkspaceModel
 
 extension AppController {
-    /// Every visible window's terminals, those in folded groups too, with the window's number (parked windows are left out and
-    /// not counted); only the palette's own window has ⌘ keys (core `gather`).
+    /// Every window's terminals, those in folded groups too, with the window's number; only the palette's own window has
+    /// ⌘ keys (core `gather`).
     func paletteTerminals(own: WindowSession?) -> [PaletteTerminal] {
-        sessions.filter { !$0.parked }.enumerated().flatMap { index, session in
+        sessions.enumerated().flatMap { index, session in
             let rows = Dictionary(session.hub.state.sections.flatMap(\.rows).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             return session.hub.state.all.map { terminal in
                 let row = rows[terminal.id]

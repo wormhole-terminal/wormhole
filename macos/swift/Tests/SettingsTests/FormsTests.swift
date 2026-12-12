@@ -1,7 +1,7 @@
 import SettingsModel
 import XCTest
 
-/// A host whose profile and import answers the test controls: the drafts' own rules (what stays after a refusal, which
+/// A host whose field and import answers the test controls: the drafts' own rules (what stays after a refusal, which
 /// rows an apply names) are what these tests pin down, the rules behind them are core's and tested there.
 @MainActor
 private final class StubHost: SettingsHost {
@@ -30,17 +30,20 @@ private final class StubHost: SettingsHost {
 
 @MainActor
 final class FormsTests: XCTestCase {
-    func testARefusedEditLeavesTheProfileAsItWasAndSaysWhy() {
+    func testACommitSavesTheFieldsAndARefusedOneKeepsWhatWasTypedAndSaysWhy() {
         let host = StubHost()
         let draft = ProfileDraft(host: host)
-        draft.edit { $0.color = "green" }
-        XCTAssertEqual(draft.form?.color, "green")
-        XCTAssertEqual(host.saved.count, 1)
+        draft.form?.gitName = "Ada"
+        draft.commit()
+        XCTAssertEqual(host.saved.last?.gitName, "Ada")
+        XCTAssertNil(draft.problem)
 
-        host.refuse = "A profile's name is 1 to 40 characters"
-        draft.edit { $0.color = "red" }
-        XCTAssertEqual(draft.form?.color, "green", "the swatch does not stay on a colour core refused")
+        host.refuse = "NAME=value, one per line"
+        draft.form?.env = "nonsense"
+        draft.commit()
+        XCTAssertEqual(draft.form?.env, "nonsense", "the field keeps what was typed")
         XCTAssertEqual(draft.problem, host.refuse)
+        XCTAssertEqual(host.saved.count, 1)
     }
 
     func testAnImportNamesTheTickedRowsOfTheRowsShown() async throws {

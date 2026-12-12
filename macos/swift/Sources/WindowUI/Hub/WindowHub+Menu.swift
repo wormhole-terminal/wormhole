@@ -9,13 +9,12 @@ extension WindowHub {
     /// bar redraws when any of it changes.
     public func menuState(look: WindowLook, isFullScreen: Bool, implemented: Set<ActionID>, flagsOn: Set<String> = []) -> MenuState {
         let panes = paneFacts
-        let profiles = actions.profiles()
         var menu = MenuStateMaker.make(
             MenuFacts(
                 state: state, statusBar: look.ownStatusBar, isFullScreen: isFullScreen,
                 isSplit: panes.isSplit, isZoomed: panes.isZoomed, canSplitRight: canSplit(.row), canSplitDown: canSplit(.column), minimap: look.ownMinimap, zen: look.zen != nil,
                 implemented: implemented, flagsOn: flagsOn, hasFolds: selectedOverlay?.hasFolds ?? false, hasBlocks: selectedOverlay?.hasBlocks ?? false,
-                profiles: profiles.map(\.name), currentProfile: profiles.firstIndex { $0.current }, windowProfile: profiles.firstIndex { $0.here }, offeredTabs: panelTabs))
+                offeredTabs: panelTabs))
         // The Usage tab's line goes with the tab (no agent on screen; `features/*/def.rs` `menu`).
         if !agentOnScreen { menu.hidden.insert("showUsage") }
         // ⌥⌘↑ and ⌥⌘↓ are Select Pane in a terminal and Move Item in a list (`table.rs`: Terminal and List scopes). The menu would

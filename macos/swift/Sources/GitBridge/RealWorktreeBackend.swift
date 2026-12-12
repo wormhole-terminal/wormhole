@@ -21,9 +21,6 @@ public struct RealWorktreeBackend: WorktreeBackend {
         service.setOptions(base: base, cloneBuildFolders: cloneBuildFolders)
     }
 
-    /// The window's profile made the worktrees of this service: they are remembered in its database.
-    public func followProfile(_ id: String) { _ = service.followProfile(profile: id) }
-
     public func problem(making folder: String) async -> String? {
         await GitQueue.run { [service] in service.problem(folder: folder) }
     }

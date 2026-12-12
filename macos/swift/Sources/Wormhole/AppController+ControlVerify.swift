@@ -50,7 +50,7 @@ extension AppController {
         let sources = hub.actions.palette
         let actions = sources.actions()
         let commands = CommandCatalog.commands(
-            for: hub.state, sources: sources, actions: actions, profiles: sources.profiles(), hits: sources.settings(query), scope: scope, query: query,
+            for: hub.state, sources: sources, actions: actions, hits: sources.settings(query), scope: scope, query: query,
             recent: [])
         let rows = PaletteRows.rows(scope: scope, query: query, commands: commands, suggested: actions.suggested)
         guard command == "palette-run" else { return reply(rows.map(Self.line).joined(separator: "\n")) }

@@ -36,20 +36,12 @@ enum RecordMapping {
         ImportRecord(id: row.id, app: row.app, summary: row.summary)
     }
 
-    /// The profile Wormhole is in; Default's own start folder is the home folder, shown as `~`.
-    static func profile(_ rows: [SettingsProfileRow]) -> ProfileRecord? {
-        guard let row = rows.first(where: \.isActive) ?? rows.first else { return nil }
-        return ProfileRecord(
-            name: row.name, startFolder: row.startDir.isEmpty ? "~" : row.startDir, gitName: row.gitName,
-            gitEmail: row.gitEmail)
-    }
-
     static func option(_ row: SettingsOptionRow) -> SettingOption {
         SettingOption(value: .string(row.value), label: row.label, detail: row.detail)
     }
 }
 
-// The Command line tool, the approvals and the profiles.
+// The Command line tool and the approvals.
 extension RecordMapping {
     static func commandLine(_ row: CliToolRecord) -> CommandLineToolRecord {
         let state: CommandLineToolRecord.State =
@@ -96,11 +88,5 @@ extension RecordMapping {
         case .run: .run
         case .open: .open
         }
-    }
-
-    static func choice(_ row: SettingsProfileRow) -> ProfileChoice {
-        ProfileChoice(
-            id: row.id, name: row.name, isDefault: row.isDefault, isActive: row.isActive,
-            deleteQuestion: profileDeleteQuestion(profile: row.name), copyLabel: profileCopyOption(profile: row.name))
     }
 }

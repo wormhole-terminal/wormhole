@@ -23,8 +23,7 @@ extension AppController {
         guard let window = session.window else { return }
         // No terminal, or none with a name yet: the window keeps the name it opened with.
         if let name = session.hub.state.selectedTerminal?.title, !name.isEmpty, window.title != name { window.title = name }
-        let look = session.dress.look
-        let behaviour = session.windows.backend.windowAnimation(
+        let behaviour = windowsHost.backend.windowAnimation(
             motion: look.motionFeature, reduceMotion: look.themes.reduceMotion, background: options.background,
             grows: session.grow != nil)
         let wanted: NSWindow.AnimationBehavior = switch behaviour {

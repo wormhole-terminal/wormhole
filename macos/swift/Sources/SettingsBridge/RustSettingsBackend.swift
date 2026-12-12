@@ -15,29 +15,17 @@ public final class RustSettingsBackend: SettingsBackend {
     public private(set) var lastRefusal: String?
     private var observers: [Int: @MainActor () -> Void] = [:]
     private var nextObserver = 0
-    /// The profile's fonts folder with CoreText, for the settings of the profile Wormhole is in only: the settings of a
-    /// window beside it or of a parked one register nothing (`FontFolder`), and neither do these once Wormhole left.
-    private var fonts: FontFolder?
-    public var fontFolder: FontFolderState { fonts?.state ?? FontFolderState() }
+    /// The fonts folder with CoreText (`FontFolder`).
+    private let fonts: FontFolder
+    public var fontFolder: FontFolderState { fonts.state }
 
-    /// With `registersFonts`, `bundledFonts` are registered with CoreText before anything is drawn, with the files of the
-    /// profile's fonts folder.
-    init(handle: SettingsHandle, relay: WakeRelay, bundledFonts: [URL] = [], registersFonts: Bool = true) {
+    /// `bundledFonts` are registered with CoreText before anything is drawn, with the files of the fonts folder.
+    init(handle: SettingsHandle, relay: WakeRelay, bundledFonts: [URL] = []) {
         self.handle = handle
         values = JSONValue.map(from: handle.values())
-        if registersFonts {
-            let folder = FontFolder(bundled: bundledFonts)
-            _ = folder.take(from: handle)
-            fonts = folder
-        }
+        fonts = FontFolder(bundled: bundledFonts)
+        _ = fonts.take(from: handle)
         relay.attach(self)
-    }
-
-    /// Wormhole switched to another profile: this one's font files are unregistered, before the new profile's settings
-    /// register theirs, and are not followed here any more (GPUI: `fonts.rs:83-99`, the folder of the profile it is in).
-    public func leaveFonts() {
-        fonts?.leave()
-        fonts = nil
     }
 
     public func set(_ key: String, to value: JSONValue) {
@@ -66,11 +54,11 @@ public final class RustSettingsBackend: SettingsBackend {
     }
 
     /// The file changed under the handle, or something it resolves with did (a theme file edited on disk, a font added, the
-    /// profile's feature switches): take the new values and tell the observers either way. The handle wakes only when it
+    /// feature switches): take the new values and tell the observers either way. The handle wakes only when it
     /// read something again, and what moved is not always a value here.
     func woke() {
         _ = handle.drain()
-        _ = fonts?.take(from: handle)
+        _ = fonts.take(from: handle)
         reload(woken: true)
     }
 

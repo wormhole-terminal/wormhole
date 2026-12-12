@@ -25,11 +25,6 @@ struct MenuFacts {
     var hasFolds = false
     /// The selected terminal's shell has integration: the command blocks' items have blocks to act on.
     var hasBlocks = false
-    /// The profiles' names, in the order of the list, and the one Wormhole is in.
-    var profiles: [String] = []
-    var currentProfile: Int?
-    /// The one this window is in (the odd window of another profile is not the one Wormhole is in).
-    var windowProfile: Int?
     /// The panel's tabs on offer now (nil: all); a Show action of one that is not is hidden or greyed, as the GPUI app binds a
     /// tab's action only while the tab is offered.
     var offeredTabs: [PanelTab]?
@@ -58,6 +53,8 @@ enum MenuStateMaker {
         menu.hidden.insert("toggleTerminalTabs")
         // There is no welcome to show: a first launch plays the start animation, and that is all of it.
         menu.hidden.formUnion(["showIntro", "playWelcomeCursor", "playWelcomePortal", "playWelcomeLogo"])
+        // The core's profiles are not offered here: there is the one the data folder is in.
+        menu.hidden.formUnion(["newProfile", "manageProfiles", "switchProfile", "openWindowInProfile", "moveWindowToProfile"])
         // No list here has rows a key moves (the core's Move Up and Move Down were the notes' and next steps').
         menu.hidden.formUnion(["moveItemUp", "moveItemDown"])
         menu.checked.insert(tabAction(state.panelTab))
@@ -105,7 +102,6 @@ enum MenuStateMaker {
         let numbered = SidebarNumbering.numbered(state)
         menu.terminals = numbered.map(\.title)
         menu.currentTerminal = numbered.firstIndex { $0.id == state.selected }
-        (menu.profiles, menu.currentProfile, menu.windowProfile) = (facts.profiles, facts.currentProfile, facts.windowProfile)
         return menu
     }
 

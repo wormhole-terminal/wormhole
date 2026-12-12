@@ -17,21 +17,19 @@ public enum SettingsBridge {
         public let shortcuts: RustShortcuts
     }
 
-    /// Opens `profile`'s settings (`nil`: the profile Wormhole is in) and starts following its file. Reads, and may
-    /// create, `config.json`: call it off the main thread when the window is not waiting for it. Only the settings of the
-    /// profile Wormhole is in (`nil`) register its fonts folder with CoreText; a named profile's (a window beside, a parked
-    /// one) register none, as GPUI registers `active_profile::paths().fonts_dir()` alone (`fonts.rs:77`).
+    /// Opens the settings and starts following their file. Reads, and may create, `config.json`: call it off the main
+    /// thread when the window is not waiting for it. The fonts folder beside it is registered with CoreText.
     @MainActor
     public static func make(
-        profile: String? = nil, platform: RustSettingsHost.Platform = .init(),
+        platform: RustSettingsHost.Platform = .init(),
         importHome: String? = ProcessInfo.processInfo.environment["WORMHOLE_IMPORT_HOME"], // text: environment variable
         hiding: Set<String> = []
     ) throws -> Kit {
         let relay = WakeRelay()
-        let handle = try SettingsHandle.open(profile: profile, listener: relay)
+        // No profile named: the one the data folder is in.
+        let handle = try SettingsHandle.open(profile: nil, listener: relay)
         let schema = try SettingsSchema(json: Data(settingsSchemaJson().utf8)).hiding(hiding)
-        let backend = RustSettingsBackend(
-            handle: handle, relay: relay, bundledFonts: platform.bundledFonts(), registersFonts: profile == nil)
+        let backend = RustSettingsBackend(handle: handle, relay: relay, bundledFonts: platform.bundledFonts())
         return Kit(
             schema: schema, backend: backend,
             host: RustSettingsHost(handle: handle, backend: backend, platform: platform, importHome: importHome),
@@ -41,10 +39,9 @@ public enum SettingsBridge {
     /// The window's model over the real core.
     @MainActor
     public static func makeModel(
-        profile: String? = nil, platform: RustSettingsHost.Platform = .init(), selection: String = "appearance",
-        hiding: Set<String> = []
+        platform: RustSettingsHost.Platform = .init(), selection: String = "appearance", hiding: Set<String> = []
     ) throws -> SettingsModel {
-        let kit = try make(profile: profile, platform: platform, hiding: hiding)
+        let kit = try make(platform: platform, hiding: hiding)
         return SettingsModel(
             schema: kit.schema, backend: kit.backend, host: kit.host, searcher: kit.searcher,
             shortcuts: kit.shortcuts, selection: selection)

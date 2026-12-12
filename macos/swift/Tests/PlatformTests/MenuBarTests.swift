@@ -9,9 +9,6 @@ import Testing
         state.checked = ["showChanges"]
         state.terminals = ["sidebar polish", "diff perf", "zsh", "auth tokens", "rate limits"]
         state.currentTerminal = 0
-        state.profiles = ["Default", "Work"]
-        state.currentProfile = 0
-        state.windowProfile = 0
         state.debug = true
         return state
     }

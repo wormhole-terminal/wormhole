@@ -30,7 +30,7 @@ extension WindowHub {
             resetRow: { [unowned self] in if !zenActive { actions.resetTitleRow() } },
             customizeRow: { [unowned self] in actions.revealSetting("title-row") },
             canInsert: terminal.activity != .exited)
-        title.canEditRow = !zenActive && actions.editsSettings()
+        title.canEditRow = !zenActive
         // Under Zen mode the row on screen is Zen's: the menu ticks the person's own.
         title.ownRow = { [unowned self] in
             guard zenActive, let keys = actions.ownTitleRow() else { return nil }

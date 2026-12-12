@@ -18,25 +18,20 @@ import WorkspaceModel
 extension AppController {
     /// A window over its own workspace: filled from what was saved or planned for it (`empty`: terminals are about to
     /// move into it). The window itself is `present`ed apart.
-    func makeSession(window id: WindowID, empty: Bool = false, in windows: WindowsHost? = nil) -> WindowSession {
-        let windowsHost = windows ?? self.windowsHost
-        // Before its terminals start: the engine knows the colours of the window's own profile (the first window of another
-        // profile in this run makes that profile's look, which tells them), so a program that asks at once is answered right.
-        _ = profileLook(for: windowsHost.profile)
+    func makeSession(window id: WindowID, empty: Bool = false) -> WindowSession {
         let host = WorkspaceHost.make(options, windows: windowsHost, window: id, empty: empty)
-        let factory = TerminalFactory(options: options, source: host.source)
+        let factory = TerminalFactory(options: options, look: terminalLook, source: host.source)
         let command = WorktreeCommand()
         let panel = PanelBackendsFactory.make(options, store: host.store, command: command, profile: windowsHost.profile)
         let hub = WindowHub(store: host.store, terminals: TerminalViews { factory.make($0) }, panelBackends: panel.backends)
         command.hub = hub
-        let session = WindowSession(id: id, windows: windowsHost, hub: hub, factory: factory, usage: panel.usage, backends: panel.backends)
+        let session = WindowSession(id: id, hub: hub, factory: factory, usage: panel.usage, backends: panel.backends)
         #if WITH_UNIFFI
             // The title row's order of giving way is the core's, wherever the core runs the window.
             if options.isReal { (hub.rowFitting, hub.splitMotion) = (CoreRowFitting(), CoreSplitMotion()) }
         #endif
-        // Before it is dressed: the registry tells the app's own windows from another profile's by their look.
         sessions.append(session)
-        dressForProfile(session)
+        settingsApplier?.dress(session)
         connect(session)
         followCloseDot(of: session)
         session.saver = WindowSaver(session: session, windows: windowsHost.backend)
@@ -68,24 +63,18 @@ extension AppController {
         hub.actions.terminalMenu = { [weak self, weak session] in self?.terminalMenu(for: $0, in: session) }
         hub.actions.perform = { [weak self] in self?.router.run(ActionID(rawValue: $0)) }
         hub.actions.palette = paletteSources(for: session)
-        hub.notices.chipOn = { [weak self, weak session] in session.flatMap { self?.noticesOn($0) } ?? true }
+        hub.notices.chipOn = { [weak self] in self?.noticesOn ?? true }
         hub.onRestartToUpdate = { [weak self] in self?.updateFollower?.requestRestart() }
         hub.notices.onDismissed = { [weak self] in if case .warned(.updateReady(let version)) = $0 { self?.updateFollower?.closed(version) } }
         hub.launchesApps = policy.touchesSystem
         hub.notices.onOpenLogs = { [dataDirectory] in ExternalOpen.open(dataDirectory.appendingPathComponent("logs")) }
         hub.actions.openSettings = { [weak self] in self?.showSettings() }
-        hub.actions.profiles = profileList(for: session)
-        // The status bar counts every window in sight (this one's terminals first), and a click goes to the terminal's own window.
+        // The status bar counts every window (this one's terminals first), and a click goes to the terminal's own window.
         hub.actions.everyTerminal = { [weak self, weak session] in
             guard let self, let session else { return [] }
-            return session.hub.state.all + shown.filter { $0 !== session }.flatMap { $0.hub.state.all }
+            return session.hub.state.all + sessions.filter { $0 !== session }.flatMap { $0.hub.state.all }
         }
         hub.actions.showTerminal = { [weak self] in self?.show(terminal: $0) }
-        hub.actions.windowProfile = { [weak self, weak session] in
-            guard let self, let session else { return nil }
-            return profileList(for: session)().first { $0.here && !$0.current }
-        }
-        hub.actions.profile = profileActions(for: session)
         hub.terminalDrag.tearOff = { [weak self, weak session] in
             guard let self, let session else { return false }
             return tearOffReleased($0, at: $1, from: session)

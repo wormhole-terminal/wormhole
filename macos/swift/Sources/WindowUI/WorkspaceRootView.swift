@@ -12,7 +12,7 @@ import WorkspaceModel
 
 public struct WorkspaceRootView: View {
     let hub: WindowHub
-    let dress: WindowDress
+    let look: WindowLook
     @State private var widths = PaneLayout()
     @State private var facts = WindowFacts()
     @State private var sidebarSlide: ColumnSlide
@@ -32,18 +32,14 @@ public struct WorkspaceRootView: View {
         var extent: CGFloat
     }
 
-    public init(hub: WindowHub, look: WindowLook = WindowLook()) { self.init(hub: hub, dress: WindowDress(look)) }
-
-    /// A window whose look can change under it (it follows the profile the window is in).
-    public init(hub: WindowHub, dress: WindowDress) {
+    public init(hub: WindowHub, look: WindowLook = WindowLook()) {
         self.hub = hub
-        self.dress = dress
+        self.look = look
         _sidebarSlide = State(initialValue: ColumnSlide(open: hub.state.sidebarVisible))
         _panelSlide = State(initialValue: ColumnSlide(open: hub.state.panelVisible))
     }
 
     public var body: some View {
-        let look = dress.look
         WindowBody(
             hub: hub, widths: $widths, facts: WindowFacts(isFullScreen: facts.isFullScreen, lightsEnd: facts.lightsEnd, edge: look.margins.edge),
             sidebarSlide: sidebarSlide, panelSlide: panelSlide, drag: $drag, animates: !reduceMotion
@@ -75,7 +71,6 @@ public struct WorkspaceRootView: View {
         .environment(hub.focus)
         .environment(\.windowFront, hub.focus.front)
         .environment(\.cardGlass, look.glassOn)
-        // The window's own profile's theme, which is the app's one store for a window of the profile Wormhole is in.
         .themed(look.themes)
         .worktreeSheets(hub.panel.worktrees)
         .ignoresSafeArea()

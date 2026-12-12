@@ -1,6 +1,5 @@
-// What a profile's settings say of each of its windows, which the window's hub holds itself: the title row's order, the
-// app "Open in" starts, what the core's workspace counts by, and the right panel's switches. Applied to the windows of
-// the profile the values are of, never to another profile's.
+// What the settings say of each window, which the window's hub holds itself: the title row's order, the app "Open in"
+// starts, what the core's workspace counts by, and the right panel's switches.
 
 import PanesModel
 import PanesUI
@@ -10,7 +9,7 @@ import WorkspaceModel
 
 @MainActor
 enum HubSettings {
-    /// Everything at once, for a window made after the settings were applied (or moved into the profile).
+    /// Everything at once, for a window made after the settings were applied.
     static func dress(_ hub: WindowHub, _ values: [String: JSONValue], zen: WindowShown?) {
         applyTitleRow(values, zen: zen, to: [hub])
         if values["open_in"] != nil { applyOpenIn(values, to: [hub]) }
@@ -18,7 +17,7 @@ enum HubSettings {
         PanelSettings.apply(values, to: [hub])
     }
 
-    /// Which features the window's profile has on (`FeatureMask`): the core's workspace offers only their panel tabs.
+    /// Which features are on (`FeatureMask`): the core's workspace offers only their panel tabs.
     static func applyFeatures(off: Set<String>, to hub: WindowHub) {
         for feature in FeatureKey.allCases { hub.send(.setFeature(feature, !off.contains(feature.rawValue))) }
     }

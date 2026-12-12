@@ -12,8 +12,6 @@ public struct PaletteSources: Sendable {
     /// One setting by its id, for a recent one.
     public var setting: @MainActor @Sendable (String) -> PaletteSetting?
     public var commits: @MainActor @Sendable () -> [PaletteCommit]
-    /// The profiles, for the rows that switch to one, open a window in it or move the window to it.
-    public var profiles: @MainActor @Sendable () -> [PaletteProfile]
     /// Runs a keymap action by id: the router, as the menu and the key do.
     public var perform: @MainActor @Sendable (String) -> Void
     /// Opens a setting's row, or a commit in History.
@@ -40,7 +38,6 @@ public struct PaletteSources: Sendable {
         settings: @escaping @MainActor @Sendable (String) -> [PaletteSetting] = { _ in [] },
         setting: @escaping @MainActor @Sendable (String) -> PaletteSetting? = { _ in nil },
         commits: @escaping @MainActor @Sendable () -> [PaletteCommit] = { [] },
-        profiles: @escaping @MainActor @Sendable () -> [PaletteProfile] = { [] },
         perform: @escaping @MainActor @Sendable (String) -> Void = { _ in },
         reveal: @escaping @MainActor @Sendable (Command.Target) -> Void = { _ in },
         hiddenActions: @escaping @MainActor @Sendable () -> [String] = { [] },
@@ -55,19 +52,19 @@ public struct PaletteSources: Sendable {
         self.opened = opened
         (self.terminals, self.shells) = (terminals, shells)
         (self.openInNewWindow, self.closeTerminal) = (openInNewWindow, closeTerminal)
-        (self.hiddenActions, self.hotkey, self.profiles) = (hiddenActions, hotkey, profiles)
+        (self.hiddenActions, self.hotkey) = (hiddenActions, hotkey)
         (self.actions, self.settings, self.setting, self.commits) = (actions, settings, setting, commits)
         (self.perform, self.reveal, self.copySettingKey) = (perform, reveal, copySettingKey)
     }
 }
 
 extension CommandCatalog {
-    /// Everything the palette lists for this window, scope and query. The caller reads the profiles when the palette opens
-    /// and the settings a query finds once per query (`hits`: they cost a search and a file read), not on every redraw;
+    /// Everything the palette lists for this window, scope and query. The caller reads the settings a query finds once
+    /// per query (`hits`: they cost a search and a file read), not on every redraw;
     /// settings are listed only for a query (or, empty, the ones chosen lately: `recent`), commits where they are listed.
     @MainActor
     public static func commands(
-        for state: WorkspaceState, sources: PaletteSources, actions: ActionList, profiles: [PaletteProfile],
+        for state: WorkspaceState, sources: PaletteSources, actions: ActionList,
         hits: [PaletteSetting], scope: PaletteScope, query: String, recent: [String], now: Date = Date()
     ) -> [Command] {
         let typed = !query.trimmingCharacters(in: .whitespaces).isEmpty
@@ -78,7 +75,7 @@ extension CommandCatalog {
             : recent.compactMap { id in id.hasPrefix("setting-") ? sources.setting(String(id.dropFirst("setting-".count))) : nil }
         let commits = scope == .all || scope == .commits ? sources.commits() : []
         return commands(
-            for: state, actions: actions, settings: settings, commits: commits, profiles: profiles,
+            for: state, actions: actions, settings: settings, commits: commits,
             terminals: sources.terminals(), shells: sources.shells(), now: now)
     }
 }

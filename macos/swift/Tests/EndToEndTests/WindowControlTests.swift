@@ -2,8 +2,8 @@ import Foundation
 import Testing
 
 /// Several windows and the command line (`control [--from <terminal>] <words…>`, the request `Wormhole <words…>` sends, its
-/// reply's JSON line): keys reaching the window they are for, a split's share, a worktree asked for by a script, windows of a
-/// second profile and what they write, and a port a program listens on.
+/// reply's JSON line): keys reaching the window they are for, a split's share, a worktree asked for by a script, and a
+/// port a program listens on.
 extension EndToEnd {
     @Test("keys sent to the first window act there while the second is in front; `new-terminal` and `list` from the command line")
     @MainActor func keysInTheirWindow() async throws {
@@ -69,35 +69,6 @@ extension EndToEnd {
             await app.send(["key return"])
             let three = Listing(await app.until("rows") { Listing($0).live.count == 3 })
             app.expect(three.rows.contains { $0.folder.contains("fix-x") }, "a terminal in the worktree:\n\(three.text)")
-        }
-    }
-
-    @Test("a window of a second profile: ⌘N there opens another of that profile, and its View switches write that profile's file")
-    @MainActor func profileWindows() async throws {
-        try await Instance.with { app in
-            app.expect(await app.reply("profile-new Work"), contains: "profile-new Work")
-            let profiles = await app.until("profiles") { $0.contains("\"Work\"") }
-            guard let line = profiles.split(separator: "\n").first(where: { $0.contains("\"Work\"") }) else { return }
-            let words = line.split(separator: " ").map(String.init)
-            guard let id = words.first == "*" ? words.dropFirst().first : words.first else { return }
-
-            // Making a profile enters it (the Default one's window goes out of sight, a Work one comes): `profile-open` adds
-            // another window of it, and ⌘N in a Work window one more.
-            let work: (String) -> Int = { $0.components(separatedBy: "profile=\(id) ").count - 1 }
-            let entered = work(await app.until("sessions") { work($0) >= 1 })
-            await app.send(["profile-open \(id)"])
-            await app.until("sessions") { work($0) == entered + 1 }
-            // Among the windows in sight (all Work's now), the second.
-            await app.send(["key cmd-n"], window: 2)
-            await app.until("sessions") { work($0) == entered + 2 }
-
-            let file = app.scratch.data.appendingPathComponent("profiles/\(id)/config.json")
-            await app.send(["action toggleStatusBar"], window: 2)
-            let written = await app.watch(file.deletingLastPathComponent(), timeout: 15) {
-                ((try? String(contentsOf: file, encoding: .utf8)) ?? "").contains("\"status_bar\"")
-            }
-            app.expect(written, "the Work profile's config.json has the switch: \(file.path)")
-            app.expect(!(app.scratch.dataFile("config.json") ?? "").contains("\"status_bar\": true"), "nothing of it went to the Default profile's file")
         }
     }
 

@@ -3,21 +3,12 @@ import Testing
 
 /// The Usage tab read with `usage` (`Readout`'s shape) after reports made through `usage-status` (Claude Code's status line JSON,
 /// as its command hands it over), and the folder picker's recent folders with `recents folders`. TO-VERIFY.md lines 61, 73,
-/// 252, 732, 791, 961, 962.
+/// 252, 732, 791, 962.
 extension EndToEnd {
     /// Claude Code's status line input with a five-hour limit `used` % that resets `seconds` from now.
     static func statusLine(used: Int, resetsIn seconds: Int) -> String {
         let at = Int(Date().timeIntervalSince1970) + seconds
         return #"{"rate_limits": {"five_hour": {"used_percentage": \#(used), "resets_at": \#(at)}}}"#
-    }
-
-    /// A profile made and its id (Wormhole goes into it).
-    @MainActor static func newProfile(_ app: Instance, _ name: String) async -> String? {
-        await app.send(["profile-new \(name)"])
-        let profiles = await app.until("profiles") { $0.contains("\"\(name)\"") }
-        guard let line = profiles.split(separator: "\n").first(where: { $0.contains("\"\(name)\"") }) else { return nil }
-        let words = line.split(separator: " ").map(String.init)
-        return words.first == "*" ? words.dropFirst().first : words.first
     }
 
     @Test("a limit that resets in under a minute counts down by the second while the tab is up; Updated says just now (791, 962)")
@@ -44,24 +35,6 @@ extension EndToEnd {
             for window in [1, 2] {
                 await app.until("usage", window: window) { Readout($0).first("report")?.words.first == "claude" }
             }
-        }
-    }
-
-    @Test("a report goes to the profile Wormhole is in; a window of the other profile draws that profile's reports (961)")
-    @MainActor func usagePerProfile() async throws {
-        try await Instance.with(shell: .agent("claude")) { app in
-            guard let work = await Self.newProfile(app, "Work") else { return app.fail("the Work profile") }
-            await app.send(["profile-open default"])
-            await app.until("sessions") { $0.split(separator: "\n").contains { $0.contains("profile=default ") && $0.contains("visible=true") } }
-            await app.send(["usage-status \(Self.statusLine(used: 30, resetsIn: 3600))"])
-            let sessions = await app.reply("sessions")
-            // The window of the profile Wormhole is in (Work) has it; the Default window opened beside it does not. Counted
-            // among the windows in sight: the first Default window is parked.
-            guard let workWindow = await app.window(inProfile: work), let otherWindow = await app.window(inProfile: "default") else {
-                return app.fail("a window of each profile in sight:\n\(sessions)")
-            }
-            await app.until("usage", window: workWindow) { Readout($0).first("report") != nil }
-            app.expect(Readout(await app.reply("usage", window: otherWindow)).first("report") == nil, "the other profile's window has none:\n\(sessions)")
         }
     }
 

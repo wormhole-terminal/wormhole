@@ -16,8 +16,7 @@ struct SidebarColumn: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SidebarTitleRow(
-                facts: facts, send: hub.send, menu: hub.newTerminalMenu, profiles: hub.actions.profiles(), profileActions: hub.actions.profile)
+            SidebarTitleRow(facts: facts, send: hub.send, menu: hub.newTerminalMenu)
             SidebarView(
                 state: hub.state, appearance: look.sidebar, hooks: hub.sidebarHooks, link: hub.sidebarLink, send: hub.send
             )

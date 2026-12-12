@@ -73,33 +73,6 @@ extension EndToEnd {
         }
     }
 
-    @Test("a new profile is made and entered; deleting it puts Wormhole back in Default and removes its folder")
-    @MainActor func profiles() async throws {
-        try await Instance.with { app in
-            let made = await app.reply("profile-new Work")
-            app.expect(made, contains: "profile-new Work ok")
-            let listed = await app.until("profiles") { $0.contains("\"Work\"") && $0.split(separator: "\n").first { $0.contains("\"Work\"") }?.hasPrefix("*") == true }
-            guard let line = listed.split(separator: "\n").first(where: { $0.contains("\"Work\"") }),
-                let id = line.split(separator: " ").dropFirst().first.map(String.init)
-            else { return }
-            let folder = app.scratch.data.appendingPathComponent("profiles/\(id)")
-            app.expect(FileManager.default.fileExists(atPath: folder.path), "the profile's folder is made: \(folder.path)")
-            await app.until("sessions") { $0.contains("profile=\(id) visible=true") }
-            // The Profile page's fields, committed as a blur commits them: the profile Wormhole is in takes them.
-            let fields = await app.reply("profile color=green git=Tester")
-            app.expect(fields, contains: "|green|")
-            app.expect(fields, contains: "problem=none")
-
-            app.expect(await app.reply("profile-delete default"), contains: "error")
-            await app.send(["profile-delete \(id)"])
-            let back = await app.until("profiles") { !$0.contains("\"Work\"") }
-            app.expect(back.split(separator: "\n").first { $0.hasPrefix("*") }?.contains("default") == true, "Wormhole is in Default:\n\(back)")
-            app.expect(await app.waitFor(folder, present: false), "the profile's folder is gone")
-            let sessions = await app.until("sessions") { !$0.contains("profile=\(id)") }
-            app.expect(sessions, contains: "profile=default")
-        }
-    }
-
     @Test("the command line tool installs into the instance's own folder only, and uninstalls")
     @MainActor func commandLineTool() async throws {
         try await Instance.with { app in

@@ -44,11 +44,7 @@ struct EntryRowView: View {
     /// The control folder's `settings-page` reads the same.
     static func caption(_ entry: SettingsSchema.Entry, _ model: SettingsModel) -> Caption? {
         switch entry.id {
-        case "profile-start": return Caption(model.profile.form?.startCaption)
         case "worktree-base": return Caption(model.host.worktreeCaption(base: model.value("worktree_base").string ?? ""))
-        case "profile-delete":
-            guard model.host.panelRecords().profiles.first(where: \.isActive)?.isDefault == true else { return nil }
-            return Caption(Words.text("settings-profile-the-default-profile-stays-it-holds", fallback: "The Default profile stays: it holds the data Wormhole always had."))
         case "notify-permission":
             let said = NotifyText.permission(model.notifyStatus.permission)
             return Caption(said.hint, label: said.title)

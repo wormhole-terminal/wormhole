@@ -37,27 +37,16 @@ public struct PaletteCommit: Sendable, Equatable {
     }
 }
 
-/// A profile Wormhole can switch to, open a window in or move the window to: where it is in the list and what it is.
-public struct PaletteProfile: Sendable, Equatable {
-    public var name: String
-    /// The one Wormhole is in.
-    public var isShown: Bool
-    /// The one this window belongs to.
-    public var isHere: Bool
-
-    public init(name: String, isShown: Bool, isHere: Bool) { (self.name, self.isShown, self.isHere) = (name, isShown, isHere) }
-}
-
 public enum CommandCatalog {
     public static func commands(
         for state: WorkspaceState, actions: ActionList = ActionList(), settings: [PaletteSetting] = [],
-        commits: [PaletteCommit] = [], profiles: [PaletteProfile] = [], terminals: [PaletteTerminal] = [],
+        commits: [PaletteCommit] = [], terminals: [PaletteTerminal] = [],
         shells: [PaletteShell] = [], now: Date = Date()
     ) -> [Command] {
         let listed = terminals.isEmpty ? state.all.enumerated().map { PaletteTerminal($1, number: $0 < 9 ? $0 + 1 : nil) } : terminals
-        // The Actions group in core's order: the table's, the shells', the profiles'.
+        // The Actions group in core's order: the table's, then the shells'.
         return self.actions(actions, for: state) + shells.map(command)
-            + profileCommands(profiles) + settings.map(command) + commits.map(command) + self.terminals(listed, now: now)
+            + settings.map(command) + commits.map(command) + self.terminals(listed, now: now)
             + folders(of: listed)
     }
 
@@ -68,33 +57,6 @@ public enum CommandCatalog {
             target: .newTerminalWith(shell.key), searchText: [shell.commandLine], section: .terminal)
         command.detailIsCode = true
         return command
-    }
-
-    /// With another profile to go to: a row to switch to each profile that is not shown, to open a window in each, and to
-    /// move this window to each it is not in (core's palette, in that order).
-    private static func profileCommands(_ profiles: [PaletteProfile]) -> [Command] {
-        guard profiles.count > 1 else { return [] }
-        let kinds: [(Command.ProfileCommand, (String) -> String, String, (PaletteProfile) -> Bool, String?)] = [
-            (
-                .switchTo, { Words.text("palette-profile-switch", ["profile": .text($0)], fallback: "Switch to \($0)") },
-                "person.crop.circle", { !$0.isShown }, Words.text("palette-profile-switch-detail", fallback: "every window switches")
-            ),
-            (
-                .openWindowIn, { Words.text("palette-profile-open-window", ["profile": .text($0)], fallback: "Open window in \($0)") },
-                "macwindow", { _ in true }, nil
-            ),
-            (
-                .moveWindowTo, { Words.text("palette-profile-move-window", ["profile": .text($0)], fallback: "Move this window to \($0)") },
-                "arrow.left.arrow.right", { !$0.isHere }, nil
-            ),
-        ]
-        return kinds.flatMap { kind, title, symbol, offered, detail in
-            profiles.enumerated().filter { offered($0.element) }.map { index, profile in
-                Command(
-                    id: "profile-\(kind)-\(index)", title: title(profile.name), detail: detail, lead: .symbol(symbol),
-                    target: .profile(kind, index), section: .profiles)
-            }
-        }
     }
 
     static func actions(_ list: ActionList, for state: WorkspaceState) -> [Command] {

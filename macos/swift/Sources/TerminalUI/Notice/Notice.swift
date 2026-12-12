@@ -43,7 +43,7 @@ public enum Notice: Hashable, Sendable {
 
     /// Stays on the chip until it is clicked.
     public enum Warning: Hashable, Sendable {
-        case hostFallback, moveToApplications, dataFolder
+        case hostFallback, moveToApplications
         case updateReady(version: String)
         /// A Probe's hook offers a file in `terminal`'s folder: a click opens it, never anything by itself.
         case probeOffer(terminal: Int, text: String, words: String)
@@ -66,7 +66,7 @@ public enum Notice: Hashable, Sendable {
     /// A warning with an explanation behind an ⓘ.
     var hasInfo: Bool {
         switch self {
-        case .warned(.hostFallback), .warned(.moveToApplications), .warned(.dataFolder): true
+        case .warned(.hostFallback), .warned(.moveToApplications): true
         default: false
         }
     }

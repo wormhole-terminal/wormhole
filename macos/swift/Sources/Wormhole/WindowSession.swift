@@ -11,12 +11,8 @@ import WorkspaceModel
 @MainActor
 final class WindowSession {
     let id: WindowID
-    /// The windows of the profile this one belongs to: it is saved and forgotten there.
-    var windows: WindowsHost
     let hub: WindowHub
     let factory: TerminalFactory
-    /// What the window is drawn with: its own profile's look and theme (`dressForProfile`).
-    let dress = WindowDress()
     /// The core's usage service (real windows only).
     let panelUsage: AnyObject?
     /// What the right panel reads through (the core's where real).
@@ -25,13 +21,11 @@ final class WindowSession {
     var grow: TearOffGrow?
     var controller: WorkspaceWindowController?
     var saver: WindowSaver?
-    /// Out of sight with its terminals running: its profile is not the one Wormhole is in (`switchProfile`).
-    var parked = false
     /// A close question of this window is up or being put together: a second one is dropped until it is answered.
     var asking = false
 
-    init(id: WindowID, windows: WindowsHost, hub: WindowHub, factory: TerminalFactory, usage: AnyObject?, backends: PanelUI.PanelBackends) {
-        (self.id, self.windows, self.hub, self.factory, panelUsage, panelBackends) = (id, windows, hub, factory, usage, backends)
+    init(id: WindowID, hub: WindowHub, factory: TerminalFactory, usage: AnyObject?, backends: PanelUI.PanelBackends) {
+        (self.id, self.hub, self.factory, panelUsage, panelBackends) = (id, hub, factory, usage, backends)
     }
 
     var window: NSWindow? { controller?.window }

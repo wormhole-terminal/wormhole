@@ -121,8 +121,6 @@
                 let holder = session(holding: Int(terminal.session))
                 tab.selected = holder?.hub.state.selected.map(Int64.init) == terminal.session
                 tab.key = holder?.window?.isKeyWindow ?? false
-                // Told by the settings of the profile the terminal's window is in, not the shown profile's.
-                tab.settings = holder.map { NoticeSettingsMaker.settings(settingsBackend(of: $0).values) }
                 return tab
             }
         }

@@ -69,10 +69,7 @@ public final class HookServerHandle {
     /// The window in front is `window` (`WindowSession.id`): `new-terminal` without `--window` opens there and `list` marks it.
     public func setFrontWindow(_ window: Int64) { server.setFrontWindow(window: window) }
 
-    /// Another profile's desk: what the requests reaching that profile's windows are judged by.
-    public func addDesk(_ desk: AccessDesk) { server.addDesk(desk: desk) }
-
-    /// Profile `profile`'s settings changed: the server reads its agent-access mode again.
+    /// The settings of the core's store `profile` changed: the server reads its agent-access mode again.
     public func settingsChanged(profile: String) { server.settingsChanged(profile: profile) }
 
     /// The Probes that are on are read again (core `probes::reload`): the backstop for edits behind the app's back.
