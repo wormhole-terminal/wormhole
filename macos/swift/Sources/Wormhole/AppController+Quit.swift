@@ -163,8 +163,7 @@ extension AppController {
             let programs = terminal.runStatus == .idle ? terminal.command.map { [$0] } ?? [] : []
             var detail = terminal.asksToClose || fromCommandLine
                 ? CloseQuestions.session(
-                    agent: terminal.agent?.name, stakes: Self.stakes(of: [terminal], in: session), status: terminal.runStatus,
-                    commandRunning: terminal.command != nil, programs: programs)
+                    agent: terminal.agent?.name, status: terminal.runStatus, commandRunning: terminal.command != nil, programs: programs)
                 : ""
             if fromCommandLine { detail += " " + AuxText.controlCloseAsked }
             if let extra { detail = detail.isEmpty ? extra.note : detail + " " + extra.note }
@@ -209,9 +208,7 @@ extension AppController {
             let extra = await worktreeClose(of: members, in: session, group: true)
             guard !running.isEmpty || extra != nil else { return finishClosingGroup(id, in: session) }
             var detail = !running.isEmpty
-                ? CloseQuestions.group(
-                    terminals: members.count, running: running.map(\.runningFact), programs: running.compactMap(\.command),
-                    stakes: Self.stakes(of: members, in: session))
+                ? CloseQuestions.group(terminals: members.count, running: running.map(\.runningFact), programs: running.compactMap(\.command))
                 : ""
             if let extra { detail = detail.isEmpty ? extra.note : detail + " " + extra.note }
             let question = Question(
@@ -233,8 +230,7 @@ extension AppController {
         let question = Question(
             title: AuxText.closeWindowTitle,
             detail: CloseQuestions.window(
-                terminals: session.hub.state.live.count,
-                running: running.map(\.runningFact), programs: running.compactMap(\.command), stakes: Self.stakes(of: session.hub.state.all, in: session)),
+                terminals: session.hub.state.live.count, running: running.map(\.runningFact), programs: running.compactMap(\.command)),
             confirm: AuxText.closeConfirmWindow)
         session.asking = true
         Task {
@@ -242,13 +238,6 @@ extension AppController {
             // `close()` does not ask the window again: the question was this.
             if case .confirm = await QuestionSheet(question).ask(in: session.window) { session.window?.close() }
         }
-    }
-
-    /// What closing these terminals discards of their notes and tasks, in the core's words, while the Notes tab is on
-    /// (`close_stakes`: each feature that is on says what it holds).
-    static func stakes(of terminals: [TerminalSummary], in session: WindowSession) -> [String] {
-        guard session.hub.panelTabs.contains(.notes) else { return [] }
-        return NoteRules.closeStake(terminals.reduce(0) { $0 + $1.noteCount }).map { [$0] } ?? []
     }
 
     private func finishClosingGroup(_ id: GroupID, in session: WindowSession) {

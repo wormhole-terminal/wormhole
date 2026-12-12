@@ -17,8 +17,6 @@ enum SpecimenContent {
         switch id {
         case "sidebar":
             SidebarView(state: MockWorkspace.state, send: { _ in }).frame(height: 560).clipped().allowsHitTesting(false)
-        case "notes":
-            NotesSpecimen().frame(height: 360).clipped().allowsHitTesting(false)
         case "changes":
             ChangesSpecimen(opensFirst: false).frame(height: 300).clipped().allowsHitTesting(false)
         case "history":

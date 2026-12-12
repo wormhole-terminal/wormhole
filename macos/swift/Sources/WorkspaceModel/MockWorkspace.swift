@@ -87,7 +87,7 @@ public enum MockWorkspace {
                 MockTerminal(
                     TerminalSummary(
                         id: 12, title: "release 1.7", folder: app, branch: "release/1.7", activity: .needsInput, isPinned: true,
-                        unread: true, agent: .claude, message: "Run the release script?", noteCount: 1),
+                        unread: true, agent: .claude, message: "Run the release script?"),
                     line("Needs input · Run the release script?", .attention))),
             .group(
                 GroupHead(id: 1, name: "Wormhole", color: .blue, folder: app),
@@ -95,7 +95,7 @@ public enum MockWorkspace {
                     MockTerminal(
                         TerminalSummary(
                             id: 1, title: "sidebar polish", folder: app, branch: "sidebar-polish", activity: .working,
-                            agent: .claude, noteCount: 2, changeCount: 7), line("Working · 3m")),
+                            agent: .claude, changeCount: 7), line("Working · 3m")),
                     MockTerminal(
                         TerminalSummary(id: 2, title: "cargo test", folder: app, branch: "main", activity: .working),
                         line("cargo test -p wormhole-term", command: true, trail: "1:12")),
@@ -122,7 +122,7 @@ public enum MockWorkspace {
                             id: 7, title: "deploy preview", folder: web, branch: "hero-copy", activity: .failed, unread: true,
                             changeCount: 4), line("pnpm deploy · exit 1", .failed, command: true, trail: "2m ago")),
                 ]),
-            .loose(MockTerminal(TerminalSummary(id: 11, title: "docs pass", folder: "~/Documents/notes", activity: .finished, agent: .codex, noteCount: 3), line("Finished · 12m ago", .done))),
+            .loose(MockTerminal(TerminalSummary(id: 11, title: "docs pass", folder: "~/Documents/notes", activity: .finished, agent: .codex), line("Finished · 12m ago", .done))),
             .group(
                 GroupHead(id: 3, name: "Infra", color: .cyan, isFolded: true, folder: "~/infra"),
                 [

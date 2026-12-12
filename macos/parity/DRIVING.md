@@ -141,9 +141,6 @@ Added by wave 6, second pass (dev tooling, GPUI's remaining commands; written wi
 
 | Command | Example | Does |
 |---|---|---|
-| `note-seed [count] [lines]` / `note-toggle <n>` | `note-seed 50 12` | that many notes of that many lines (GPUI's text); fold or unfold the n-th note |
-| `task-seed [open] [done]` / `task-done <n>` | `task-seed 38 12` | that many next steps, the done ones spread among the open; tick or untick the n-th |
-| `send` / `send-submit` / `stash` | `send-submit` | the focused note (the walker's, else the newest) goes to the terminal (and Return); the prompt typed in an agent's box becomes a note |
 | `comment [text]` | `comment too long` | the comment dialog a click on a diff line opened (a sheet on the window): text set (none: what was typed in it), saved, closed; says the review's summary (`1 comment`); `error: no comment dialog is open` while no sheet is up |
 | `flags` | `flags` | the feature flags that are on as the window in front has them, `flags on=automation,notices` (its profile's, read from the file a moment after `set feature_flags=…` wrote it) |
 | `changes` | `changes` | the Changes tab on show (GPUI's `changes`) and what its store holds: `changes phase=loaded files=1 open=README.md diff=shown hunks=1`, then a line a file in the list's order, `  M README.md +1 -0` (the kind's letter, the path, lines added and removed, `-` where git counts none) |
@@ -211,10 +208,10 @@ none of these; `status-bar` is the bar's switch, so its items are `status-items`
 | `title` | the core's title state of the selected terminal as Swift prints it, then `gauge: …` and `hidden-from-agents: <bool>` (the lock the row draws: it comes from the list's summary of the terminal, which the core's title does not carry) |
 | `sheet ok\|cancel\|info` | the sheet on the window in front (a save or print panel): its kind, title and the name in its field, then answered. `sheet ok` saves under the name the panel opened with, and the reply to the action that opened it (`export <path>`) says which file was written; a path after `ok` does not rename a save panel that is already up |
 | `trust-state` | `trust-state <trusted\|changed\|untrusted> "<project name>" summary="…" lines="<n>" [problem="…"]`: what the open project commands window draws (its model's review, which follows the project's changes); `trust-state none` while it is closed (`trust` opens it for the project in front) |
-| `project-layout` / `project-note <prompt id>` / `step-draft` | the Project tab's Open terminals; a prompt's Copy into a new note; Notes' Add next step |
+| `project-layout` | the Project tab's Open terminals |
 | `panel-kept` | `panel-kept files="<ids>" changes="<ids>" history="<ids>" roots="<folders>" [watching] [shown]`: the terminals each store keeps a state for, the folders' repository roots, whether Files reads and watches |
 | `studio-complete [text]` | types `text` into the selected token's value field (nothing: leaves what it holds), then the list the field itself shows under it: `studio-complete <the field's text> items=<n>` then `item "<label>" insert="…" group="…" [function]`; `error: no value field shows <token>` for a metric or without the Studio's window |
-| additions | `project-state` ends with `dir=<.wormhole\|.andromeda> problem=<…\|->` (no project: `project=none loaded=… problem=…`); `history-state` ends with `present=[…]`; `notes` ends with `draft=<bool>`; `windows` lines end with `edited=<bool>`; `diff-header` has `widest="<columns>"` |
+| additions | `project-state` ends with `dir=<.wormhole\|.andromeda> problem=<…\|->` (no project: `project=none loaded=… problem=…`); `history-state` ends with `present=[…]`; `windows` lines end with `edited=<bool>`; `diff-header` has `widest="<columns>"` |
 
 Also wave 9: `key cmd-left|cmd-right|cmd-backspace` (any key the keymap gives a view's own action, `ActionRouter.viewed`) goes the
 keyboard's way, to the terminal's `performKeyEquivalent` before the menus; `key esc` in a field goes through the window first, so
@@ -247,7 +244,6 @@ Added by wave 12, lane panel (the right panel's parts and the cursor; written wi
 | `diff-layout split\|unified` | the header's Split / Unified switch (it writes `diff_split`); `error:` where the view had no room for it |
 | `review-paste` / `review-clear` | the review bar's Paste into Terminal and Clear (`ChangesStore.pasteReview`, the bar's clear): `<command> copied-instead=<bool>` (true: the program takes no paste as text, the review went to the clipboard); `error:` while no bar is shown |
 | `comment-remove` | the comment dialog's Remove (offered only for a line with a comment): the review's summary after it |
-| `task-move <from> <to>` / `note-move <from> <to>` | a step or a note dropped on another (1-based), the drop's own `move` (`NotesStore.moveTask`/`moveNote`, core `view::reorder::move_item`); the drag's gesture stays a person's |
 | `cursor [terminal]` | the cursor as that terminal's view draws it next (`MetalTerminalView.cursorReadout`, from what `TerminalScene` builds its row from): `cursor drawn=<block\|underline\|beam\|outline\|none> shape= blinking= on= focused= hidden= at=<row>,<col> colour=#rrggbb`, or `cursor none` |
 
 Added by wave 12 (lane chrome; written without compiling, see TO-VERIFY.md): what a window's views drew, read from the views
@@ -273,7 +269,7 @@ Added by wave 13 (lane fix): no new command; how `key` and `text` get there (`Ap
   `performKeyEquivalent`, replaced for that moment only, as `keyWindow` and `isKeyWindow` are): the app's monitors, the
   application's order for a key (the views' `performKeyEquivalent`, the menus, `keyDown`) and the window's own dispatch run as
   for a real key. What the pointer commands do is unchanged: they hand their events to the window themselves.
-- **A key whose action the window's menus leave out** (its feature is off in the window's profile: ⌥⌘S with Notes off) goes the
+- **A key whose action the window's menus leave out** (its feature is off in the window's profile: ⌥⌘S, the core's Stash Prompt, which this app has not) goes the
   keyboard's way instead of running the action's handler: the reply is `key <spec> focus=…`, without `-> <action>`.
 
 - **A Settings control out of sight** (`settings-press`, `settings-record`): on a display shorter than the page (a hosted runner's)
@@ -346,7 +342,7 @@ column edge, row context menu, rename typed into a SwiftUI field, the wheel; `T1
 ## End-to-end tests
 
 `macos/swift/Tests/EndToEndTests` is the first suite that uses the app instead of its parts: short scenarios a person would do
-(a first window, new/select/rename/close, splits, groups and tabs, the palette, Settings, the right panel, notes, quit and come back,
+(a first window, new/select/rename/close, splits, groups and tabs, the palette, Settings, the right panel, quit and come back,
 a worktree, an agent's status, two windows, the Theme Studio's contrast and versions), each asserted on what the app reports through this control folder, never on pixels. One
 `Instance` (`Instance.swift`) starts the built `Wormhole` with `--background` on a scratch folder, sends a batch (a `sync <token>`
 after every command says it is done: the wait is on the output file's change events and a deadline, never a pause), and always ends

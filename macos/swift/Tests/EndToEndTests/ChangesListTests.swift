@@ -68,7 +68,7 @@ extension EndToEnd {
             let one = Readout(await app.until("panel-tabs") { Readout($0).line("tab", "changes")?["badge"] == "1" })
             app.expect(Instance.plain(one.line("tab", "changes")?["spoken"] ?? "").contains("1"), "VoiceOver hears the count:\n\(one.text)")
 
-            // History is the other tab: it needs no flag (Notes is a feature behind one).
+            // History is the other tab: it needs no flag.
             await app.send(["tab history"])
             await app.until("panel-tabs") { Readout($0).line("tab", "history")?.has("shown") == true }
             try app.scratch.write(repo, "b.txt", "b\nB\n")

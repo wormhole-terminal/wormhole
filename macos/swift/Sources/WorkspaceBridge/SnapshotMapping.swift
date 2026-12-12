@@ -47,7 +47,7 @@ extension WorkspaceModel.TerminalSummary {
         self.init(
             id: Int(core.id), title: core.name, folder: core.folder, branch: core.branch, activity: Activity(core.state),
             isPinned: core.pinned, unread: core.unread, hasBell: core.bell, agent: core.agent.flatMap { AgentID(command: $0.key) },
-            message: core.message, splitID: core.split.id.map(Int.init), noteCount: Int(core.notes),
+            message: core.message, splitID: core.split.id.map(Int.init),
             changeCount: Int(core.changes ?? 0), isAgentHidden: core.agentHidden, forgetsText: core.forgetText, repo: core.repo,
             isDirty: core.dirty, ahead: Int(core.ahead), behind: Int(core.behind), repoFiles: core.repoFiles.map(Int.init),
             glyph: WorkspaceModel.TileGlyph(core.glyph), worktreeOf: core.worktree)

@@ -36,13 +36,18 @@ extension AppController {
         return Set(settingsModel.host.flags().filter(\.on).map(\.key))
     }
 
-    /// The features that are off in `session`'s window's own profile: what hides their actions from menus, palette and sheet.
+    /// The features that are off in `session`'s window's own profile: what hides their actions from menus, palette and sheet,
+    /// and what the core's workspace is told, so it offers none of their tabs. The ones this app does not have are off
+    /// whatever the profile's switches and flags say.
     func featuresOff(_ session: WindowSession) -> Set<String> {
         #if WITH_UNIFFI
-            if options.isReal { return profileFlags.featuresOff(profile: session.windows.profile) }
+            if options.isReal { return profileFlags.featuresOff(profile: session.windows.profile).union(Self.absentFeatures) }
         #endif
-        return []
+        return Self.absentFeatures
     }
+
+    /// The core's features this app has nothing for: notes and tasks.
+    private static let absentFeatures: Set<String> = ["notes"]
 
     /// `profile`'s settings were read again: its windows take the feature switches it has now (the panel's tabs are the
     /// core workspace's), and the menus, which leave out what is off, are built again.

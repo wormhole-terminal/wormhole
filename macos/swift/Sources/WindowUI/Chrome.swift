@@ -66,7 +66,7 @@ extension WorkspaceState {
         sections.first { $0.rows.contains { $0.id == selected } || $0.tiles.contains { $0.id == selected } }?.head
     }
 
-    /// The row's own summary (it has the git and notes counts) when it is listed, else the all-terminals one of a folded group.
+    /// The row's own summary (it has the git counts) when it is listed, else the all-terminals one of a folded group.
     /// The row has no `since` (when it got into its state): that comes from the all-terminals one.
     public var selectedTerminal: TerminalSummary? {
         guard var row = terminals.first(where: { $0.id == selected }) else { return all.first { $0.id == selected } }

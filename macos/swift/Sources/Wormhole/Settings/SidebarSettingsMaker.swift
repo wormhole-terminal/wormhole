@@ -14,7 +14,6 @@ enum SidebarSettingsMaker {
         next.cards = values["show_groups_as_cards"]?.bool ?? current.cards
         next.fadesGroupColours = values["fade_group_colors"]?.bool ?? current.fadesGroupColours
         next.showsGroupFolders = values["show_group_folders"]?.bool ?? current.showsGroupFolders
-        next.showsNotes = values["sidebar_notes"]?.bool ?? current.showsNotes
         next.showsChanges = values["sidebar_changes"]?.bool ?? current.showsChanges
         next.changesScope = values["sidebar_changes_scope"]?.string.flatMap(ChangesScope.init(rawValue:)) ?? current.changesScope
         next.showsStatus = values["sidebar_status_dot"]?.bool ?? current.showsStatus

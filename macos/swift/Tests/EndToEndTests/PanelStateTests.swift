@@ -2,17 +2,17 @@ import Foundation
 import Testing
 
 /// What the panel and the window hold that a person reads off them: what the stores keep per terminal (`panel-kept`), a
-/// diff's extent at the tab width (`diff-header`'s `widest`), the open commit's present files (`history-state present=`), a
-/// draft step (`notes draft=`), the project's problem and folder (`project-state`), the project commands' words for no project
+/// diff's extent at the tab width (`diff-header`'s `widest`), the open commit's present files (`history-state present=`), the
+/// project's problem and folder (`project-state`), the project commands' words for no project
 /// (`trust-state`), the Studio's completion list (`studio-complete`), the title row's and exited bar's words, the overlay,
 /// the close button's dot (`windows edited=`), the restart question, the command line's unknown command. TO-VERIFY.md lines
-/// 224, 227, 287, 318, 322, 325, 422, 425, 463, 612, 613, 660, 730, 770, 788, 790, 805, 936, 958, 1137.
+/// 224, 227, 287, 318, 322, 325, 422, 425, 463, 612, 613, 660, 730, 770, 805, 936, 1137.
 extension EndToEnd {
     @Test("what Files, Changes and History keep for a terminal goes when it closes; Files reads only while shown (422, 612, 613)")
     @MainActor func panelKeptPerTerminal() async throws {
         try await Instance.with { app in
             // The panel's tabs are features behind their flags, which a window follows: on for what this scenario shows.
-            await app.flags(["notes_and_tasks": true, "files": true])
+            await app.flags(["files": true])
             let repo = try app.scratch.repository("kept-repo")
             let first = await app.terminal(in: repo)
             guard let a = first.selected else { return }
@@ -24,7 +24,7 @@ extension EndToEnd {
             await app.send(["close \(first.rows.firstIndex { $0.id == a }.map { $0 + 1 } ?? 1)"])
             await app.until("panel-kept") { !(Readout($0).first("panel-kept")?["files"] ?? "").contains(String(a)) }
             // Another tab shown: Files stops reading its folder.
-            await app.send(["tab notes"])
+            await app.send(["tab changes"])
             await app.until("panel-kept") { Readout($0).first("panel-kept")?.has("watching") == false }
         }
     }
@@ -59,21 +59,6 @@ extension EndToEnd {
         }
     }
 
-    @Test("a draft step goes when another terminal is selected (788)")
-    @MainActor func draftStepLeaves() async throws {
-        try await Instance.with { app in
-            // The panel's tabs are features behind their flags, which a window follows: on for what this scenario shows.
-            await app.flags(["notes_and_tasks": true])
-            await app.send(["key cmd-t", "tab notes"])
-            let two = Listing(await app.until("rows") { Listing($0).live.count == 2 })
-            guard let other = two.live.first(where: { $0 != two.selected }) else { return }
-            await app.send(["step-draft"])
-            app.expect(await app.reply("notes"), contains: "draft=true")
-            await app.send(["select \(other)"])
-            await app.until("notes") { $0.contains("draft=false") }
-        }
-    }
-
     @Test("a broken trusted-projects.json is said on the no-project card; an .andromeda project's head names its folder (425)")
     @MainActor func projectStoresProblem() async throws {
         try await Instance.with { app in
@@ -105,14 +90,13 @@ extension EndToEnd {
         }
     }
 
-    @Test("Open terminals twice opens the layout once; the first with focus is selected; a prompt copied into a note shows Notes (224, 227, 790, 958)")
-    @MainActor func projectLayoutAndPromptNote() async throws {
+    @Test("Open terminals twice opens the layout once; the first with focus is selected (224, 227)")
+    @MainActor func projectLayoutOpensOnce() async throws {
         try await Instance.with(auth: "allow") { app in
-            // Notes is a feature behind its own flag: without it the window has no Notes tab to show.
-            await app.flags(["project_folders": true, "notes_and_tasks": true])
+            await app.flags(["project_folders": true])
             let repo = try app.scratch.repository("layout-project")
             let layout = #"{"sessions": [{"name": "api", "run": "true", "focus": true}, {"name": "web", "run": "true"}]}"#
-            try app.scratch.project(repo, files: ["layout.json": layout, "prompts/review.md": "# Review\nLook at it.\n"])
+            try app.scratch.project(repo, files: ["layout.json": layout])
             await app.terminal(in: repo)
             await app.send(["tab project"])
             await app.until("project-state") { $0.contains("root=") }
@@ -124,11 +108,6 @@ extension EndToEnd {
             app.expect(opened.row(opened.selected ?? -1)?.title == "api", "the first with focus is selected:\n\(opened.text)")
             await app.send(["project-layout", "delay 500"])
             app.expect((await app.rows()).live.count == before + 2, "the second Open terminals opens nothing")
-
-            await app.send(["project-note review"])
-            await app.until("state") { $0.contains("tab=notes") }
-            // The note is the prompt's text; its heading is the prompt's name, not part of what is copied (`prompt_to_note`).
-            app.expect(await app.until("notes") { $0.contains("Look at it.") }, contains: #"notes=["Look at it."]"#)
         }
     }
 

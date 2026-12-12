@@ -25,7 +25,6 @@ final class MappingTests: XCTestCase {
         XCTAssertEqual(mapped.terminal.activity, .needsInput)
         XCTAssertEqual(mapped.terminal.agent, .claude)
         XCTAssertEqual(mapped.terminal.changeCount, 3)
-        XCTAssertEqual(mapped.terminal.noteCount, 2)
         XCTAssertTrue(mapped.terminal.unread && mapped.terminal.isPinned)
         XCTAssertEqual(mapped.number, 7)
         XCTAssertEqual(mapped.keycap, "⌘7")
@@ -143,7 +142,7 @@ final class MappingTests: XCTestCase {
         XCTAssertEqual(WormholeBindings.Action(.splitDown(4)), .splitBeside(anchor: 4, axis: .column))
         XCTAssertEqual(WormholeBindings.Action(.movePane(3, beside: 1, zone: .top)), .movePane(id: 3, target: 1, zone: .top))
         XCTAssertEqual(WormholeBindings.Action(.focusDirection(.left)), .focusDirection(.left))
-        XCTAssertEqual(WormholeBindings.Action(.showPanelTab(.notes)), .showPanelTab(.notes))
+        XCTAssertEqual(WormholeBindings.Action(.showPanelTab(.history)), .showPanelTab(.history))
         XCTAssertEqual(
             WormholeBindings.Action(.dropTerminal(1, over: .after(.split(7)))), .dropTerminal(dragged: 1, over: .after(.split(7))))
         XCTAssertEqual(Over(.row(2, .middle)), .row(id: 2, part: .middle))
@@ -209,7 +208,6 @@ final class MappingTests: XCTestCase {
         XCTAssertEqual(folded?.asksToClose, true)
         XCTAssertEqual(folded?.runningCommand, "claude")
         XCTAssertEqual(folded?.run, .attention)
-        XCTAssertEqual(folded?.noteCount, 2)
         XCTAssertEqual(all.counts, TerminalCounts(needsYou: 1, working: 2, finished: 3, failed: 4, quiet: 5))
     }
 

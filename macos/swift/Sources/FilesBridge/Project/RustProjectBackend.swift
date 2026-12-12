@@ -99,11 +99,6 @@ public final class RustProjectBackend: ProjectBackend, @unchecked Sendable {
         await perform { try service.sendPrompt(root: root, id: id) }
     }
 
-    public func text(ofPrompt id: String, at root: String) async -> String? {
-        let service = service
-        return await offMain { try? service.promptText(root: root, id: id) }
-    }
-
     public func openLayout(at root: String) async {
         let service = service
         await perform { try service.openLayout(root: root) }

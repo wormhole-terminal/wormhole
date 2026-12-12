@@ -1,12 +1,12 @@
 // A right panel tab's glyph playing once as its tab becomes the active one (`icon_motion/tab_glyph`): each icon does what
 // it is about, drawn from pieces of the icon itself laid over it. Git-compare's two commits fill in turn, the commit's dot
-// fills as its lines draw out, the gauge's needle sweeps up, the page's lines are written, the folder flashes full. Each
+// fills as its lines draw out, the gauge's needle sweeps up, the folder flashes full. Each
 // ends on the plain icon, which is also how it is drawn before its first run: the picture is the icon's pieces, whose rest
 // frame is the icon. Which one an icon plays is the icon's business, so a tab bar needn't know what a tab is.
 
 import SwiftUI
 
-/// The tab icons that play something: compare, commit, gauge, file-text and folder. Another icon is drawn plainly.
+/// The tab icons that play something: compare, commit, gauge and folder. Another icon is drawn plainly.
 public struct TabGlyph: View {
     let icon: Lucide
     let size: CGFloat
@@ -30,7 +30,6 @@ public struct TabGlyph: View {
         case .gitCompare: compare
         case .commit: commit
         case .gauge: gauge
-        case .fileText: notes
         case .folder: folder
         default: LucideView(icon: icon, size: size)
         }
@@ -90,29 +89,6 @@ public struct TabGlyph: View {
                 CubicKeyframe(0.06 * 135, duration: 0.7 * total, startVelocity: 2.5 * 143.1 / (0.7 * total))
                 CubicKeyframe(0, duration: 0.3 * total)
             }
-        }
-    }
-
-    /// The page's three lines are written one after the other, each a fifth of the run after the one above (480 ms). The
-    /// lines start at x 8, their round ends reaching a unit past on each side; the first is short.
-    private var notes: some View {
-        let total = 0.48
-        let lines = [("M10 9H8", 10.0), ("M16 13H8", 16.0), ("M16 17H8", 16.0)]
-        return Color.clear.frame(width: size, height: size).keyframeAnimator(
-            initialValue: Beat(first: 1, second: 1, third: 1), trigger: run
-        ) { _, now in
-            let written = [now.first, now.second, now.third]
-            ZStack {
-                LucidePart.Piece.page
-                ForEach(lines.indices, id: \.self) { line in
-                    LucidePart.Piece.line(lines[line].0, cut: LucidePart.cut(7, 0, 7 + (lines[line].1 + 1 - 7) * written[line], 24))
-                }
-            }
-            .frame(width: size, height: size)
-        } keyframes: { _ in
-            KeyframeTrack(\.first) { MoveKeyframe(0); lift(1, 0.45 * total) }
-            KeyframeTrack(\.second) { MoveKeyframe(0); LinearKeyframe(0, duration: 0.2 * total); lift(1, 0.45 * total) }
-            KeyframeTrack(\.third) { MoveKeyframe(0); LinearKeyframe(0, duration: 0.4 * total); lift(1, 0.45 * total) }
         }
     }
 

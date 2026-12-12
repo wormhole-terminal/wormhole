@@ -4,8 +4,8 @@ import Testing
 /// The window's small parts read and pressed through their own closures: the find bar (`find-state`), the branch chip
 /// (`branch-chip`), a group's popover (`group-popover`, then `popover`), the +
 /// menu (`plus-menu`), a diff line's comment (`comment-at`, `comment`, `review`), a copy's chip (`notice chip`), the
-/// status bar of another window's terminal, a group's name field, a selection stashed as a note. TO-VERIFY.md lines 27, 53,
-/// 138, 168, 169, 179, 181, 182, 195, 431, 769, 771, 827, 890, 960.
+/// status bar of another window's terminal, a group's name field. TO-VERIFY.md lines 27, 53, 138, 168, 169, 179, 181, 182,
+/// 195, 769, 771, 827, 890, 960.
 extension EndToEnd {
     @Test("⌘F with a word selected opens Find with that word as its query (27)")
     @MainActor func findSeededBySelection() async throws {
@@ -167,22 +167,6 @@ extension EndToEnd {
             app.expect(await rename(["text Kept", "key return"]) == "Kept", "Return keeps the new name")
             app.expect(await rename(["key backspace", "key return"]) == "Kept", "a blank name keeps the old one")
             app.expect((await app.reply("keys")).hasPrefix("focus=terminal"), "the keys are back on the terminal")
-        }
-    }
-
-    @Test("⌥⌘S with text selected in the terminal makes it a note and shows Notes (431)")
-    @MainActor func stashSelection() async throws {
-        try await Instance.with { app in
-            // The panel's tabs are features behind their flags, which a window follows: on for what this scenario shows.
-            await app.flags(["notes_and_tasks": true])
-            await app.send(["text stash-me", "key return"])
-            let screen = await app.screen(showing: "stash-me")
-            let lines = screen.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
-            guard let row = lines.firstIndex(where: { $0.hasPrefix("stash-me") }) else { return app.fail("on screen:\n\(screen)") }
-            await app.send(["select-cells \(row) 0 \(row) 7", "key alt-cmd-s"])
-            let notes = await app.until("notes") { $0.contains("stash-me") }
-            app.expect(notes, contains: "stash-me")
-            await app.until("state") { $0.contains("tab=notes") }
         }
     }
 }

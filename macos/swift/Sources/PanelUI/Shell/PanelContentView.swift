@@ -16,9 +16,8 @@ public struct PanelContentView: View {
             switch controller.tab {
             case .changes: ChangesView(store: controller.changes, presentation: controller.presentation).transition(motion.content)
             case .history: HistoryView(store: controller.history, presentation: controller.presentation, now: controller.now ?? Int(Date().timeIntervalSince1970)).transition(motion.content)
-            case .notes: NotesView(store: controller.notes).transition(motion.content)
             case .usage: UsageView(store: controller.usage, now: controller.now).transition(motion.content)
-            case .project: ProjectView(store: controller.project, notes: controller.notes).transition(motion.content)
+            case .project: ProjectView(store: controller.project).transition(motion.content)
             case .files: FilesView(store: controller.files, presentation: controller.presentation).transition(motion.content)
             }
         }

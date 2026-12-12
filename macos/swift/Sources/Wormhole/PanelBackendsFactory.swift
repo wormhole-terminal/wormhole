@@ -22,10 +22,8 @@ private extension String {
 
 @MainActor
 enum PanelBackendsFactory {
-    /// The backends, and where the Notes tab keeps its text (nil: nowhere, as in the sample).
     struct Made {
         var backends = PanelUI.PanelBackends.mock()
-        var notes: (any NotesPersisting)?
         /// The core's usage service, which the hook socket feeds (a `UsageService`).
         var usage: AnyObject?
     }
@@ -53,7 +51,6 @@ enum PanelBackendsFactory {
                     // The first window's is everyone's: a second window's tab moves with it, and it outlives that window.
                     usage = files.usage
                     (backends.files, backends.project, backends.usage) = (files.files, files.project, files.usage)
-                    made.notes = files.notes
                     made.usage = files.usage.service
                 } catch {
                     FileHandle.standardError.write(Data("panel: files, project and usage are the sample (\(error))\n".utf8)) // text: a line on stderr for whoever launched the app

@@ -14,8 +14,7 @@
 //   `title-words` / `exited-words`   what the title row says after the name, what the exited bar says ("fish exited"), or none
 //   `overlay`                        the palette or the shortcut sheet up over the window: `overlay <palette|shortcuts|none>`
 //   `trust-state`                    what the open project commands window shows (`trust` opens it), or none
-//   `step-draft`                     Notes' Add next step: the draft row opens (`notes` says `draft=true`)
-//   `project-layout` / `project-note <prompt>`  the Project tab's Open terminals, a prompt's Copy into a new note
+//   `project-layout`                 the Project tab's Open terminals
 //   `profile-chip [switch <n>]`      the profiles the chip is given (`HubActions.profiles`, what it draws: none while there is
 //                                    one): `profile-chip choices=<n>` then `choice <id> "<name>" [current] [here]`; `switch <n>` is
 //                                    its menu's n-th profile chosen (`ProfileActions.switchTo`, what the menu's row calls)
@@ -72,12 +71,6 @@ extension AppController {
         case "title-words": reply("title-words " + (hub.titleWords(look: look).map(Readout.quote) ?? "none"))
         case "exited-words": reply("exited-words " + (hub.exitedWords.map(Readout.quote) ?? "none"))
         case "overlay": reply("overlay \(hub.overlayName)")
-        case "step-draft":
-            // Notes' "Add next step": the draft row opens at the end of the steps (`StepsCard`'s button).
-            let notes = hub.panel.notes
-            notes.model.stepsCollapsed = false
-            (notes.draftAfter, notes.drafting) = (nil, true)
-            reply("step-draft")
         case "trust-state":
             // What the open project commands window draws (its model's review, which follows the project's changes):
             // `trust-state <status> "<name>" summary="…" [problem="…"] lines="<n>"`, or `trust-state none` while it is closed.
@@ -89,11 +82,6 @@ extension AppController {
             // The Project tab's Open terminals (`ProjectStore.openLayout`).
             hub.panel.project.openLayout()
             reply("project-layout")
-        case "project-note":
-            // A prompt's Copy into a new note.
-            guard let prompt = hub.panel.project.state?.prompts.first(where: { $0.id == argument }) else { reply("error: no prompt \(argument)"); return true }
-            hub.panel.project.copyToNote(prompt, in: hub.panel.notes)
-            reply("project-note \(argument)")
         default: return false
         }
         return true

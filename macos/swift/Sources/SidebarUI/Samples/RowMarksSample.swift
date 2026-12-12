@@ -14,7 +14,7 @@ public struct ChainMarkSpecimen: View {
     /// The sample, drawn by the app's own views.
     public var body: some View {
         RowDetails(
-            terminal: TerminalSummary(id: 1, title: "landing hero", noteCount: 2),
+            terminal: TerminalSummary(id: 1, title: "landing hero"),
             marks: SplitMarks(chain: true, members: 2), isSelected: false)
     }
 }

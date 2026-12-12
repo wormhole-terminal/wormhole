@@ -10,8 +10,6 @@ extension EndToEnd {
     @Test("from a subfolder, Changes lists the repository's files by their whole path, a nested repository as a folder, and opens a diff")
     @MainActor func changesFromASubfolder() async throws {
         try await Instance.with { app in
-            // The panel's tabs are features behind their flags, which a window follows: on for what this scenario shows.
-            await app.flags(["notes_and_tasks": true])
             let repo = try app.scratch.repository("sub-repo", files: ["README.md": "one\n", "crates/x/lib.rs": "fn x() {}\n"])
             try app.scratch.write(repo, "crates/x/lib.rs", "fn x() {}\nfn y() {}\n")
             // An untracked folder that is a repository of its own: git lists it as one entry.
@@ -33,7 +31,7 @@ extension EndToEnd {
             app.expect(keys.hasPrefix("focus=terminal"), "the terminal has the keys:\n\(keys)")
 
             // Away on another tab while a file changes: back on Changes, the list is read again.
-            await app.send(["tab notes"])
+            await app.send(["tab history"])
             try app.scratch.write(repo, "crates/x/new.txt", "new\n")
             await app.until("changes") { $0.contains("files=3") && $0.contains("crates/x/new.txt") }
         }

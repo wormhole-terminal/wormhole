@@ -1,6 +1,6 @@
-// The Project tab's sections, each a card with the same head as Notes and Changes, open, with its count: the per-feature
-// switches ("Use from this project", for you only), the actions (a click runs one), the prompts (paste one, or copy it
-// into a note to edit first) and the terminal layout with the button that opens it.
+// The Project tab's sections, each a card with the same head as Changes, open, with its count: the per-feature switches
+// ("Use from this project", for you only), the actions (a click runs one), the prompts (a click pastes one) and the terminal
+// layout with the button that opens it.
 
 import DesignSystem
 import PanelModel
@@ -48,7 +48,6 @@ struct ProjectActionsCard: View {
 
 struct ProjectPromptsCard: View {
     let store: ProjectStore
-    let notes: NotesStore
     let prompts: [ProjectPrompt]
     @Environment(\.tokens) private var tokens
 
@@ -58,10 +57,7 @@ struct ProjectPromptsCard: View {
             ForEach(prompts) { prompt in
                 TwoLineRow(
                     title: prompt.title, detail: prompt.detail,
-                    actions: [
-                        .init(symbol: "arrow.up.right", label: panelText("project-prompt-paste", "Paste into the terminal")) { store.send(prompt) },
-                        .init(symbol: "doc.badge.plus", label: panelText("project-prompt-note", "Copy into a new note")) { store.copyToNote(prompt, in: notes) },
-                    ]
+                    actions: [.init(symbol: "arrow.up.right", label: panelText("project-prompt-paste", "Paste into the terminal")) { store.send(prompt) }]
                 ) {
                     PanelIcon("doc.text", size: Metric.glyph).foregroundStyle(tokens.textMuted)
                 }

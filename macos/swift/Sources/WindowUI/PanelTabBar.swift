@@ -113,18 +113,17 @@ private struct PanelTabButton: View {
 
 extension PanelTab {
     /// The tabs in the GPUI app's order, which the model's own order (the enum's) is not.
-    static let barOrder: [PanelTab] = [.changes, .history, .notes, .usage, .project, .files]
+    static let barOrder: [PanelTab] = [.changes, .history, .usage, .project, .files]
 
     var title: String { rawValue.capitalized }
 
-    /// Lucide's git-compare, git-commit-horizontal, file-text, gauge, folder and folder-tree, as the GPUI app's tabs draw them.
+    /// Lucide's git-compare, git-commit-horizontal, gauge, folder and folder-tree, as the GPUI app's tabs draw them.
     var lucide: Lucide? {
         switch self {
         case .changes: .gitCompare
         case .usage: .gauge
         case .project: .folder
         case .files: .folderTree
-        case .notes: .fileText
         case .history: .commit
         }
     }

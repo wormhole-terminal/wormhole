@@ -10,7 +10,7 @@ struct DropsSpecimen: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space._4) {
             SidebarDragSpecimen()
-            Noted("← a split's terminals apart in the list: the chain mark, then the notes") { ChainMarkSpecimen() }
+            Noted("← a split's terminals apart in the list: the chain mark") { ChainMarkSpecimen() }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

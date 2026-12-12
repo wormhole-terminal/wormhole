@@ -25,13 +25,8 @@ enum PanelMetrics {
     static let kindLetter: CGFloat = 12
     /// Space left under the last card so its last row can scroll clear of the edge.
     static let tail: CGFloat = 16
-    /// The checkbox of a next step, and its mark (`style/checkbox.rs`).
-    static let checkbox: CGFloat = 14
-    static let checkMark: CGFloat = 10
-    /// A note's text lines: 14 pt on 20. How many an open note shows before it fades is the core's (`note_cap`).
-    static let noteLine: CGFloat = 20
-    /// What 14 pt text needs between lines to sit on the 20 pt line.
-    static let noteLineGap: CGFloat = 3
+    /// A line of body text in an editor: 14 pt on 20 (the review comment's box is four of them).
+    static let editorLine: CGFloat = 20
     /// A two-line commit row's lines (`NAME_LINE`, `META_LINE`) and the pad above and below.
     static let nameLine: CGFloat = 20
     static let metaLine: CGFloat = 16

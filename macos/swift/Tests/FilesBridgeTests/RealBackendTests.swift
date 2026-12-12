@@ -154,30 +154,4 @@ final class RealBackendTests: XCTestCase {
         XCTAssertEqual(reports.first?.limits, [PlanLimit(label: "5-hour limit", used: 25, resetsAt: 1_800_002_040)])
         XCTAssertFalse(usage.recordStatusLine("{}"), "no limits, no report")
     }
-
-    func testNotesComeBackAsSaved() throws {
-        let (backends, _) = try backends()
-        var model = NotesModel(notes: [Note(text: "a note", collapsed: true), Note(text: "")], tasks: TaskList([PanelTask(text: "step", done: true)]))
-        model.stepsCollapsed = true
-        XCTAssertTrue(backends.notes.save(session: 4242, model: model))
-        let back = backends.notes.load(session: 4242)
-        XCTAssertEqual(back.notes.map(\.text), ["a note"], "a blank note is never kept")
-        XCTAssertEqual(back.notes.map(\.collapsed), [true])
-        XCTAssertEqual(back.tasks.items.map(\.text), ["step"])
-        XCTAssertEqual(backends.notes.load(session: 4243), NotesModel())
-    }
-
-    /// A window moved to another profile keeps its notes in that profile's database from then on.
-    func testNotesFollowTheProfileTheWindowIsMovedTo() throws {
-        let (backends, _) = try backends()
-        let model = NotesModel(notes: [Note(text: "typed in default")], tasks: TaskList([]))
-        XCTAssertTrue(backends.notes.save(session: 5151, model: model))
-        backends.notes.follow(profile: "elsewhere")
-        XCTAssertEqual(backends.notes.load(session: 5151), NotesModel(), "the other profile's database has nothing of it")
-        XCTAssertTrue(backends.notes.save(session: 5151, model: NotesModel(notes: [Note(text: "typed there")], tasks: TaskList([]))))
-        backends.notes.follow(profile: "default")
-        XCTAssertEqual(backends.notes.load(session: 5151).notes.map(\.text), ["typed in default"])
-        backends.notes.follow(profile: "elsewhere")
-        XCTAssertEqual(backends.notes.load(session: 5151).notes.map(\.text), ["typed there"])
-    }
 }

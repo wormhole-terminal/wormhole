@@ -9,7 +9,6 @@ enum GalleryCatalog {
         Specimen("sidebar", "Sidebar", "bands, rows in every state, glyphs", area: .sidebar, column: .left),
         Specimen("statusbar", "Status bar", "the terminal that needs you, the counts, the state and the size, wide and narrow", area: .sidebar, column: .both),
         Specimen("icontabs", "Icon tabs", "the right panel's tabs, the active one with its count", area: .panel, column: .right),
-        Specimen("notes", "Notes and tasks", "a note, the steps, the checkboxes", area: .panel, column: .right),
         Specimen("changes", "Changes", "section bands, files, counts", area: .panel, column: .right),
         Specimen("history", "History", "commits, refs, the open one", area: .panel, column: .right),
         Specimen("project", "Project", "the trust callout, two-line rows, the folder's colour", area: .panel, column: .right),

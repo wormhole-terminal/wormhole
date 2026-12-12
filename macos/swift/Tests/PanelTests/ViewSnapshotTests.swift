@@ -28,17 +28,11 @@ final class ViewSnapshotTests: XCTestCase {
 
     /// A controller that has read its folder, as the window's has by the time a tab is looked at.
     func controller(_ tab: PanelTab, made: MadeWorktree? = nil) async throws -> PanelController {
-        let controller = PanelController(host: MockPanelHost(), backends: .mock(made: made), notes: PanelSamples.notes, tab: tab)
+        let controller = PanelController(host: MockPanelHost(), backends: .mock(made: made), tab: tab)
         controller.now = PanelSamples.now
         controller.follow(folder: Self.folder)
         try await Task.sleep(for: .milliseconds(250))
         return controller
-    }
-
-    func testNotes() async throws {
-        let notes = try await controller(.notes)
-        try each("notes", PanelContentView(controller: notes))
-        try each("notes-empty", NotesView(store: NotesStore()))
     }
 
     func testChanges() async throws {

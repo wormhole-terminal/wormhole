@@ -23,8 +23,7 @@ public struct TerminalSummary: Sendable, Equatable, Identifiable {
     public var message: String?
     /// The split the terminal is in; only whether two terminals have the same one matters.
     public var splitID: Int?
-    /// Notes and tasks still open (the row's count) and files changed (its "±N").
-    public var noteCount: Int
+    /// Files changed (the row's "±N").
     public var changeCount: Int
     /// "Hide from Agents" and "Forget text" (the row menu's checks): the model keeps them, the shell enforces them.
     public var isAgentHidden: Bool
@@ -73,7 +72,7 @@ public struct TerminalSummary: Sendable, Equatable, Identifiable {
     public init(
         id: TerminalID, title: String, folder: String? = nil, branch: String? = nil, activity: Activity = .idle,
         isPinned: Bool = false, unread: Bool = false, hasBell: Bool = false, agent: AgentID? = nil,
-        message: String? = nil, splitID: Int? = nil, noteCount: Int = 0, changeCount: Int = 0,
+        message: String? = nil, splitID: Int? = nil, changeCount: Int = 0,
         isAgentHidden: Bool = false, forgetsText: Bool = false, repo: String? = nil, isDirty: Bool = false,
         ahead: Int = 0, behind: Int = 0, repoFiles: Int? = nil, group: GroupID? = nil, groupName: String? = nil,
         isFolded: Bool = false, glyph: TileGlyph? = nil, worktreeOf: String? = nil,
@@ -90,7 +89,6 @@ public struct TerminalSummary: Sendable, Equatable, Identifiable {
         self.agent = agent
         self.message = message
         self.splitID = splitID
-        self.noteCount = noteCount
         self.changeCount = changeCount
         self.isAgentHidden = isAgentHidden
         self.forgetsText = forgetsText

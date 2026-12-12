@@ -6,7 +6,7 @@ import Foundation
 extension AppController {
     /// False when `command` is not one of the families listed here.
     func runExtra(command: String, argument: String) async -> Bool {
-        if await runNotes(command: command, argument: argument) { return true }
+        if await runGitPanel(command: command, argument: argument) { return true }
         if await runSidebar(command: command, argument: argument) { return true }
         if runProfiles(command: command, argument: argument) { return true }
         if runNotices(command: command, argument: argument) { return true }

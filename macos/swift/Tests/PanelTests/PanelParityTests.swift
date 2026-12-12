@@ -5,7 +5,7 @@ import XCTest
 @testable import PanelUI
 
 /// Behaviour the GPUI app has and the panel gained in round S: what a diff line shows for characters a person cannot
-/// see, git's problems in words, and the writing flows of the Notes tab.
+/// see, and git's problems in words.
 @MainActor
 final class PanelParityTests: XCTestCase {
     /// A repository's line is hostile input: whatever the rule answers, and wherever a highlighter says a span runs, the drawn
@@ -30,22 +30,5 @@ final class PanelParityTests: XCTestCase {
         XCTAssertEqual(cut.scalars, DiffCode.maxRowCharacters + 1)
         XCTAssertTrue(cut.text.hasSuffix("\u{2026}"))
         XCTAssertEqual(cut.marks.last, DiffCode.maxRowCharacters..<DiffCode.maxRowCharacters + 1)
-    }
-
-    func testAStepOpensTheNextOneBelowItAndAnEmptyNoteIsThrownAway() {
-        var list = TaskList()
-        let first = list.add("one")!, third = list.add("three")!
-        let second = list.add("two", after: first.id)
-        XCTAssertEqual(list.items.map(\.text), ["one", "two", "three"])
-        XCTAssertNotNil(second)
-        XCTAssertNil(list.add("  ", after: third.id), "blank adds nothing")
-        let store = NotesStore(model: NotesModel(notes: [Note(text: "keep"), Note(text: " \n")]))
-        store.finishWriting(store.model.notes[1])
-        XCTAssertEqual(store.model.notes.map(\.text), ["keep"])
-        store.newNote()
-        XCTAssertNotNil(store.freshNote, "a new note opens for writing at once")
-        let last = store.model.notes[1]
-        store.removeEmpty(last)
-        XCTAssertEqual(store.freshNote, store.model.notes[0].id, "the note above opens")
     }
 }

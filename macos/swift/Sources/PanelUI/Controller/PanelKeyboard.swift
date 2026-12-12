@@ -1,6 +1,6 @@
 // How the window and the panel's lists share the keyboard: F6 and ⇥ ask for the list (`request`), and the window reads
-// whether one holds it (`listFocused`) and whether the tab on show has one at all (`lists`), because Notes, Project
-// and Usage have none. The lists report their own focus; nothing here draws.
+// whether one holds it (`listFocused`) and whether the tab on show has one at all (`lists`), because Project and
+// Usage have none. The lists report their own focus; nothing here draws.
 
 import Observation
 import PanelModel

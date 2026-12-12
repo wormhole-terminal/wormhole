@@ -7,7 +7,7 @@ extension ChromeLayout {
     init(_ core: ChromeSnapshot) {
         self.init(
             columns: Columns(core), panelToggle: WorkspaceModel.PanelToggle(core.panelToggle),
-            tabs: core.tabs.map(PanelTabItem.init), menu: LayoutMenu(core.layout), zoomed: core.zoomed.map(Int.init),
+            tabs: core.tabs.compactMap(PanelTabItem.init), menu: LayoutMenu(core.layout), zoomed: core.zoomed.map(Int.init),
             numbersFollowList: core.numbersFollowList)
     }
 }
@@ -38,8 +38,9 @@ extension WorkspaceModel.PanelToggle {
 }
 
 extension PanelTabItem {
-    init(_ core: WormholeBindings.PanelTab) {
-        self.init(tab: WorkspaceModel.PanelTab(core.tab), label: core.label, enabled: core.enabled, selected: core.selected)
+    init?(_ core: WormholeBindings.PanelTab) {
+        guard let tab = WorkspaceModel.PanelTab(core.tab) else { return nil }
+        self.init(tab: tab, label: core.label, enabled: core.enabled, selected: core.selected)
     }
 }
 

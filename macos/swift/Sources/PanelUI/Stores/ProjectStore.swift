@@ -111,17 +111,6 @@ public final class ProjectStore {
         act { _, backend in await backend.send(prompt: prompt.id, at: root) }
     }
 
-    /// A prompt copied into a new note, to edit before it is sent.
-    public func copyToNote(_ prompt: ProjectPrompt, in notes: NotesStore) {
-        guard let root = state?.root else { return }
-        let backend = backend
-        Task {
-            guard let text = await backend.text(ofPrompt: prompt.id, at: root) else { return }
-            notes.add(note: text)
-            host?.show(tab: .notes)
-        }
-    }
-
     public func openLayout() {
         guard let root = state?.root else { return }
         act { _, backend in await backend.openLayout(at: root) }
@@ -139,7 +128,4 @@ public final class ProjectStore {
             reload()
         }
     }
-
-    /// The project root of any terminal's folder (the notes' sync goes through every terminal, not only the shown one).
-    public func root(of folder: String) async -> String? { await backend.project(at: folder)?.root }
 }

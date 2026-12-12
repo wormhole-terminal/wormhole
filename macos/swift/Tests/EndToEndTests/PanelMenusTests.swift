@@ -33,8 +33,6 @@ extension EndToEnd {
     @Test("the panel's tab keys: Usage does nothing without an agent; under Zen a tab key changes the tab and it shows after")
     @MainActor func panelTabKeys() async throws {
         try await Instance.with { app in
-            // The panel's tabs are features behind their flags, which a window follows: on for what this scenario shows.
-            await app.flags(["notes_and_tasks": true])
             await app.send(["key ctrl-cmd-1"])
             await app.until("state") { $0.contains("tab=changes") }
             // The View menu lists the panel's tabs by their names (`Usage  ⌃⌘4`), as it does History.
@@ -43,10 +41,10 @@ extension EndToEnd {
             app.expect(await app.reply("state"), contains: "tab=changes")
 
             app.expect(await app.reply("zen on"), contains: "zen on")
-            await app.send(["key ctrl-cmd-3"])
-            await app.until("state") { $0.contains("tab=notes") }
+            await app.send(["key ctrl-cmd-2"])
+            await app.until("state") { $0.contains("tab=history") }
             app.expect(await app.reply("zen off"), contains: "zen off")
-            app.expect(await app.reply("state"), contains: "tab=notes")
+            app.expect(await app.reply("state"), contains: "tab=history")
             app.expect(await app.reply("zen x"), contains: "error")
         }
     }

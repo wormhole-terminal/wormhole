@@ -30,11 +30,12 @@ enum AppSettings {
     #if WITH_UNIFFI
         /// The rows this app has no use for. What the hotkey does is not a choice here: it shows or hides the app. Nor is where
         /// the terminals are shown: they are the sidebar's list, whatever `terminals_in` holds in a config.json from the 1.x app.
+        /// A row counts no notes and tasks: this app has none.
         /// A build that baked its channel in (the beta) has one channel, so the row that picks it is not there, and must not
         /// install a global `wh`, which would replace the shipped app's (`/usr/local/bin/wh`): the Command line tool row is
         /// not there either.
         private static var hiddenRows: Set<String> {
-            let never: Set<String> = ["hotkey-action", "terminals-in"]
+            let never: Set<String> = ["hotkey-action", "terminals-in", "sidebar-notes"]
             return AuxBridge.bakedChannel() == nil ? never : never.union(["update-channel", "cli-tool"])
         }
     #endif

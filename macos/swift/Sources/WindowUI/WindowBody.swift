@@ -58,7 +58,7 @@ struct WindowBody: View {
                     panelWaiting: fit.panelWaiting && look.zen == nil, leaveZen: look.zen == nil ? nil : { hub.actions.perform("toggleZenMode") },
                     send: { action in
                         send(action)
-                        // A panel the button closed had the keys in a note or a list: the terminal takes them (`toggle_notes`).
+                        // A panel the button closed may have had the keys in a list: the terminal takes them (`toggle_notes`).
                         if case .togglePanel = action, !hub.state.panelVisible { hub.focus.focusTerminal() }
                     }, toggleRight: look.margins.panelToggleRight)
             }

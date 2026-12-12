@@ -14,12 +14,12 @@ extension WorkspaceModel.TerminalsSnapshot {
 }
 
 extension WorkspaceModel.TerminalSummary {
-    /// A terminal of the all-terminals list: no notes or change counts (those are the rows'), but its place in a group.
+    /// A terminal of the all-terminals list: no change counts (those are the rows'), but its place in a group.
     init(_ core: WormholeBindings.TerminalSummary) {
         self.init(
             id: Int(core.id), title: core.name, folder: core.folder, branch: core.branch, activity: Activity(core.state),
             isPinned: core.pinned, unread: core.unread, hasBell: core.bell, agent: core.agent.flatMap { AgentID(command: $0.key) },
-            message: core.message, splitID: core.split.map(Int.init), noteCount: Int(core.notes), isAgentHidden: core.agentHidden, forgetsText: core.forgetText,
+            message: core.message, splitID: core.split.map(Int.init), isAgentHidden: core.agentHidden, forgetsText: core.forgetText,
             group: core.group, groupName: core.groupName, isFolded: core.folded, glyph: WorkspaceModel.TileGlyph(core.glyph),
             command: core.command)
         customName = core.customName

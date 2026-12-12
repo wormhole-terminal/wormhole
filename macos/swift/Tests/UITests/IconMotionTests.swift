@@ -44,7 +44,7 @@ final class IconMotionTests: XCTestCase {
 
     func testAMotionsPictureAtRestIsThePlainIcon() throws {
         let plain = { (icon: Lucide) in try self.pixels(LucideView(icon: icon, size: 24)) }
-        for icon in [Lucide.gitCompare, .commit, .gauge, .fileText, .folder] {
+        for icon in [Lucide.gitCompare, .commit, .gauge, .folder] {
             assertSame(try pixels(TabGlyph(icon: icon, size: 24, run: 0)), try plain(icon), "\(icon) at rest")
         }
         assertSame(try pixels(LucideView(icon: .copy, size: 24).iconMotion(.copied, run: 0)), try plain(.copy), slack: 0, "copy")
@@ -109,7 +109,7 @@ final class IconMotionTests: XCTestCase {
 
     /// Every tab glyph that has a motion shows something other than its icon while it runs, and is the icon again at the end.
     func testEachTabGlyphPlaysThenRestsOnItsIcon() throws {
-        for icon in [Lucide.gitCompare, .commit, .gauge, .fileText, .folder] {
+        for icon in [Lucide.gitCompare, .commit, .gauge, .folder] {
             let view = TabProbe(icon: icon).foregroundStyle(.white).frame(width: 24, height: 24).background(.black)
             let render = ThemeRender(view, size: CGSize(width: 24, height: 24), dark: true)
             let rest = try pixels(LucideView(icon: icon, size: 24))

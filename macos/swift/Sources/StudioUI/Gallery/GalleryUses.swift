@@ -48,10 +48,6 @@ enum GalleryUses {
         TokenUse(id: "panel.band", label: "section band", area: .panel, tokens: [
             "state.hover", "text.muted", "text.primary",
         ]),
-        TokenUse(id: "panel.item", label: "panel row", area: .panel, tokens: [
-            "checkbox.background", "checkbox.border", "checkbox.checked", "metrics.border_width",
-            "metrics.radius_chip", "state.hover", "text.muted", "text.on_primary", "text.primary",
-        ]),
         TokenUse(id: "file.row", label: "file row", area: .panel, tokens: [
             "diff.added", "diff.removed", "sidebar.row.selected.muted", "sidebar.row.selected.text",
             "status.danger.text", "status.success.text", "status.warning.text", "text.muted", "text.primary",

@@ -32,7 +32,6 @@ ELEMENTS = {
     "branch.chip": ["PanesUI/Title/BranchCrumb.swift"],
     "panel.card": ["PanelUI/Shell/PanelCard.swift"],
     "panel.band": ["PanelUI/Shell/CardBand.swift", "PanelUI/Shell/BandButton.swift", "PanelUI/Shell/Disclosure.swift"],
-    "panel.item": ["PanelUI/Notes/TaskRowView.swift", "PanelUI/Notes/TaskCheckbox.swift"],
     "file.row": ["PanelUI/Changes/FileRowView.swift", "PanelUI/Changes/LineCounts.swift"],
     "commit.row": ["PanelUI/History/CommitRowView.swift", "PanelUI/History/CommitRefs.swift"],
     "diff": ["PanelUI/Diff/Diff*"],

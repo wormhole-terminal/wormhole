@@ -8,15 +8,17 @@ import WormholeBindings
 extension ChromeState {
     init(_ core: ChromeSnapshot) {
         self.init(
-            sidebarVisible: core.sidebarVisible, panelVisible: core.panelWanted, panelTab: WorkspaceModel.PanelTab(core.panelTab),
+            // A tab this app has not (a saved layout's Notes) shows as Changes.
+            sidebarVisible: core.sidebarVisible, panelVisible: core.panelWanted, panelTab: WorkspaceModel.PanelTab(core.panelTab) ?? .changes,
             search: core.search, overlay: core.overlay.map(WorkspaceModel.Overlay.init), layout: ChromeLayout(core))
     }
 }
 
 extension WorkspaceModel.PanelTab {
-    init(_ core: TabId) {
+    /// Nil for the core's Notes tab, which this app has not.
+    init?(_ core: TabId) {
         switch core {
-        case .notes: self = .notes
+        case .notes: return nil
         case .history: self = .history
         case .changes: self = .changes
         case .usage: self = .usage

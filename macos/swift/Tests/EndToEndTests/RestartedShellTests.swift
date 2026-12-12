@@ -3,9 +3,9 @@ import Foundation
 import Testing
 
 /// A terminal whose shell ended, started again from its bar (Restart): it is the same terminal, back in its pane with the
-/// keys, its row idle again, with its note, in the app or in a new host of its own, and it is still there with its note at
-/// the next launch (TO-VERIFY line 1569). Read from the window's views (`bounds`), where the keys are (`keys`), the list,
-/// the notes' store, `sessions` and the hosts folder.
+/// keys, its row idle again, in the app or in a new host of its own, and it is still there at the next launch (TO-VERIFY
+/// line 1569). Read from the window's views (`bounds`), where the keys are (`keys`), the list, `sessions` and the hosts
+/// folder.
 extension EndToEnd {
     /// zsh told to exit, and the bar over the terminal once it says the shell ended.
     @MainActor private static func endShell(_ app: Instance, _ id: Int) async {
@@ -26,20 +26,14 @@ extension EndToEnd {
         screen.split(separator: "\n").first { $0.hasPrefix(word) }.map { $0.dropFirst(word.count).trimmingCharacters(in: .whitespaces) }
     }
 
-    @Test("Restart on an ended shell's bar: the terminal is back in its pane with the keys, another shell answers, its row is idle and its note is kept, over a relaunch too")
-    @MainActor func restartedShellKeepsItsPaneKeysAndNote() async throws {
+    @Test("Restart on an ended shell's bar: the terminal is back in its pane with the keys, another shell answers, its row is idle, over a relaunch too")
+    @MainActor func restartedShellKeepsItsPaneAndKeys() async throws {
         try await Instance.with(shell: .zsh) { app in
-            await app.flags(["notes_and_tasks": true])
             guard let id = await app.live(1)?.first, let frame = await app.terminalFrames().first else { return app.fail("a terminal on screen") }
             let middle = "\(Int(frame.midX)) \(Int(frame.midY))"
             app.expect(await app.reply("bounds \(middle) 1"), contains: "MetalTerminalView")
             // While the shell runs its bar offers no Restart.
             app.expect(await app.reply("pane-restart"), contains: "error")
-            await app.send(["tab notes", "note-add survives the restart"])
-            await app.until("notes") { $0.contains("survives the restart") }
-            // The keys back in the terminal (the note's field had them): a click on it.
-            await app.send(["click \(middle)"])
-            await app.until("keys") { $0.contains("focus=terminal") }
             await app.shell("echo shell-one-$$")
             let first = Self.process("shell-one-", in: await app.screen { Self.process("shell-one-", in: $0) != nil })
 
@@ -53,31 +47,21 @@ extension EndToEnd {
             let second = Self.process("shell-two-", in: await app.screen { Self.process("shell-two-", in: $0) != nil })
             app.expect(first != nil && second != nil && first != second, "another shell answers: \(String(describing: first)) then \(String(describing: second))")
             app.expect((await app.rows()).live == [id], "it is the same terminal")
-            await app.send(["tab notes"])
-            await app.until("notes") { $0.contains("survives the restart") }
 
             await app.send(["save-windows"])
             try await app.restart()
             await app.until("rows") { Listing($0).live == [id] }
-            await app.send(["tab notes"])
-            await app.until("notes") { $0.contains("survives the restart") }
         }
     }
 
     @Test(
-        "Restart on a hosted terminal's ended shell: a new host of its own with the keys, the old one gone, the note kept; after a quit that keeps the hosts it is attached to that host with its note",
+        "Restart on a hosted terminal's ended shell: a new host of its own with the keys, the old one gone; after a quit that keeps the hosts it is attached to that host",
         .enabled(if: Instance.hostProgram() != nil, "no session host is built: cargo build -p wormhole-host"))
-    @MainActor func restartedHostedShellKeepsItsNote() async throws {
+    @MainActor func restartedHostedShellHasItsOwnHost() async throws {
         try await Instance.with(shell: .zsh, hosts: true) { app in
-            await app.flags(["persistent_terminals": true, "notes_and_tasks": true])
-            guard let old = Instance.hostIDs(in: await app.until("sessions") { Instance.hostIDs(in: $0).count == 1 }).first, let id = await app.live(1)?.first,
-                let frame = await app.terminalFrames().first
+            await app.flags(["persistent_terminals": true])
+            guard let old = Instance.hostIDs(in: await app.until("sessions") { Instance.hostIDs(in: $0).count == 1 }).first, let id = await app.live(1)?.first
             else { return }
-            await app.send(["tab notes", "note-add survives the restart"])
-            await app.until("notes") { $0.contains("survives the restart") }
-            // The keys back in the terminal (the note's field had them): a click on it.
-            await app.send(["click \(Int(frame.midX)) \(Int(frame.midY))"])
-            await app.until("keys") { $0.contains("focus=terminal") }
 
             await Self.endShell(app, id)
             await Self.restart(app, id)
@@ -89,18 +73,14 @@ extension EndToEnd {
             await app.until("keys") { $0.contains("focus=terminal") }
             await app.send(["text echo in-the-new-host", "key return"])
             await app.screen { $0.split(separator: "\n").contains { $0.hasPrefix("in-the-new-host") } }
-            await app.send(["tab notes"])
-            await app.until("notes") { $0.contains("survives the restart") }
 
-            // Quit keeping the hosts and come back: the terminal is attached to that host again, with its note.
+            // Quit keeping the hosts and come back: the terminal is attached to that host again.
             await app.send(["save-windows"])
             await app.quit(command: "quit-keep")
             try await app.start()
             await app.until("rows") { Listing($0).live == [id] }
             app.expect(Instance.hostIDs(in: await app.until("sessions") { Instance.hostIDs(in: $0).count == 1 }) == now, "attached to the host it was restarted in")
             app.expect(Set(app.scratch.liveHosts().keys) == Set(now), "and no other host runs: \(app.scratch.liveHosts())")
-            await app.send(["tab notes"])
-            await app.until("notes") { $0.contains("survives the restart") }
         }
     }
 

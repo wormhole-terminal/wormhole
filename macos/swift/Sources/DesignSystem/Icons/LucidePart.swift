@@ -45,7 +45,7 @@ extension LucidePart {
     }
 
     /// The pieces the motions lay over their icons: the front sheet and check of copy, the frame of the split icons,
-    /// the dot and ring of a commit, a page, the gauge's arc and needle, the folder's body. Lines are made from a path.
+    /// the dot and ring of a commit, the gauge's arc and needle, the folder's body. Lines are made from a path.
     enum Piece {
         static func drawing(_ icon: Lucide, _ index: Int) -> String { Lucide.panelDrawings[icon]?[index] ?? "" }
         static var copySheet: LucidePart { LucidePart(paths: [drawing(.copy, 0)], ink: .fill) }
@@ -53,7 +53,6 @@ extension LucidePart {
         static func frameFill(cut: CGRect) -> LucidePart { LucidePart(paths: [drawing(.columns2, 0)], ink: .fill, cut: cut) }
         static func dot(at shift: CGSize = .zero) -> LucidePart { LucidePart(paths: [drawing(.commit, 0)], ink: .fill, shift: shift) }
         static var ring: LucidePart { LucidePart(paths: [drawing(.commit, 0)]) }
-        static var page: LucidePart { LucidePart(paths: Array((Lucide.panelDrawings[.fileText] ?? []).prefix(2))) }
         static var gaugeArc: LucidePart { LucidePart(paths: ["M3.34 19a10 10 0 1 1 17.32 0"]) }
         static func gaugeNeedle(degrees: Double) -> LucidePart {
             LucidePart(paths: ["m12 14 4-4"], turn: (degrees, CGPoint(x: 12, y: 14)))

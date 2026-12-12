@@ -127,11 +127,6 @@ public final class RustWorkspaceBackend: WorkspaceBackend, AgentHookSink {
         onWake?()
     }
 
-    public func setNotes(id: TerminalID, tasksDone: [Bool], notes: [String]) {
-        _ = handle(core.setNotes(id: Int64(id), tasksDone: tasksDone, notes: notes))
-        onWake?()
-    }
-
     public func revisions() -> WorkspaceModel.Revisions { WorkspaceModel.Revisions(core.revisions()) }
     public func sidebar() -> WorkspaceModel.SidebarSnapshot { WorkspaceModel.SidebarSnapshot(core.sidebar()) }
     public func chrome() -> ChromeState { ChromeState(core.chrome()) }

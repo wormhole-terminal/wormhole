@@ -3,30 +3,6 @@ import XCTest
 @testable import PanelModel
 
 final class PanelLogicTests: XCTestCase {
-    func testAddTrimsAndIgnoresBlank() {
-        var list = TaskList()
-        XCTAssertNil(list.add("   \n"))
-        XCTAssertEqual(list.add("  write tests ")?.text, "write tests")
-    }
-
-    func testRenameToNothingRemoves() throws {
-        var list = TaskList()
-        let one = try XCTUnwrap(list.add("one"))
-        list.rename(one.id, to: " two ")
-        XCTAssertEqual(list.items.map(\.text), ["two"])
-        list.rename(one.id, to: "  ")
-        XCTAssertTrue(list.items.isEmpty)
-    }
-
-    func testDoneStepsFoldPastFive() {
-        var list = TaskList((0..<8).map { PanelTask(text: "s\($0)", done: $0 < 5) })
-        XCTAssertEqual(list.rows(showDone: false).count, 8, "five done stay where they are")
-        list = TaskList((0..<8).map { PanelTask(text: "s\($0)", done: $0 < 6) })
-        XCTAssertEqual(list.rows(showDone: false).count, 3, "two open, then the fold")
-        XCTAssertEqual(list.rows(showDone: false).last, .doneFold(6))
-        XCTAssertEqual(list.rows(showDone: true).count, 9)
-    }
-
     func testFileNameFolderAndRename() {
         let file = ChangedFile(path: "crates/wormhole/src/lib.rs", kind: .modified)
         XCTAssertEqual([file.name, file.folder], ["lib.rs", "crates/wormhole/src"])

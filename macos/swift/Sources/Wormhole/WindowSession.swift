@@ -22,7 +22,6 @@ final class WindowSession {
     let panelUsage: AnyObject?
     /// What the right panel reads through (the core's where real).
     let panelBackends: PanelUI.PanelBackends
-    var notes: NotesCoordinator?
     /// The window is growing from the chip of the terminal torn off into it (`TearOff/`).
     var grow: TearOffGrow?
     var controller: WorkspaceWindowController?

@@ -15,7 +15,7 @@ extension EndToEnd {
         try await Instance.with { app in
             let repo = try app.scratch.repository(
                 "files-repo", files: ["README.md": "one\n", "src/a.txt": "a\n", "src/c.txt": "c\n", "docs/b.md": "b\n"])
-            await app.flags(["files": true, "notes_and_tasks": true])
+            await app.flags(["files": true])
             await app.terminal(in: repo.appendingPathComponent("src"))
             let tree = await app.until("files") { $0.contains("src") && $0.contains("docs") }
             let head = tree.split(separator: "\n").first.map(String.init) ?? ""
@@ -38,7 +38,7 @@ extension EndToEnd {
             await app.send(["files-open README.md"])
             app.expect(await app.until("files") { $0.contains("viewer: README.md") }, contains: "viewer: README.md")
             await app.until("keys") { $0.contains("+cover") }
-            await app.send(["tab notes"])
+            await app.send(["tab changes"])
             app.expect(await app.reply("keys"), contains: "+cover")
             await app.send(["key esc"])
             let keys = await app.until("keys") { !$0.contains("+cover") }

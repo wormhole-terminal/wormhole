@@ -18,9 +18,6 @@ enum SymbolProposalsPanel {
         SymbolProposal(
             id: "open-external", meaning: "Open in the app (files, diff)", source: .lucide(.externalLink), symbol: "arrow.up.forward.square",
             alternate: "arrow.up.forward.square.fill", motions: [.pulse(.bottom)]),
-        SymbolProposal(
-            id: "stash", meaning: "Stash the prompt into a new note (notes)", source: .lucide(.inbox), symbol: "tray.and.arrow.down",
-            alternate: "tray.and.arrow.down.fill", motions: [.pulse(.bottom)]),
         SymbolProposal(id: "file", meaning: "A file (viewer)", source: .lucide(.file), symbol: "doc"),
         SymbolProposal(id: "file-text", meaning: "A text file (project's prompts)", source: .lucide(.fileText), symbol: "doc.text"),
         SymbolProposal(

@@ -15,7 +15,7 @@ extension ActionRouter {
             "toggleRightPanel": {
                 guard look.zen == nil else { return }
                 hub.send(.togglePanel)
-                // A panel that closed had the keys in a note or a list: the terminal takes them (`toggle_notes`).
+                // A panel that closed may have had the keys in a list: the terminal takes them (`toggle_notes`).
                 if !hub.state.panelVisible { hub.focus.focusTerminal() }
             },
             // The setting itself, in the front window's own profile (Settings and the menu are one switch, kept across launches).
@@ -30,13 +30,9 @@ extension ActionRouter {
             "focusTerminalOrPanel": { hub.focus.toggleTerminalAndPanel() },
             "showChanges": { hub.send(.showPanelTab(.changes)) },
             "showHistory": { hub.send(.showPanelTab(.history)) },
-            "showNotes": { hub.send(.showPanelTab(.notes)) },
             "showUsage": { hub.send(.showPanelTab(.usage)) },
             "showProject": { hub.send(.showPanelTab(.project)) },
             "showFiles": { hub.send(.showPanelTab(.files)) },
-            // With the Notes feature off neither does anything (`note_ops.rs`).
-            "newNote": { if hub.panelTabs.contains(.notes) { hub.send(.showPanelTab(.notes)); hub.panel.notes.newNote() } },
-            "stashPrompt": { if hub.panelTabs.contains(.notes), hub.panel.notes.stashPrompt() { hub.send(.showPanelTab(.notes)) } },
             "commandPalette": { hub.send(.showOverlay(hub.state.overlay == .palette ? nil : .palette)) },
             "keyboardShortcuts": { hub.send(.showOverlay(hub.state.overlay == .shortcuts ? nil : .shortcuts)) },
             "bigger": { hub.zoomText(step: 1) },

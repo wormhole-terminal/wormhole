@@ -55,8 +55,6 @@ extension AuxText {
     public static func closeSessionTitle(_ name: String) -> String { tr("close-session-title", ["name": .text(name)], fallback: "Close \u{201C}\(name)\u{201D}?") }
     public static func closeGroupTitle(_ name: String) -> String { tr("close-group-title", ["name": .text(name)], fallback: "Close the group \u{201C}\(name)\u{201D}?") }
     public static var itsAgent: String { tr("close-its-agent", "Its agent") }
-    public static func itsStake(_ stake: String) -> String { tr("close-its-stake", ["stake": .text(stake)], fallback: "Its \(stake)") }
-    public static func theirStake(_ stake: String) -> String { tr("close-their-stake", ["stake": .text(stake)], fallback: "Their \(stake)") }
     public static func andMore(_ count: Int) -> String { tr("close-and-more", ["count": .whole(count)], fallback: "and \(count) more") }
     public static var shellEnds: String { tr("close-shell-ends", "Its shell ends.") }
     /// What the close question adds when a script asked for it (`wh close`), so the person knows why the sheet appeared.

@@ -18,8 +18,6 @@ extension EndToEnd {
         try "{}".write(to: approvals, atomically: true, encoding: .utf8)
     }
 
-    // Notes stays off here: its sync asks the core every two seconds, and a refusal there tells every tab too, which would
-    // hide a window that does not follow the file.
     @Test("a project revoked by another program: the tab says so, the pull request chip goes and its action runs nothing, at once")
     @MainActor func trustRevokedOutside() async throws {
         try await Instance.with(shell: .zsh, auth: "allow", agents: ["gh"]) { app in
@@ -57,40 +55,6 @@ extension EndToEnd {
             // And gh, which reads the repository's own git configuration, was not started again.
             let after = ((try? String(contentsOf: log, encoding: .utf8)) ?? "").split(separator: "\n").count
             app.expect(after == asked, "gh ran \(after - asked) more times after the revoke")
-        }
-    }
-
-    @Test("a project revoked by another program no longer syncs its notes.md, either way")
-    @MainActor func trustRevokedOutsideStopsNotesSync() async throws {
-        try await Instance.with(auth: "allow") { app in
-            let repo = try app.scratch.repository("outside-notes")
-            try app.scratch.project(repo, files: ["notes.md": "# Notes\n\n## Next steps\n\n- [ ] from the file\n"])
-            let notesFile = repo.appendingPathComponent(".wormhole/notes.md")
-            await app.flags(["project_folders": true, "notes_and_tasks": true])
-            await app.terminal(in: repo)
-            await app.send(["tab project"])
-            await app.until("project-state") { $0.contains("root=") }
-            await app.send(["project-approve"])
-            await app.until("project-state") { $0.contains("status=trusted") }
-            // Trusted: notes.md reaches the terminal's notes.
-            await app.send(["tab notes"])
-            await app.until("notes") { $0.contains("from the file:false") }
-
-            try Self.revokeOutside(app, project: "outside-notes")
-            await app.send(["tab project"])
-            await app.until("project-state", timeout: Self.followsWithin) { $0.contains("status=untrusted") }
-
-            // A step made here stays out of the file, a line added to the file stays out of the notes. Two of the sync's own
-            // periods (2 s each) pass before the look, on the app's clock: there is nothing to wait for but that it did not happen.
-            await app.send(["tab notes", "task-seed 1 0"])
-            await app.until("notes") { $0.contains("Step 1:false") }
-            let text = (try? String(contentsOf: notesFile, encoding: .utf8)) ?? ""
-            try app.scratch.write(repo, ".wormhole/notes.md", text + "- [ ] added after the revoke\n")
-            await app.send(["delay 2500", "delay 2500"])
-            let notes = await app.reply("notes")
-            app.expect(!notes.contains("added after the revoke"), "the file's new line did not reach the notes:\n\(notes)")
-            let file = (try? String(contentsOf: notesFile, encoding: .utf8)) ?? ""
-            app.expect(!file.contains("Step 1"), "the step made after the revoke is not in notes.md:\n\(file)")
         }
     }
 }

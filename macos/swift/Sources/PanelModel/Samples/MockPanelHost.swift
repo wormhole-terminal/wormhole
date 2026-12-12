@@ -5,11 +5,9 @@ public final class MockPanelHost: PanelHost {
     public private(set) var copied: [String] = []
     public private(set) var revealed: [String] = []
     public private(set) var opened: [String] = []
-    public private(set) var sent: [String] = []
     public private(set) var pasted: [String] = []
     public private(set) var notices: [String] = []
     public private(set) var terminals: [String] = []
-    public var prompt: String?
     public var acceptsPaste = true
     public var folder: String?
     public let editorName: String? = "Zed"
@@ -28,9 +26,6 @@ public final class MockPanelHost: PanelHost {
         pasted.append(text)
         return true
     }
-    public func send(_ text: String) { sent.append(text) }
-    public func submit() { sent.append("\r") }
-    public func takePrompt() -> String? { defer { prompt = nil }; return prompt }
     public func focusTerminal() {}
     public func chooseFolder() async -> String? { folder }
     public func notify(_ text: String) { notices.append(text) }

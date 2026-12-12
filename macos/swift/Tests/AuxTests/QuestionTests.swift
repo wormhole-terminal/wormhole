@@ -62,21 +62,20 @@ final class QuestionTests: XCTestCase {
 
     func testClosingATerminalNamesWhatEnds() {
         XCTAssertEqual(CloseQuestions.sessionTitle("api"), "Close \u{201C}api\u{201D}?")
-        func detail(_ agent: String?, _ stakes: [String] = [], _ status: RunningTerminal.Status = .idle, _ command: Bool = false, _ programs: [String] = []) -> String {
-            CloseQuestions.session(agent: agent, stakes: stakes, status: status, commandRunning: command, programs: programs)
+        func detail(_ agent: String?, _ status: RunningTerminal.Status = .idle, _ command: Bool = false, _ programs: [String] = []) -> String {
+            CloseQuestions.session(agent: agent, status: status, commandRunning: command, programs: programs)
         }
-        XCTAssertEqual(detail("Claude", [], .busy, true), "Claude is still working. Closing ends the process.")
+        XCTAssertEqual(detail("Claude", .busy, true), "Claude is still working. Closing ends the process.")
         XCTAssertEqual(detail(nil), "Its shell ends.")
-        XCTAssertEqual(detail(nil, ["3 notes and tasks are discarded."]), "Its shell ends. Its 3 notes and tasks are discarded.")
-        XCTAssertEqual(detail(nil, [], .idle, true), "A command is still running. Closing ends the process.")
-        XCTAssertEqual(detail(nil, [], .idle, true, ["a", "b"]), "Still running: a, b. Closing ends them.")
+        XCTAssertEqual(detail(nil, .idle, true), "A command is still running. Closing ends the process.")
+        XCTAssertEqual(detail(nil, .idle, true, ["a", "b"]), "Still running: a, b. Closing ends them.")
     }
 
     func testWindowAndGroupQuestions() {
-        XCTAssertEqual(CloseQuestions.window(terminals: 1, running: [], programs: [], stakes: []), "The terminal in this window will end.")
-        XCTAssertEqual(CloseQuestions.window(terminals: 3, running: [busy()], programs: [], stakes: []), "The 3 terminals in this window will end. An agent is still working.")
+        XCTAssertEqual(CloseQuestions.window(terminals: 1, running: [], programs: []), "The terminal in this window will end.")
+        XCTAssertEqual(CloseQuestions.window(terminals: 3, running: [busy()], programs: []), "The 3 terminals in this window will end. An agent is still working.")
         XCTAssertEqual(CloseQuestions.groupTitle("api"), "Close the group \u{201C}api\u{201D}?")
-        XCTAssertEqual(CloseQuestions.group(terminals: 2, running: [], programs: [], stakes: ["notes go too."]), "The 2 terminals in this group will end. Their notes go too.")
+        XCTAssertEqual(CloseQuestions.group(terminals: 2, running: [], programs: []), "The 2 terminals in this group will end.")
     }
 
     func testTheProgramListIsCutShortAndEndsInAndNMore() {

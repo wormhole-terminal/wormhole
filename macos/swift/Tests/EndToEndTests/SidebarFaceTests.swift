@@ -3,7 +3,7 @@ import Testing
 
 /// What a sidebar row draws besides its name, read from the views the window built (`marked`, inspect mode's probes, and
 /// `colour-count` over the window's own picture): an agent's tile in its brand's colour, the ⌘1–9 keycaps while ⌘ is held,
-/// the open notes' count and the "±N" of changed files.
+/// the "±N" of changed files.
 extension EndToEnd {
     /// The elements `marked` lists, top to bottom: `marked <id> <x> <y> <w> <h>`.
     static func frames(_ said: String) -> [(id: String, rect: CGRect)] {
@@ -63,12 +63,12 @@ extension EndToEnd {
         }
     }
 
-    @Test("a row counts its open notes and tasks, and the repository's changed files on its topmost row, as the settings say")
+    @Test("a row counts the repository's changed files on its topmost row, as the setting says")
     @MainActor func countBadgesOnRows() async throws {
         try await Instance.with { app in
             let repo = try app.scratch.repository()
             try app.scratch.write(repo, "README.md", "one\ntwo\n")
-            await app.send(["set sidebar_changes_scope=\"repository\"", "set sidebar_changes=true", "set sidebar_notes=true"])
+            await app.send(["set sidebar_changes_scope=\"repository\"", "set sidebar_changes=true"])
             await app.terminal(in: repo)
             await app.terminal(in: repo)
             await app.send(["inspect on"])
@@ -77,11 +77,6 @@ extension EndToEnd {
             let changes = await app.until("marked") { Self.perRow($0, "row.changes") == [0, 1, 0] }
             app.expect(Self.perRow(changes, "row.changes") == [0, 1, 0], "the repository's count on its upper row only:\n\(changes)")
 
-            // Open steps of the selected terminal (the lowest row): its notes count (row/face.rs:132), gone with the setting.
-            await app.send(["task-seed 2 0"])
-            await app.until("marked") { Self.perRow($0, "row.notes") == [0, 0, 1] }
-            await app.send(["set sidebar_notes=false"])
-            await app.until("marked") { Self.perRow($0, "row.notes") == [0, 0, 0] }
             await app.send(["set sidebar_changes=false"])
             await app.until("marked") { Self.perRow($0, "row.changes") == [0, 0, 0] }
         }

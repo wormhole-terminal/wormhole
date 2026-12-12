@@ -10,7 +10,6 @@ public final class PanelController {
     public var tab: PanelTab
     public let changes: ChangesStore
     public let history: HistoryStore
-    public let notes: NotesStore
     public let files: FilesStore
     public let project: ProjectStore
     public let usage: UsageStore
@@ -28,15 +27,12 @@ public final class PanelController {
     /// A fixed clock (Unix seconds) for screenshots and tests; nil follows the real one.
     public var now: Int?
 
-    public init(
-        host: any PanelHost, backends: PanelBackends = .mock(), notes: NotesModel = NotesModel(), tab: PanelTab = .changes
-    ) {
+    public init(host: any PanelHost, backends: PanelBackends = .mock(), tab: PanelTab = .changes) {
         self.host = host
         self.tab = tab
         git = backends.git
         changes = ChangesStore(git: backends.git, highlighter: backends.syntax, host: host, preferences: preferences)
         history = HistoryStore(git: backends.git, highlighter: backends.syntax, preferences: preferences)
-        self.notes = NotesStore(model: notes, host: host)
         files = FilesStore(backend: backends.files, highlighter: backends.syntax, host: host)
         project = ProjectStore(backend: backends.project, host: host)
         usage = UsageStore(backend: backends.usage)

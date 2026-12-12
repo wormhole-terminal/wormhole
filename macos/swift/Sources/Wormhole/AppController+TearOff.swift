@@ -87,7 +87,6 @@ extension AppController {
     /// `terminal` goes into another window's list, running; if that window is gone it stays where it was.
     private func move(_ terminal: TerminalID, from session: WindowSession, into target: WindowSession) {
         guard target !== session else { return }
-        session.notes?.departing([terminal])
         guard let departure = session.hub.store.takeOut([terminal]) else { return }
         target.hub.store.receive(departure)
         target.saver?.saveNow()

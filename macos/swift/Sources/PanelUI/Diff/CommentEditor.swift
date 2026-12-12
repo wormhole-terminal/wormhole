@@ -48,7 +48,7 @@ struct CommentEditor: View {
                     .background(tokens.stateActive, in: RoundedRectangle(cornerRadius: tokens.metrics.radiusSm))
             }
             TextEditor(text: text).font(tokens.font(.body)).scrollContentBackground(.hidden).focused($focused)
-                .frame(height: PanelMetrics.noteLine * 4).padding(Space._1)
+                .frame(height: PanelMetrics.editorLine * 4).padding(Space._1)
                 .background(tokens.inputBackground, in: RoundedRectangle(cornerRadius: tokens.metrics.radius))
                 .overlay { RoundedRectangle(cornerRadius: tokens.metrics.radius).strokeBorder(tokens.inputBorder, lineWidth: tokens.metrics.borderWidth) }
                 .flatFocusRing(focused && enabled, radius: tokens.metrics.radius)

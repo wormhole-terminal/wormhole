@@ -7,7 +7,6 @@ import WormholeBindings
 extension TabId {
     init(_ tab: WorkspaceModel.PanelTab) {
         switch tab {
-        case .notes: self = .notes
         case .changes: self = .changes
         case .history: self = .history
         case .usage: self = .usage

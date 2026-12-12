@@ -52,7 +52,6 @@ public actor MockProjectBackend: ProjectBackend {
 
     public func run(action id: String, at root: String) async { log.append("run \(id)") }
     public func send(prompt id: String, at root: String) async { log.append("prompt \(id)") }
-    public func text(ofPrompt id: String, at root: String) async -> String? { "Review my diff for \(id): look for bugs first." }
     public func openLayout(at root: String) async { log.append("layout") }
     public nonisolated func changes(at folder: String) -> AsyncStream<Void> { AsyncStream { $0.finish() } }
 }

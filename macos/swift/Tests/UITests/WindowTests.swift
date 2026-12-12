@@ -62,7 +62,7 @@ import WorkspaceModel
 
     /// The same window as the GPUI reference screenshots (1320 x 820, status bar on), per appearance.
     @Test(arguments: [ThemeMode.dark, .light]) func referenceSizedWindow(mode: ThemeMode) throws {
-        let state = WorkspaceState(terminals: Self.terminals, selected: 2, panelTab: .notes)
+        let state = WorkspaceState(terminals: Self.terminals, selected: 2, panelTab: .changes)
         #expect(try snapshot(state, name: "ref-\(mode.rawValue)", size: CGSize(width: 1320, height: 820), statusBar: true, mode: mode))
     }
 

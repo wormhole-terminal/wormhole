@@ -1,6 +1,4 @@
-// The control folder's commands for the right panel's own text: `note-add <text>` and `task-add <text>` as the Notes tab's
-// buttons do, and `notes` to say what the tab holds (so a check can see it was saved and loaded again).
-// `changes` shows the Changes tab (GPUI's `changes`) and says what its store holds: the files, their counts, the open diff. `history N`
+// The control folder's commands for the right panel's tabs. `changes` shows the Changes tab (GPUI's `changes`) and says what its store holds: the files, their counts, the open diff. `history N`
 // is a click on the Nth commit of the log (it opens, or closes when it is the open one; 0 folds whatever is open), `history-file N` the Nth file of that commit, `history-rev <name>` the branch picker, `history-copy N <what>`, `history-state` and
 // `project-state` say what the tabs hold, `project-approve`, `project-feature <key> on|off`, `project-run <id>` and
 // `project-send <id>` are the Project tab's buttons.
@@ -21,13 +19,7 @@ extension AppController {
 
     /// False when `command` is not one of these.
     func runPanel(command: String, argument: String) -> Bool {
-        let notes = hub.panel.notes
         switch command {
-        case "note-add": notes.add(note: argument)
-        case "task-add": _ = notes.model.tasks.add(argument)
-        case "notes":
-            reply("notes=\(notes.model.notes.map(\.text)) steps=\(notes.model.tasks.items.map { "\($0.text):\($0.done)" }) draft=\(notes.drafting)")
-            return true
         case "history":
             hub.send(.showPanelTab(.history))
             let history = hub.panel.history

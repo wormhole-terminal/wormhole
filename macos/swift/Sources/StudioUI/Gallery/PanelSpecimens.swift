@@ -1,14 +1,9 @@
-// The panel's three tabs as specimens: each owns a store over the sample backend, loaded once when it appears,
-// because the panel's views read their stores and no longer take plain models.
+// The panel's tabs as specimens: each owns a store over the sample backend, loaded once when it appears, because the
+// panel's views read their stores and no longer take plain models.
 
 import PanelModel
 import PanelUI
 import SwiftUI
-
-struct NotesSpecimen: View {
-    @State private var store = NotesStore(model: PanelSamples.notes)
-    var body: some View { NotesView(store: store) }
-}
 
 struct ChangesSpecimen: View {
     @State private var store = ChangesStore(git: MockGitBackend(), highlighter: LexerHighlighter())
@@ -36,10 +31,9 @@ struct HistorySpecimen: View {
 /// two lines each. The sample project is untrusted, so the callout shows.
 struct ProjectSpecimen: View {
     @State private var store = ProjectStore(backend: MockProjectBackend())
-    @State private var notes = NotesStore(model: PanelSamples.notes)
 
     var body: some View {
-        ProjectView(store: store, notes: notes).task { store.follow(PanelSamples.project.root) }
+        ProjectView(store: store).task { store.follow(PanelSamples.project.root) }
     }
 }
 

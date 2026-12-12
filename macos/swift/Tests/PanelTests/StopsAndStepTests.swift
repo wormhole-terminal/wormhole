@@ -9,7 +9,7 @@ final class StopsAndStepTests: XCTestCase {
     private func settle() async throws { try await Task.sleep(for: .milliseconds(200)) }
 
     func testEachSectionIsATabStopAndEnteringPutsTheCursorOnItsBand() async throws {
-        let c = PanelController(host: MockPanelHost(), backends: .mock(), notes: PanelSamples.notes)
+        let c = PanelController(host: MockPanelHost(), backends: .mock())
         c.follow(folder: "/p")
         try await settle()
         let changes = c.changes
@@ -24,7 +24,7 @@ final class StopsAndStepTests: XCTestCase {
     }
 
     func testTheFilesPathButtonIsTheFirstRowAndAStopNotAFolder() async throws {
-        let c = PanelController(host: MockPanelHost(), backends: .mock(), notes: PanelSamples.notes)
+        let c = PanelController(host: MockPanelHost(), backends: .mock())
         c.follow(folder: "/p")
         try await settle()
         let rows = c.files.walkRows

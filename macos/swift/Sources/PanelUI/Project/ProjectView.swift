@@ -8,13 +8,9 @@ import SwiftUI
 
 public struct ProjectView: View {
     @Bindable var store: ProjectStore
-    let notes: NotesStore
     @Environment(\.tokens) private var tokens
 
-    public init(store: ProjectStore, notes: NotesStore) {
-        self.store = store
-        self.notes = notes
-    }
+    public init(store: ProjectStore) { self.store = store }
 
     public var body: some View {
         PanelScroll {
@@ -23,7 +19,7 @@ public struct ProjectView: View {
                 ProjectHeadCard(store: store, state: state)
                 ProjectFeaturesCard(store: store, state: state)
                 if state.actions.isEmpty == false, enabled(.actions, state) { ProjectActionsCard(store: store, actions: state.actions) }
-                if state.prompts.isEmpty == false, enabled(.prompts, state) { ProjectPromptsCard(store: store, notes: notes, prompts: state.prompts) }
+                if state.prompts.isEmpty == false, enabled(.prompts, state) { ProjectPromptsCard(store: store, prompts: state.prompts) }
                 if !state.layout.isEmpty, enabled(.layout, state) { ProjectLayoutCard(store: store, names: state.layout) }
             } else if store.loaded {
                 NoProjectCard(store: store)

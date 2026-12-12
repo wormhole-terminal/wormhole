@@ -9,8 +9,6 @@
 //   `diff-layout split|unified`    the diff header's Split / Unified switch (there only where the view had room for it)
 //   `review-paste` / `review-clear`  the review bar's Paste into Terminal and Clear (there only while the diff has comments)
 //   `comment-remove`               the comment dialog's Remove (there only for a line that has a comment)
-//   `task-move <from> <to>` / `note-move <from> <to>`  a next step or a note dropped on another (1-based), as `ReorderDrop` does:
-//                                  the drop's result is the core's rule (`view::reorder::move_item`); the drag itself is a person's
 //   `cursor [terminal]`            the cursor as that terminal's view draws it next (none: the selected one)
 
 import AppKit
@@ -52,16 +50,6 @@ extension AppController {
             guard changes.commenting != nil, window?.attachedSheet != nil, changes.commentingExisting else { reply("error: no comment dialog with Remove is open"); return true }
             changes.removeComment()
             reply(changes.review.isEmpty ? "comment-remove: no comments" : "comment-remove \(changes.review.summary)")
-        case "task-move", "note-move":
-            let numbers = argument.split(separator: " ").compactMap { Int($0) }
-            let notes = panel.notes
-            let count = command == "task-move" ? notes.model.tasks.items.count : notes.model.notes.count
-            guard numbers.count == 2, (1...max(count, 1)).contains(numbers[0]), (1...max(count, 1)).contains(numbers[1]), count > 0 else {
-                reply("error: \(command) <from> <to> (1 to \(count))")
-                return true
-            }
-            if command == "task-move" { notes.moveTask(from: numbers[0] - 1, to: numbers[1] - 1) } else { notes.moveNote(from: numbers[0] - 1, to: numbers[1] - 1) }
-            reply("\(command) \(numbers[0]) \(numbers[1])")
         case "cursor":
             guard let id = Int(argument) ?? hub.state.selected, let view = hub.terminals.existing(id) else { reply("error: no terminal \(argument)"); return true }
             reply(view.cursorReadout)

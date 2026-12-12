@@ -5,18 +5,6 @@ import Foundation
 public enum PanelSamples {
     public static let now = 1_790_000_000
 
-    public static let notes = NotesModel(
-        notes: [
-            Note(text: "Sidebar flicker\nComes from the list rebuilding on every tick.\nCheck whether the pinned rows are re-sorted each frame before touching the cache."),
-            Note(text: "Release checklist"),
-        ],
-        tasks: TaskList([
-            PanelTask(text: "Reproduce the flicker with 40 terminals", done: true),
-            PanelTask(text: "Memoise the pinned-first order"),
-            PanelTask(text: "Add a counting test for rebuilt rows"),
-            PanelTask(text: "Write the changelog line"),
-        ]))
-
     public static let files: [ChangedFile] = [
         ChangedFile(path: "crates/wormhole/src/sidebar/list.rs", kind: .modified, added: 9, removed: 4),
         ChangedFile(path: "macos/swift/Sources/PanelModel/TaskList.swift", kind: .added, added: 5),

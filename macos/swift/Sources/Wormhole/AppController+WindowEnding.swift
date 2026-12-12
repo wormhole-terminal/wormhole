@@ -10,8 +10,6 @@ extension AppController {
     /// terminals over (the sample) or none of them is here.
     @discardableResult
     func moveToNewWindow(_ ids: [TerminalID], from session: WindowSession, at place: WindowFrame? = nil) -> Bool {
-        // The notes of a terminal that moves are not the notes of one that closed.
-        session.notes?.departing(ids)
         guard let departure = session.hub.store.takeOut(ids) else { return false }
         let source = frame(of: session)
         let moved = makeSession(window: session.windows.backend.allocWindowId(), empty: true, in: session.windows)

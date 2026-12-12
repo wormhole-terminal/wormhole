@@ -8,7 +8,7 @@ final class StoreTests: XCTestCase {
     private func settle() async throws { try await Task.sleep(for: .milliseconds(200)) }
 
     private func controller(host: MockPanelHost = MockPanelHost(), made: MadeWorktree? = nil) async throws -> PanelController {
-        let c = PanelController(host: host, backends: .mock(made: made), notes: PanelSamples.notes)
+        let c = PanelController(host: host, backends: .mock(made: made))
         c.follow(folder: "/p")
         try await settle()
         return c
@@ -156,22 +156,6 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(list.selection, files[0].id)
     }
 
-    func testNotesSendStashAndMove() async throws {
-        let host = MockPanelHost()
-        let c = try await controller(host: host)
-        let notes = c.notes
-        notes.send(notes.model.tasks.items[1])
-        XCTAssertEqual(host.sent, ["Memoise the pinned-first order"])
-        XCTAssertFalse(notes.stashPrompt(), "nothing at the prompt")
-        host.prompt = "half a thought"
-        XCTAssertTrue(notes.stashPrompt())
-        XCTAssertEqual(notes.model.notes.last?.text, "half a thought")
-        XCTAssertNil(host.prompt)
-        let before = notes.model.tasks.items.map(\.text)
-        notes.moveTask(from: 0, to: 2)
-        XCTAssertEqual(notes.model.tasks.items.map(\.text), [before[1], before[2], before[0], before[3]])
-    }
-
     func testProjectTrustFeaturesAndColour() async throws {
         let c = try await controller()
         XCTAssertEqual(c.project.state?.status, .untrusted)
@@ -183,9 +167,6 @@ final class StoreTests: XCTestCase {
         try await settle()
         XCTAssertEqual(c.project.state?.features.first { $0.feature == .layout }?.on, true)
         XCTAssertEqual(c.project.paint.chosen, .teal)
-        c.project.copyToNote(PanelSamples.project.prompts[0], in: c.notes)
-        try await settle()
-        XCTAssertEqual(c.notes.model.notes.count, 3)
     }
 
     func testWorktreeAskCreateAndRemove() async throws {

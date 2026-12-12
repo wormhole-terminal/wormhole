@@ -58,7 +58,7 @@ final class SidebarTests: XCTestCase {
     func testLongNamesFadeOutBesideTheirMarks() throws {
         let long = "a very long terminal name that cannot fit"
         let state = WorkspaceState(terminals: [
-            TerminalSummary(id: 1, title: long, isPinned: true, agent: .claude, noteCount: 3, changeCount: 12),
+            TerminalSummary(id: 1, title: long, isPinned: true, agent: .claude, changeCount: 12),
             TerminalSummary(id: 2, title: "Foundation Models", folder: "~"),
             TerminalSummary(id: 3, title: long, folder: "~", hasBell: true),
         ])

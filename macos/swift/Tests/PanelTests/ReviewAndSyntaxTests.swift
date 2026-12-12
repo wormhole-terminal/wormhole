@@ -36,19 +36,6 @@ final class ReviewAndSyntaxTests: XCTestCase {
         XCTAssertNil(review.message)
     }
 
-    func testReorderMovesStepsAndStopsAtTheEnds() {
-        var items = ["a", "b", "c", "d"]
-        XCTAssertTrue(Reorder.move(&items, from: 0, to: 2))
-        XCTAssertEqual(items, ["b", "c", "a", "d"])
-        XCTAssertFalse(Reorder.move(&items, from: 1, to: 1))
-        XCTAssertFalse(Reorder.move(&items, from: 4, to: 0))
-        XCTAssertNil(Reorder.step(0, -1, count: 4))
-        XCTAssertEqual(Reorder.step(1, 1, count: 4), 2)
-        XCTAssertEqual(Reorder.edge(from: 0, over: 2), .below)
-        XCTAssertEqual(Reorder.edge(from: 3, over: 1), .above)
-        XCTAssertNil(Reorder.edge(from: 1, over: 1))
-    }
-
     func testBlockCommentsAndTripleQuotesCarryAcrossLines() throws {
         let highlighter = LexerHighlighter()
         let rust = highlighter.highlight(path: "a.rs", lines: ["let a = 1; /* start", "still comment let", "end */ let b"])

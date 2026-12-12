@@ -34,9 +34,6 @@ enum SymbolProposals {
             id: "tab-history", meaning: "History", source: .lucide(.commit), symbol: "clock.arrow.circlepath",
             size: .title, motions: [.around]),
         SymbolProposal(
-            id: "tab-notes", meaning: "Notes and tasks", source: .lucide(.fileText), symbol: "note.text",
-            size: .title, motions: [.lines]),
-        SymbolProposal(
             id: "tab-usage", meaning: "Usage, the plan's limits", source: .lucide(.gauge),
             symbol: "gauge.with.dots.needle.67percent", size: .title, motions: [.needle]),
         SymbolProposal(
@@ -58,7 +55,6 @@ enum SymbolProposals {
             id: "worktree", meaning: "A worktree's fork (row), the branch's symbol again", source: .lucide(.gitFork),
             symbol: "arrow.triangle.branch"),
         SymbolProposal(id: "split-link", meaning: "In a split with other folders (row)", source: .lucide(.link), symbol: "link"),
-        SymbolProposal(id: "notes-mark", meaning: "Open notes and tasks (row)", source: .lucide(.note), symbol: "note.text"),
         SymbolProposal(id: "tile-terminal", meaning: "The tile's terminal mark", source: .glyph(.terminal), symbol: "terminal"),
         SymbolProposal(
             id: "badge-needs-you", meaning: "Needs you (tile badge)", source: .needsYou, symbol: "exclamationmark", weight: .black),

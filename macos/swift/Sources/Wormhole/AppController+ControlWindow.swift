@@ -25,7 +25,7 @@ extension AppController {
             guard let id = Int(argument) else { reply("error: select needs a terminal id"); return true }
             hub.send(.select(id))
         case "tab":
-            guard let tab = PanelTab(rawValue: argument) else { reply("error: tab is notes, changes, history, usage, project or files"); return true }
+            guard let tab = PanelTab(rawValue: argument) else { reply("error: tab is changes, history, usage, project or files"); return true }
             hub.send(.showPanelTab(tab))
         case "size":
             let sides = argument.split(separator: "x").compactMap { Double($0) }

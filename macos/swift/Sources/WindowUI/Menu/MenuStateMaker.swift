@@ -58,6 +58,8 @@ enum MenuStateMaker {
         menu.hidden.insert("toggleTerminalTabs")
         // There is no welcome to show: a first launch plays the start animation, and that is all of it.
         menu.hidden.formUnion(["showIntro", "playWelcomeCursor", "playWelcomePortal", "playWelcomeLogo"])
+        // No list here has rows a key moves (the core's Move Up and Move Down were the notes' and next steps').
+        menu.hidden.formUnion(["moveItemUp", "moveItemDown"])
         menu.checked.insert(tabAction(state.panelTab))
         if selected?.isPinned == true { menu.checked.insert("pinTerminal") }
         // Hide from Agents is offered with the Automation flag on, or while the terminal is hidden (to show it again).
@@ -114,7 +116,6 @@ enum MenuStateMaker {
         switch tab {
         case .changes: "showChanges"
         case .history: "showHistory"
-        case .notes: "showNotes"
         case .usage: "showUsage"
         case .project: "showProject"
         case .files: "showFiles"

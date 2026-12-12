@@ -7,7 +7,6 @@
  "unchecked Sources/DesignSystem/Theme/SystemLook.swift": 1,
  "unchecked Sources/FileIconTheme/BundledIconTheme.swift": 1,
  "unchecked Sources/FilesBridge/Files/RustFilesBackend.swift": 1,
- "unchecked Sources/FilesBridge/Notes/RustNotesPersistence.swift": 1,
  "unchecked Sources/FilesBridge/Project/OwnerAuthentication.swift": 2,
  "unchecked Sources/FilesBridge/Project/RustProjectBackend.swift": 1,
  "unchecked Sources/FilesBridge/Support/WakeStream.swift": 1,

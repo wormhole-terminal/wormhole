@@ -21,8 +21,6 @@ public protocol ProjectBackend: Sendable {
     /// trusted and has Actions on right now (the key is then nobody's and goes on to the terminal).
     func actionID(forKey glyphs: String, at root: String) -> String?
     func send(prompt id: String, at root: String) async
-    /// A prompt's text, for copying it into a note.
-    func text(ofPrompt id: String, at root: String) async -> String?
     func openLayout(at root: String) async
     /// Fires when the `.wormhole/` folder or the trust changed.
     func changes(at folder: String) -> AsyncStream<Void>

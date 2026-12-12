@@ -5,7 +5,7 @@ import WordsModel
 
 @MainActor
 public protocol PanelHost: AnyObject {
-    /// A tooltip that names the key of keymap action `action` ("New note (⌥⌘N)"): the keymap's, which lives above the panel.
+    /// A tooltip that names the key of keymap action `action` ("Changes (⌃⌘1)"): the keymap's, which lives above the panel.
     func keyed(_ words: String, action: String) -> String
     func copy(_ text: String)
     /// A copy that says what it was on the notice chip ("Copied commit hash"); where there is no chip it is a plain copy.
@@ -40,20 +40,13 @@ public protocol PanelHost: AnyObject {
     /// Pastes `text` into the terminal's prompt without pressing return. False where the program in the terminal
     /// would run each line of a paste as a command: the text is not pasted then.
     func paste(_ text: String) -> Bool
-    /// Puts `text` at the terminal's prompt as a paste (bracketed where the program asked for it: a next step, a note, a project
-    /// prompt), for the person to read and send.
-    func send(_ text: String)
-    /// Presses return in the terminal: what ⌘⇧↵ does after it sent a note's text.
-    func submit()
-    /// The text at the terminal's prompt, taken away (stash prompt into a note); nil when it is empty.
-    func takePrompt() -> String?
     /// Gives the keys back to the terminal (esc from a viewer, after a paste).
     func focusTerminal()
     /// Choose Folder…: the system's panel, folders only.
     func chooseFolder() async -> String?
     /// A short line for the notice chip and VoiceOver ("Path copied", "Renamed to a.rs").
     func notify(_ text: String)
-    /// Shows a tab of the panel (File History, a prompt copied into a note): the window's tab, and the panel with it.
+    /// Shows a tab of the panel (File History): the window's tab, and the panel with it.
     func show(tab: PanelTab)
     /// Whether the window offers that tab now (its feature is on).
     func offers(tab: PanelTab) -> Bool

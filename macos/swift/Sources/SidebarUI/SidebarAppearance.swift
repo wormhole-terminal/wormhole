@@ -1,5 +1,5 @@
 // What the person chose about how the list looks, which the model does not carry: Settings → Terminals & sidebar
-// (Density, Show groups as cards, Fade group colours, Show group folders, notes and changes on rows) and Motion →
+// (Density, Show groups as cards, Fade group colours, Show group folders, changes on rows) and Motion →
 // Status. The window passes it in; the defaults are the shipping app's (`settings` defaults).
 
 import DesignSystem
@@ -34,8 +34,7 @@ public struct SidebarAppearance: Equatable {
     public var fadesGroupColours: Bool
     /// A group with a folder shows it under its name (`show_group_folders`).
     public var showsGroupFolders: Bool
-    /// The open notes and tasks, and the changed files, at the end of a row's first line (`sidebar_notes`, `sidebar_changes`).
-    public var showsNotes: Bool
+    /// The changed files at the end of a row's first line (`sidebar_changes`).
     public var showsChanges: Bool
     /// Whose files the "±N" counts (`sidebar_changes_scope`).
     public var changesScope: ChangesScope
@@ -60,7 +59,7 @@ public struct SidebarAppearance: Equatable {
 
     public init(
         density: SidebarDensity = .regular, cards: Bool = true, fadesGroupColours: Bool = false,
-        showsGroupFolders: Bool = true, showsNotes: Bool = true, showsChanges: Bool = true,
+        showsGroupFolders: Bool = true, showsChanges: Bool = true,
         changesScope: ChangesScope = .terminal, showsStatus: Bool = true, showsCommandHints: Bool = true,
         statusMotion: StatusMotion = .badgePop, insertMotion: String = "from-side", foldMotion: String = "tuck", restoresText: Bool = true, forcesHints: Bool = false, hovered: TerminalID? = nil
     ) {
@@ -68,7 +67,6 @@ public struct SidebarAppearance: Equatable {
         self.cards = cards
         self.fadesGroupColours = fadesGroupColours
         self.showsGroupFolders = showsGroupFolders
-        self.showsNotes = showsNotes
         self.showsChanges = showsChanges
         self.changesScope = changesScope
         self.showsStatus = showsStatus
