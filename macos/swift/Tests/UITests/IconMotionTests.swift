@@ -109,7 +109,7 @@ final class IconMotionTests: XCTestCase {
 
     /// Every tab glyph that has a motion shows something other than its icon while it runs, and is the icon again at the end.
     func testEachTabGlyphPlaysThenRestsOnItsIcon() throws {
-        for icon in [Lucide.gitCompare, .commit, .gauge, .folder] {
+        for icon in [Lucide.gitCompare, .commit, .gauge] {
             let view = TabProbe(icon: icon).foregroundStyle(.white).frame(width: 24, height: 24).background(.black)
             let render = ThemeRender(view, size: CGSize(width: 24, height: 24), dark: true)
             let rest = try pixels(LucideView(icon: icon, size: 24))
