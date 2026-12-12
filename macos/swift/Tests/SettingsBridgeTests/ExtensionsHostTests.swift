@@ -5,7 +5,7 @@ import WormholeBindings
 import XCTest
 
 /// The pages that were placeholders, over the real core and throwaway folders: a flag turned on makes its page appear in the
-/// nav's list, a skill is written only under the agent home, and the Probes desk and the project service answer.
+/// nav's list, a skill is written only under the agent home, and the Probes desk answers.
 @MainActor
 final class ExtensionsHostTests: BridgeTestCase {
     private final class NeverAsked: OwnerAuthenticator, @unchecked Sendable {
@@ -38,19 +38,13 @@ final class ExtensionsHostTests: BridgeTestCase {
         XCTAssertThrowsError(try settingsSetSkill(word: "claude", install: true), "never the real home")
     }
 
-    func testTheProbesDeskAndTheProjectsServiceAnswer() async throws {
+    func testTheProbesDeskAnswers() async throws {
         var platform = RustSettingsHost.Platform()
         platform.owner = { NeverAsked() }
-        platform.projects = { try? ProjectService(authenticator: NeverAsked()) }
         let host = try makeKit(platform: platform).host
         let probes = try XCTUnwrap(host.probes)
         let list = await probes.list()
         XCTAssertEqual(list.rows, [], "no Probe in a fresh data folder")
         XCTAssertTrue(list.folderPath.hasSuffix("/probes"))
-        let projects = try XCTUnwrap(host.projects)
-        let defaults = await projects.defaults()
-        XCTAssertEqual(defaults.map(\.key).sorted(), ["actions", "layout", "notes", "prompts", "settings", "theme"])
-        let known = await projects.known()
-        XCTAssertEqual(known, [])
     }
 }

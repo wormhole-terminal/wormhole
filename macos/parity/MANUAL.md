@@ -23,7 +23,7 @@ Send commands with `printf 'cmd\n' > /tmp/manual-ctl/cmd.tmp && mv /tmp/manual-c
 
 1. Open the menus one after another: Wormhole, Shell, Edit, View, Terminal, Window, Help. **Expect** the lists `control menus` prints
    (`evidence/s2-overlays/PL01-menu-keys.txt` lists each item with its key), the same words and keys, separators where `menus`
-   shows `---`, and Shell ▸ New Terminal With ▸ listing the shells, Shell ▸ Open Recent ▸ the projects worked in, Window ▸ the numbered terminals.
+   shows `---`, and Shell ▸ New Terminal With ▸ listing the shells, Window ▸ the numbered terminals.
 2. Press ⌃⌥] and ⌃⌥[ with a window that has two groups. **Expect** the selection to move to the next and previous group (a script cannot
    press them: they have no ⌘, so only the real menu bar or the app's own key handling sees them).
 3. In the sidebar press F6 until the list has the keys, arrow to a row and press ⌃↩. **Expect** a menu under the row with
@@ -45,7 +45,7 @@ Send commands with `printf 'cmd\n' > /tmp/manual-ctl/cmd.tmp && mv /tmp/manual-c
 ## Status item, hotkey (PL04, PL02)
 
 8. Look at the menu bar extra with the waiting agent. **Expect** its icon in the mode chosen in Settings → Notifications (a count, a dot
-   or the animation), and its menu: Needs input with the terminal, its Reply row, Working, Do (New terminal, Open folder…, the project's actions).
+   or the animation), and its menu: Needs input with the terminal, its Reply row, Working, Do (New terminal, Open folder…).
 9. In Settings → Hotkey record ⌃⌥Space. **Expect** it taken; try ⌘Space. **Expect** "macOS uses ⌘Space for Spotlight" under the field and the old key kept.
 10. With another app in front press ⌃⌥Space. **Expect** Wormhole to come forward; pressed again, it hides.
 11. Quit the other app's own use of the key if it owns it: **expect** the registration error under the recorder row (not shown yet; the
@@ -91,8 +91,7 @@ system panel. Start a normal (not `--background`) instance as in the setup above
 
 24. Press ⌥⌘, (View ▸ Theme Studio) with the Studio closed, then again with it open. **Expect** the window to open and then to close (with the
     "Do you want to save the changes" sheet when there are edits), not to come forward.
-25. Click the theme's name in the Studio's title row. **Expect** the menu: Your Themes (the one being edited checked), This Project (only when
-    the terminal in front is in a project with a `theme.json`), New Theme…, New Theme From ▸ (yours, then Wormhole ▸ and the families, a family
+25. Click the theme's name in the Studio's title row. **Expect** the menu: Your Themes (the one being edited checked), New Theme…, New Theme From ▸ (yours, then Wormhole ▸ and the families, a family
     with a light and a dark one as a submenu), Duplicate “name” (⇧⌘S), Rename…, Move to Trash… (own file only), Add Light or Dark Appearance
     (a single theme only), Update from X… (greyed "Up to date with X" or "X is unavailable" when there is nothing to do), Revert to Saved, Revert To ▸ Browse All Versions….
 26. Change a token's value, open the Edit menu. **Expect** "Undo Change “primary”"; ⌘Z undoes it and the item then reads "Redo Change “primary”"
@@ -124,10 +123,9 @@ are numbered on their own.
    press the key again: the same, in reverse. The key and the button show it alike.
 7. Click the small chevron next to Open in…. **Expect** it to turn over to point up while the menu is open and back down when it closes
    (also on Esc and on picking an app).
-8. Click each right-panel tab in turn (Changes, History, Notes, Usage, Project; Files has none). **Expect** the glyph of the tab you
-   switched to to play once: Changes' two circles fill one after the other, History's dot fills as its lines draw out from the ring, Notes'
-   lines are written, Usage's needle sweeps up and settles, Project's folder flashes full. None plays when the window opens or when the
-   panel slides back in.
+8. Click each right-panel tab in turn (Changes, History, Usage; Files has none). **Expect** the glyph of the tab you
+   switched to to play once: Changes' two circles fill one after the other, History's dot fills as its lines draw out from the ring,
+   Usage's needle sweeps up and settles. None plays when the window opens or when the panel slides back in.
 9. Turn Animate icons off (Settings → Appearance) and repeat 1 to 8. **Expect** no icon to animate, and the chevron of step 7 to flip
    without turning; turn it on again and click nothing: **expect** nothing to play on its own.
 10. Turn Reduce Motion on in System Settings → Accessibility → Display and repeat 1 to 8. **Expect** the same as step 9.

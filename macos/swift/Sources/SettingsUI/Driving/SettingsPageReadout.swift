@@ -6,7 +6,7 @@
 //     settings-page appearance "Appearance" results=false
 //     nav agents attention badge="2" dim
 //     banner warning "config.json can't be read, so …"
-//     row opacity "Opacity" value="80 %" changed off chip="Beta" project="api"
+//     row opacity "Opacity" value="80 %" changed off chip="Beta"
 //       caption "The theme's · #7aa2f7. …"
 //       note warning "Without blur the desktop shows sharp …" button="Turn on blur"
 //       swatches #… chosen="#…"
@@ -64,22 +64,19 @@ public enum SettingsPageReadout {
     /// A row as `EntryRowView` draws it: label, value, its marks, then what hangs under it.
     private static func row(_ entry: SettingsSchema.Entry, _ model: SettingsModel, found: Bool, context: String?) -> [String] {
         let caption = EntryRowView.caption(entry, model)
-        let projectNote = EntryRowView.projectNote(entry, model)
-        let project = projectNote == nil ? nil : model.host.panelRecords().project?.name
         var pairs: [(String, String)] = [("value", value(entry, model))]
         if let chip = RowExtras.chip(entry, model) { pairs.append(("chip", chip)) }
-        if let project { pairs.append(("project", project)) }
         if let context { pairs.append(("group", context)) }
         var lines = [
             Readout.line(
                 "row", [entry.id], quoted: [caption?.label ?? entry.label], pairs: pairs,
                 flags: [
-                    Readout.flag("changed", EntryRowView.isChanged(entry, model)), Readout.flag("off", isOff(entry, model)), Readout.flag("found", found),
+                    Readout.flag("changed", model.isChanged(entry)), Readout.flag("off", isOff(entry, model)), Readout.flag("found", found),
                     Readout.flag("revealed", model.revealed == entry.id),
                 ])
         ]
-        // What shows under the label: the project's note, else the caption, else the table's description when it is shown.
-        if let shown = projectNote ?? caption?.text ?? (entry.visibleHint ? entry.description : nil), !shown.isEmpty {
+        // What shows under the label: the caption, else the table's description when it is shown.
+        if let shown = caption?.text ?? (entry.visibleHint ? entry.description : nil), !shown.isEmpty {
             lines.append(Readout.under("caption", quoted: [shown]))
         }
         lines += below(entry, model)
@@ -135,7 +132,6 @@ public enum SettingsPageReadout {
 
     /// What `RowExtras.below` puts under the row, on each view's own guard.
     private static func below(_ entry: SettingsSchema.Entry, _ model: SettingsModel) -> [String] {
-        let held = RowExtras.projectSets(entry, model)
         switch entry.id {
         case "opacity" where opaque:
             let words = ThemeStore.shared.reduceTransparency
@@ -144,16 +140,15 @@ public enum SettingsPageReadout {
             return [Readout.under("note", ["info"], quoted: [words])]
         case "blur" where model.host.blurIsUnsafe(opacity: model.value("opacity").number ?? 1, blur: model.value("blur").bool ?? true):
             let words = Words.text("settings-appearance-blur-off-warning", fallback: "Without blur the desktop shows sharp behind the text: below 95 % opacity it may not read.")
-            let button = held ? [] : [("button", Words.text("settings-appearance-turn-on-blur", fallback: "Turn on blur"))]
-            return [Readout.under("note", ["warning"], quoted: [words], pairs: button)]
+            return [Readout.under("note", ["warning"], quoted: [words], pairs: [("button", Words.text("settings-appearance-turn-on-blur", fallback: "Turn on blur"))])]
         case "liquid-glass" where (model.value("liquid_glass").bool ?? false) && opaque:
             return [Readout.under("note", ["info"], quoted: [Words.text("settings-appearance-glass-held-by-accessibility", fallback: "Reduce Transparency or Increase Contrast is on in System Settings, so every surface stays painted. The glass returns when it's off.")])]
-        case "primary-color" where !(model.value("theme_primary").bool ?? true) && !held:
+        case "primary-color" where !(model.value("theme_primary").bool ?? true):
             let raw = (model.value("primary_color").string ?? "").trimmingCharacters(in: .whitespaces).lowercased()
             let chosen = Color(hex: raw) == nil ? nil : raw
             let skip = ThemeStore.shared.theme.tokens().rgba(named: "primary")?.hexOpaque
             return [swatches(offeredSwatches(ansi: [2, 5, 1, 3, 6, 4], skip: skip, chosen: chosen), chosen)]
-        case "branch-color" where model.value("branch_color").string == "custom" && !held:
+        case "branch-color" where model.value("branch_color").string == "custom":
             let text = (model.value("branch_color_custom").string ?? "").trimmingCharacters(in: .whitespaces).lowercased()
             let chosen = Color(hex: text) == nil ? nil : text
             return [swatches(offeredSwatches(ansi: [5, 1, 3, 2, 6, 4], skip: nil, chosen: chosen), chosen, well: true)]

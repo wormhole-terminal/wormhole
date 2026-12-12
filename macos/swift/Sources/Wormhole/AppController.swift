@@ -40,9 +40,6 @@ final class AppController: NSObject, NSApplicationDelegate {
         didSet {
             guard lastFront !== oldValue else { return }
             updateFollower?.keepOffered()
-            #if WITH_UNIFFI
-                projectSettings?.follow()
-            #endif
         }
     }
     /// Open folder… in a test instance, which shows no panel: what a chosen folder does, until `open-folder` gives one.
@@ -83,8 +80,6 @@ final class AppController: NSObject, NSApplicationDelegate {
     #if WITH_UNIFFI
         /// Feature switches read in a window's own profile (`flagsOn(_:)`).
         let profileFlags = ProfileFlags()
-        /// Layers the settings of the terminal in front's project over the person's (real windows only).
-        var projectSettings: ProjectSettingsFollower?
     #endif
     /// The fonts and colours every terminal is drawn with: Settings' and the theme's.
     private(set) lazy var terminalLook = TerminalLook(
@@ -100,7 +95,6 @@ final class AppController: NSObject, NSApplicationDelegate {
     lazy var settingsModel = AppSettings.makeModel(app: self)
     private(set) lazy var studio = StudioLauncher(
         dataDirectory: dataDirectory, themesFolder: { [unowned self] in self.themes.themesDirectory ?? self.dataDirectory.appendingPathComponent("themes") },
-        project: { [unowned self] in StudioProjects.source(app: self) },
         keyChanged: { [unowned self] in self.menus?.windowsChanged() })
     private(set) lazy var folderPicking = FolderPicking(app: self)
     private(set) lazy var router = ActionRouter(app: self)
@@ -108,9 +102,6 @@ final class AppController: NSObject, NSApplicationDelegate {
     var lastJumped: [Bool: Int64] = [:]
     /// The table's keys no menu item holds (`ExtraKeys`).
     private(set) lazy var extraKeys = ExtraKeys(app: self)
-    /// A project action's key, wherever the focus is in a window of the workspace (`ProjectKeys`).
-    private(set) lazy var projectKeys = ProjectKeys(app: self)
-    private(set) lazy var recents = RecentProjects(real: options.isReal)
     /// SIGTERM as an event on the main queue (`quitOnSigterm`).
     var sigterm: DispatchSourceSignal?
     private(set) lazy var aux = AuxController(app: self, dataDirectory: dataDirectory)
@@ -161,7 +152,7 @@ final class AppController: NSObject, NSApplicationDelegate {
         return shown.first { $0.window?.isKeyWindow == true } ?? shown.first { $0 === lastFront } ?? shown.first ?? sessions[0]
     }
     var hub: WindowHub { front.hub }
-    /// What the right panel reads through: the project backend is also Settings' source of what a project sets.
+    /// What the right panel reads through.
     var panelBackends: PanelUI.PanelBackends { front.panelBackends }
     var factory: TerminalFactory { front.factory }
     var windowController: WorkspaceWindowController? { front.controller }
@@ -174,7 +165,6 @@ final class AppController: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         quitOnSigterm()
         extraKeys.start()
-        projectKeys.start()
         do {
             try open()
         } catch {

@@ -35,8 +35,8 @@ public struct SettingsSpecimen: View {
     /// Tall enough for the nav's profile row, Changed, and the pages under their headings.
     private static let navHeight: CGFloat = 320
 
-    /// The setting row in each of its states: default, changed, the reset arrow kept in view, set by a project, a slider,
-    /// a link, found by a search, and disabled (`setting_rows`).
+    /// The setting row in each of its states: default, changed, the reset arrow kept in view, a slider, a link and found
+    /// by a search (`setting_rows`).
     private var rows: some View {
         SettingGroup(title: "Window", aside: "A note at the right of the head", blurb: "A paragraph under the head, in muted caption text.") {
             row("Blur what's behind the window", "Only visible below 100 % opacity") { SettingToggle(label: "Blur", isOn: true) { _ in } }
@@ -46,18 +46,12 @@ public struct SettingsSpecimen: View {
             row("Tab width", "Columns a tab stop is wide", RowState(isChanged: true, resetAlways: true)) {
                 ValueStepper(value: "8", label: "Tab width", decrease: {}, increase: {})
             }
-            row("Theme", "Set by api-server/.wormhole/theme.json while this terminal is active", visibleHint: true) {
-                LinkButton(title: "Edit in project") {}
-            }
             row("Background opacity", "30–100 %. Below 100 % the desktop shows through") {
                 if let slider = Self.slider(idle) { SettingSlider(spec: slider, value: 0.8, label: "Background opacity") { _ in } }
             }
             row("Font", "JetBrains Mono 14 pt · line height 1.30") { LinkButton(title: "Edit in Fonts", goes: true) {} }
             row("Wrap long lines", "Otherwise the diff scrolls sideways", RowState(found: 10..<14)) {
                 SettingToggle(label: "Wrap", isOn: false) { _ in }
-            }
-            row("Terminal layout", "No layout.json in this project", visibleHint: true) {
-                SettingToggle(label: "Layout", isOn: false) { _ in }.disabled(true)
             }
         }
     }

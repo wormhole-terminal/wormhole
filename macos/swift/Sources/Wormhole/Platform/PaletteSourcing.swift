@@ -31,8 +31,7 @@ extension AppController {
             reveal: { [weak self, weak session] target in
                 switch target {
                 case .terminal(let id): self?.show(terminal: id)
-                case .folder(let path): self?.openProject(HomeFolder.expanding(path))
-                case .projectAction(let id): self?.router.dispatch(.runProjectAction(id))
+                case .folder(let path): self?.goToFolder(HomeFolder.expanding(path))
                 case .newTerminalWith(let key): self?.newTerminal(shellKey: key, in: session)
                 case .setting(let id):
                     self?.showSettings()
@@ -66,12 +65,10 @@ extension AppController {
                 self?.hub.notices.post(.copied(.settingKey))
             },
             terminals: { [weak self, weak session] in self?.paletteTerminals(own: session) ?? [] },
-            project: { [weak session] in session.flatMap { PaletteProject($0.hub.panel.project.state) } },
             shells: { [weak self] in
                 self?.settingsModel.host.shellChoices().filter { !$0.isDefault }
                     .map { PaletteShell(key: $0.key, name: $0.name, commandLine: $0.commandLine) } ?? []
             },
-            recentFolders: { [weak self, weak session] in self?.recents.roots(of: session?.windows.profile ?? self?.windowsHost.profile ?? "") ?? [] },
             openInNewWindow: { [weak self, weak session] in self?.openInNewWindow($0, from: session) },
             // The one close entry point: it asks while something runs, and closes the window when it was the last terminal.
             closeTerminal: { [weak self] id in self?.closeTerminal(id) },

@@ -17,8 +17,7 @@ final class WindowSession {
     let factory: TerminalFactory
     /// What the window is drawn with: its own profile's look and theme (`dressForProfile`).
     let dress = WindowDress()
-    /// What the project's actions ask of this window, and the core's usage service (real windows only).
-    let panelEffects: AnyObject?
+    /// The core's usage service (real windows only).
     let panelUsage: AnyObject?
     /// What the right panel reads through (the core's where real).
     let panelBackends: PanelUI.PanelBackends
@@ -31,8 +30,8 @@ final class WindowSession {
     /// A close question of this window is up or being put together: a second one is dropped until it is answered.
     var asking = false
 
-    init(id: WindowID, windows: WindowsHost, hub: WindowHub, factory: TerminalFactory, effects: AnyObject?, usage: AnyObject?, backends: PanelUI.PanelBackends) {
-        (self.id, self.windows, self.hub, self.factory, panelEffects, panelUsage, panelBackends) = (id, windows, hub, factory, effects, usage, backends)
+    init(id: WindowID, windows: WindowsHost, hub: WindowHub, factory: TerminalFactory, usage: AnyObject?, backends: PanelUI.PanelBackends) {
+        (self.id, self.windows, self.hub, self.factory, panelUsage, panelBackends) = (id, windows, hub, factory, usage, backends)
     }
 
     var window: NSWindow? { controller?.window }

@@ -82,8 +82,6 @@ public struct PanelRecords: Sendable, Equatable {
     public var mcpCommand = ""
     /// The programs let in, for Agent access.
     public var approvals: [ApprovalRecord] = []
-    /// The project in front and the rows its settings set; nil when its terminal sets nothing.
-    public var project: ProjectSettingsMark?
     /// Why the last button did nothing (a hook install, the command line tool, a new profile), until the next one.
     public var problem: String?
     /// The scan for other terminals is running (the Import page says so instead of "none found").
@@ -107,8 +105,7 @@ public struct PanelRecords: Sendable, Equatable {
         ],
         profile: ProfileRecord(name: "Default", startFolder: "~", gitName: "", gitEmail: "")) // text: sample record
 
-    /// The same with the rows the live pages draw from the disk: the `wh` script, two approvals, the profiles and a project
-    /// in front that sets the terminal font.
+    /// The same with the rows the live pages draw from the disk: the `wh` script, two approvals and the profiles.
     public static let live: PanelRecords = {
         var records = PanelRecords.sample
         records.commandLine = CommandLineToolRecord(
@@ -127,9 +124,6 @@ public struct PanelRecords: Sendable, Equatable {
             ProfileChoice(id: "default", name: "Default", isDefault: true), // text: sample record
             ProfileChoice(id: "work", name: "Work", isActive: true, deleteQuestion: "Delete Work? Its terminals, notes, tasks and settings are removed.", copyLabel: "A copy of Work"), // text: sample record
         ]
-        records.project = ProjectSettingsMark(
-            name: "api", folder: ".wormhole", root: "/p/api", entries: ["font-terminal"],
-            note: "Set by api/.wormhole/config.json while one of its terminals is in front; yours is kept") // text: sample record
         records.problem = "Couldn't install wh: another wh is at /usr/local/bin/wh; Wormhole leaves it alone" // text: sample record
         return records
     }()

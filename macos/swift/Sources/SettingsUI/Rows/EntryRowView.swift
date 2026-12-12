@@ -15,7 +15,7 @@ struct EntryRowView: View {
     var body: some View {
         switch entry.control.layout {
         case .strip: EmptyView()
-        case .block, .bare: BlockView(model: model, entry: entry)
+        case .block: BlockView(model: model, entry: entry)
         case .row, .tallRow:
             VStack(alignment: .leading, spacing: 0) {
                 // The id a search result's reveal scrolls to. On the row, not on this stack: a group lays its rows out as
@@ -28,33 +28,15 @@ struct EntryRowView: View {
 
     private var row: some View {
         SettingRow(
-            label: caption?.label ?? entry.label, description: projectNote ?? caption?.text ?? entry.description,
-            visibleHint: entry.visibleHint || projectNote != nil || caption != nil,
+            label: caption?.label ?? entry.label, description: caption?.text ?? entry.description,
+            visibleHint: entry.visibleHint || caption != nil,
             state: state,
-            tall: entry.control.layout == .tallRow, frameId: entry.id, keys: projectNote == nil ? entry.keys : [], json: { model.host.copyJSON(keys: entry.keys) },
-            chip: projectChip ?? RowExtras.chip(entry, model), below: RowExtras.below(entry, model), onReset: { model.reset(entry) }
+            tall: entry.control.layout == .tallRow, frameId: entry.id, keys: entry.keys, json: { model.host.copyJSON(keys: entry.keys) },
+            chip: RowExtras.chip(entry, model), below: RowExtras.below(entry, model), onReset: { model.reset(entry) }
         ) {
             EntryControl(model: model, entry: entry)
         }
     }
-
-    /// "Set by <project>/.wormhole/config.json while one of its terminals is in front; yours is kept": the project of the
-    /// terminal in front sets this row.
-    private var projectNote: String? { Self.projectNote(entry, model) }
-
-    static func projectNote(_ entry: SettingsSchema.Entry, _ model: SettingsModel) -> String? {
-        guard let project = model.host.panelRecords().project, project.entries.contains(entry.id) else { return nil }
-        return project.note
-    }
-
-    /// The row shows the changed dot and the reset arrow: it differs from its default and no project sets it. A row a project
-    /// sets shows the project's chip instead, and its arrow would put back a value the project hides (`SettingState::Project`).
-    static func isChanged(_ entry: SettingsSchema.Entry, _ model: SettingsModel) -> Bool {
-        projectNote(entry, model) == nil && model.isChanged(entry)
-    }
-
-    /// The project that sets this row, as the tag after its label (the row keeps neither key nor menu then).
-    private var projectChip: String? { projectNote == nil ? nil : model.host.panelRecords().project?.name }
 
     private var caption: Caption? { Self.caption(entry, model) }
 
@@ -88,8 +70,8 @@ struct EntryRowView: View {
 
     private var state: RowState {
         RowState(
-            isChanged: Self.isChanged(entry, model), resetAlways: resetAlways,
-            configKey: (model.value("show_config_keys").bool ?? false) && projectNote == nil ? entry.keys.first : nil,
+            isChanged: model.isChanged(entry), resetAlways: resetAlways,
+            configKey: (model.value("show_config_keys").bool ?? false) ? entry.keys.first : nil,
             found: found?.labelRange, foundDescription: found?.descriptionRange,
             isRevealed: model.revealed == entry.id, context: found?.group)
     }

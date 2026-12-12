@@ -6,8 +6,7 @@
 // A row with config keys has a menu (`style::row_keys`): Copy Key, Copy as JSON, Reset to Default, opened by a right click
 // or by ⌃↩ on any control of the row, since a pointer's menu reaches neither the keyboard nor VoiceOver. A row without keys
 // has no menu attached at all, so a text field in it keeps its own Cut, Copy and Paste (`own_menu`): the Profile page's
-// fields, the only text fields in setting rows, sit in rows without keys. A disabled row is faint, its control held back
-// and off, with no key and no menu (`SettingState::Disabled`).
+// fields, the only text fields in setting rows, sit in rows without keys.
 
 import AppKit
 import DesignSystem
@@ -48,7 +47,7 @@ struct SettingRow<Control: View>: View {
             .accessibilityHint(description)
     }
 
-    private var hasMenu: Bool { !keys.isEmpty && !state.isDisabled }
+    private var hasMenu: Bool { !keys.isEmpty }
 
     /// The row's menu on the row, only where it has one: a row without is left as it is, so nothing of it covers a field.
     @ViewBuilder private func withMenu(_ row: some View) -> some View {
@@ -70,19 +69,19 @@ struct SettingRow<Control: View>: View {
                 HStack(spacing: Space._2) {
                     if state.isChanged { ChangedDot() }
                     MarkedText(text: label, range: state.found, role: .body, weight: .medium)
-                        .foregroundStyle(state.isDisabled ? tokens.textFaint : tokens.textPrimary)
+                        .foregroundStyle(tokens.textPrimary)
                     if let context = state.context, !context.isEmpty {
                         Text(context).textRole(.caption).foregroundStyle(tokens.textFaint)
                     }
                     if let chip { RowChip(text: chip) }
                     if !description.isEmpty, !visibleHint { InfoButton(text: description) }
                     // Hidden, not removed: the row does not move when the key shows, and VoiceOver keeps its button.
-                    if let key = state.configKey, !state.isDisabled { keyButton(key).opacity(hovering || optionHeld || copiedKey ? 1 : 0) }
+                    if let key = state.configKey { keyButton(key).opacity(hovering || optionHeld || copiedKey ? 1 : 0) }
                 }
                 .frame(minHeight: tall ? Metric.control : TextRole.body.size * textScale * 1.25 + 4)
                 if visibleHint, !description.isEmpty {
                     MarkedText(text: description, range: state.foundDescription, role: .caption)
-                        .foregroundStyle(state.isDisabled ? tokens.textFaint : tokens.textMuted)
+                        .foregroundStyle(tokens.textMuted)
                 }
                 if let below { below }
             }
@@ -91,8 +90,7 @@ struct SettingRow<Control: View>: View {
                 if state.isChanged, !state.resetAlways {
                     ResetArrow(action: onReset).opacity(hovering ? 1 : 0).recordFrame(frameId.map { "\($0).reset" })
                 }
-                // Out of reach while disabled: held back, and off for the pointer, the keyboard and VoiceOver.
-                control.opacity(state.isDisabled ? SettingsMetric.outOfReachOpacity : 1).disabled(state.isDisabled).recordFrame(frameId)
+                control.recordFrame(frameId)
                 if state.resetAlways {
                     Group { if state.isChanged { ResetArrow(action: onReset) } }.frame(width: Metric.hitMin)
                 }

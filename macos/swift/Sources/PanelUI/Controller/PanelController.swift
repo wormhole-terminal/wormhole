@@ -11,7 +11,6 @@ public final class PanelController {
     public let changes: ChangesStore
     public let history: HistoryStore
     public let files: FilesStore
-    public let project: ProjectStore
     public let usage: UsageStore
     public let worktrees: WorktreeStore
     public let host: any PanelHost
@@ -34,7 +33,6 @@ public final class PanelController {
         changes = ChangesStore(git: backends.git, highlighter: backends.syntax, host: host, preferences: preferences)
         history = HistoryStore(git: backends.git, highlighter: backends.syntax, preferences: preferences)
         files = FilesStore(backend: backends.files, highlighter: backends.syntax, host: host)
-        project = ProjectStore(backend: backends.project, host: host)
         usage = UsageStore(backend: backends.usage)
         worktrees = WorktreeStore(backend: backends.worktrees, host: host)
         changes.opened = { [unowned self] in
@@ -61,7 +59,7 @@ public final class PanelController {
 
     /// The terminal's folder changed (it `cd`ed, or another terminal was selected): every tab follows it.
     /// `terminal` is the selected terminal's id: what a tab keeps per terminal waits under it. `root` is the folder's
-    /// repository root, else the folder: the band's folder, which the Files tree and the project's colour are of.
+    /// repository root, else the folder: the band's folder, which the Files tree is of.
     private func settle(folder: String?, terminal: Int?, root: String?) {
         guard folder != self.folder || terminal != self.terminal || root != self.root else { return }
         (self.folder, self.terminal, self.root) = (folder, terminal, root)
@@ -69,13 +67,12 @@ public final class PanelController {
         changes.follow(folder, terminal: terminal)
         history.follow(folder, terminal: terminal)
         files.follow(root ?? folder, terminal: terminal)
-        project.follow(folder, band: root ?? folder)
         worktrees.follow(folder)
     }
 
     /// The window's terminals now. What a tab kept for a terminal that is gone (closed, or moved to another window) is
     /// dropped, as the GPUI app's features do in `closed` and `left`, and so is each folder's root no terminal is in
-    /// any more (`folders`: the terminals' folders), which the Project tab's colour and Create are for.
+    /// any more (`folders`: the terminals' folders).
     public func keep(terminals: Set<Int>, folders: Set<String>) {
         changes.keep(terminals: terminals)
         history.keep(terminals: terminals)

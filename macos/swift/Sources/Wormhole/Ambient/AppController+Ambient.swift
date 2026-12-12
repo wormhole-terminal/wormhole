@@ -1,7 +1,6 @@
 // What choosing a row of the menu bar extra or the Dock's menu does (`status_item::run_command`): the app's, so a
 // test instance, which makes none of those surfaces, can run the same commands (`ambient-run`). Open Folder… asks for a folder and
-// opens a terminal in it; a project opens its terminal, the one already in its folder when there is one; an action runs in that
-// terminal, in a window of the profile shown.
+// opens a terminal in it.
 
 import AppKit
 import AuxModel
@@ -23,8 +22,6 @@ extension AppController {
         case .checkForUpdates: aux.showUpdates()
         case .quit: terminateSoon()
         case .openFolder: openFolder()
-        case .openProject(let path): openProject(path)
-        case .runAction(let root, let id): runAction(root: root, id: id)
         }
     }
 
@@ -61,29 +58,20 @@ extension AppController {
         }
     }
 
-    func openProject(_ root: String) {
+    /// The palette's pick of a folder: the terminal that is in it comes forward, else a new one opens there.
+    func goToFolder(_ root: String) {
         bringForward()
-        if let id = terminal(in: root, shownProfileOnly: false) { show(terminal: id) } else { hub.send(.newTerminalIn(root)) }
-    }
-
-    func runAction(root: String, id: String) {
-        guard let terminal = terminal(in: root, shownProfileOnly: true), let holder = session(holding: terminal) else { return }
-        show(terminal: terminal)
-        // Straight to the project's own backend, at the folder asked for: whatever the Project tab shows now is not
-        // consulted, and Rust refuses an untrusted project.
-        let backend = holder.panelBackends.project, folder = Self.resolved(root)
-        Task { await backend.run(action: id, at: folder) }
+        if let id = terminal(in: root) { show(terminal: id) } else { hub.send(.newTerminalIn(root)) }
     }
 
     private static func resolved(_ path: String) -> String {
         URL(fileURLWithPath: HomeFolder.expanding(path)).resolvingSymlinksInPath().path
     }
 
-    /// The terminal whose folder is `root` (the core words it `~`-shortened, and /tmp is /private/tmp), in any window or only the
-    /// profile shown.
-    private func terminal(in root: String, shownProfileOnly: Bool) -> TerminalID? {
+    /// The terminal whose folder is `root` (the core words it `~`-shortened, and /tmp is /private/tmp), in any window.
+    private func terminal(in root: String) -> TerminalID? {
         let wanted = Self.resolved(root)
-        for session in shownProfileOnly ? shown : sessions {
+        for session in sessions {
             for section in session.hub.state.sections {
                 if let row = section.rows.first(where: { $0.terminal.folder.map(Self.resolved) == wanted }) { return row.id }
             }

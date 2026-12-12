@@ -34,10 +34,6 @@ enum GalleryUses {
             "agent.attention.text", "agent.attention.tint", "band.hover", "border", "metrics.border_width",
             "metrics.radius", "metrics.radius_chip", "primary", "sidebar.background", "text.faint", "text.muted",
         ]),
-        TokenUse(id: "folder.color", label: "folder colour", area: .sidebar, tokens: [
-            "band.hover", "border", "border.focus", "border.strong", "metrics.border_width",
-            "metrics.focus_ring_width", "metrics.radius", "metrics.radius_sm", "text.muted", "text.primary",
-        ]),
         TokenUse(id: "branch.chip", label: "branch chip", area: .sidebar, tokens: [
             "banner.warning.background", "git.branch", "git.branch.background", "metrics.radius_chip",
             "status.warning.text", "text.muted",
@@ -61,12 +57,6 @@ enum GalleryUses {
             "diff.line_number", "diff.removed", "diff.removed.background", "metrics.border_width",
             "metrics.radius_chip", "primary", "status.warning.text", "surface.window", "syntax.*", "text.faint",
             "text.muted", "text.primary",
-        ]),
-        TokenUse(id: "callout", label: "callout", area: .panel, tokens: [
-            "banner.danger.background", "banner.danger.border", "banner.info.background", "banner.info.border",
-            "banner.warning.background", "banner.warning.border", "button.background", "button.text",
-            "metrics.border_width", "metrics.radius", "primary", "status.danger", "status.info", "status.warning",
-            "text.on_primary", "text.primary",
         ]),
         TokenUse(id: "icon.button", label: "icon button", area: .chrome, tokens: [
             "band.hover", "border.focus", "metrics.focus_ring_width", "metrics.radius", "primary",

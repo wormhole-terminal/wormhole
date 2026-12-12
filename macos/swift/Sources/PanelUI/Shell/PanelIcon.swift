@@ -19,12 +19,10 @@ struct PanelIcon: View {
         "chevron.left": .chevronLeft, "chevron.right": .chevronRight, "chevron.down": .chevronDown,
         "chevron.up.chevron.down": .chevronsUpDown, "xmark": .x, "plus": .plus, "doc.on.doc": .copy, "checkmark": .check,
         "arrow.clockwise": .refreshCw, "slider.horizontal.3": .slidersHorizontal, "text.append": .textWrap,
-        "arrow.up.forward.square": .externalLink, "tray.and.arrow.down": .inbox, "doc": .file, "doc.text": .fileText,
-        "doc.badge.plus": .filePlus, "info.circle": .info, "shield": .shield, "checkmark.shield": .shieldCheck,
-        "exclamationmark.triangle": .triangleAlert, "arrow.up.right": .arrowUpRight, "arrow.right": .arrowRight,
-        "play.fill": .play, "ellipsis": .ellipsis, "text.bubble": .messageSquarePlus, "nosign": .ban,
-        "arrow.triangle.branch": .gitBranch, "folder.badge.gearshape": .folderGit2, "folder.badge.plus": .folderInput,
-        "terminal": .squareTerminal, "tag": .tag, "chevron.up": .chevronUp, "gearshape": .settings, "paintpalette": .palette,
+        "arrow.up.forward.square": .externalLink, "tray.and.arrow.down": .inbox, "doc": .file, "arrow.right": .arrowRight,
+        "ellipsis": .ellipsis,
+        "text.bubble": .messageSquarePlus, "arrow.triangle.branch": .gitBranch, "folder.badge.gearshape": .folderGit2,
+        "folder.badge.plus": .folderInput, "terminal": .squareTerminal, "tag": .tag, "chevron.up": .chevronUp,
         "tray.full": .archive, "smallcircle.filled.circle": .commit,
     ]
 }

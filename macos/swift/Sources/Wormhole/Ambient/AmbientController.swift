@@ -18,8 +18,6 @@ final class AmbientController {
     private var listed: [AmbientTerminal] = []
     /// What the menu bar item shows and whether its working glyph types out (`menu_bar_icon`, `menu_bar_animate`).
     var iconMode = MenuBarIconMode.statusCount { didSet { if iconMode != oldValue { pushStatus() } } }
-    private var listedActions: [StatusSnapshot.Action] = []
-    private var listedRecent: [StatusSnapshot.Recent] = []
     var animatesIcon = false { didSet { if animatesIcon != oldValue { pushStatus() } } }
     unowned let app: AppController
 
@@ -44,10 +42,10 @@ final class AmbientController {
 
     /// Puts the surfaces up for the terminals as they are, again whenever they change.
     private func follow() {
-        let (terminals, actions, recent) = withObservationTracking { (app.ambientTerminals, app.ambientActions, app.ambientRecent) } onChange: { [weak self] in
+        let terminals = withObservationTracking { app.ambientTerminals } onChange: { [weak self] in
             Task { @MainActor in self?.follow() }
         }
-        (listed, listedActions, listedRecent) = (terminals, actions, recent)
+        listed = terminals
         pushStatus()
         dock.update(terminals: terminals, badgeMode: badgeMode)
     }
@@ -57,7 +55,6 @@ final class AmbientController {
     func pushStatus() {
         var snapshot = StatusSnapshot()
         snapshot.terminals = listed
-        (snapshot.actions, snapshot.recent) = (listedActions, listedRecent)
         // The two keys the menu shows beside Show Wormhole and Jump to Next Waiting (`menubar` `hotkey`, `jump_key`).
         snapshot.hotkey = app.settingsModel.value("hotkey").string.flatMap { try? KeySpec(parsing: $0) }
         snapshot.jumpKey = Keymap.shared.key("goToWaiting")
@@ -68,16 +65,6 @@ final class AmbientController {
 }
 
 extension AppController {
-    /// The actions of the trusted project of every open terminal of the profile shown (what the status item lists under Projects).
-    var ambientActions: [StatusSnapshot.Action] {
-        var roots = Set<String>()
-        return shown.compactMap { $0.hub.panel.project.state }.filter { roots.insert($0.root).inserted }
-            .flatMap { state in state.actions.map { .init(project: state.name, root: state.root, id: $0.id, title: $0.title) } }
-    }
-
-    /// The projects worked in lately, for the status item's list.
-    var ambientRecent: [StatusSnapshot.Recent] { recents.roots(of: windowsHost.profile).map { .init(name: RecentProjects.name($0), path: $0) } }
-
     /// Every terminal of every window as the ambient surfaces list them, those in folded groups too (GPUI's `tab_facts` walks
     /// every session).
     var ambientTerminals: [AmbientTerminal] {

@@ -1,5 +1,5 @@
 // The control folder's `studio-do` verbs that the theme menu, the title row and the sheets give a person: open another theme, New Theme,
-// New Theme From, Duplicate, Use (the Preview chip), Add Appearance, Update from, Use in this project, Use with Match system, and a
+// New Theme From, Duplicate, Use (the Preview chip), Add Appearance, Update from, Use with Match system, and a
 // look at what the menu offers. They go through the window's session, as a click would; a question the session asks (the system's
 // sheet) is answered through `question` like any other.
 
@@ -14,7 +14,7 @@ extension AppController {
         guard let session = studio.session else { return false }
         let rest = words.dropFirst().joined(separator: " ")
         switch words.first {
-        case "open", "new", "new-from", "new-from-own", "duplicate", "use", "use-in-project", "update-apply", "follow-system", "add-appearance", "close":
+        case "open", "new", "new-from", "new-from-own", "duplicate", "use", "update-apply", "follow-system", "add-appearance", "close":
             Task { @MainActor in
                 switch words.first {
                 case "open": await session.open(rest)
@@ -23,7 +23,6 @@ extension AppController {
                 case "new-from-own": await session.newFrom(ThemeChoice(name: URL(fileURLWithPath: rest).deletingPathExtension().lastPathComponent, value: rest), builtin: false)
                 case "duplicate": session.duplicate()
                 case "use": await session.use()
-                case "use-in-project": session.useInProject()
                 case "update-apply": session.askUpdate(); session.applyUpdate()
                 case "follow-system": session.document.followSystem()
                 case "add-appearance": session.addAppearance(rest == "dark" ? .dark : .light)
@@ -36,7 +35,7 @@ extension AppController {
         case "menu":
             let list = session.themeList
             reply(
-                "studio menu: yours=\(list.own.map(\.name)) families=\(list.builtins.count) wormhole=\(list.builtins.filter(\.wormhole).map(\.name)) project=\(session.hasProjectTheme) "
+                "studio menu: yours=\(list.own.map(\.name)) families=\(list.builtins.count) wormhole=\(list.builtins.filter(\.wormhole).map(\.name)) "
                     + "addable=\(session.document.missingAppearance?.rawValue ?? "-") update=\(session.document.update.state) from=\(session.document.update.from) date=\(session.document.update.date) "
                     + "inuse=\(session.document.inUse) newer=\(session.document.isNewer) follow=\(session.document.canFollowSystem) subject=\(session.document.subject) notice=\(session.document.notice.map { $0.text } ?? "-")")
             return true

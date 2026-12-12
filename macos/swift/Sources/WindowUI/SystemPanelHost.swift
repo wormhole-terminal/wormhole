@@ -25,8 +25,6 @@ final class SystemPanelHost: PanelHost {
         var open: (String, String?) -> Void = { _, _ in }
         /// The chip of the window says `notice`.
         var say: (TerminalUI.Notice) -> Void = { _ in }
-        /// The window of everything the project would run.
-        var showCommands: () -> Void = {}
         /// The window's panel tab by name: show it, and whether it is offered.
         var showTab: (String) -> Void = { _ in }
         var offersTab: (String) -> Bool = { _ in true }
@@ -93,7 +91,6 @@ final class SystemPanelHost: PanelHost {
         if !RepoFiles.opener(bundle, path, nil, folder) { reveal(path) }
     }
 
-    func showProjectCommands() { terminal.showCommands() }
     func show(tab: PanelModel.PanelTab) { terminal.showTab(tab.rawValue) }
     func offers(tab: PanelModel.PanelTab) -> Bool { terminal.offersTab(tab.rawValue) }
 

@@ -16,7 +16,6 @@ public enum Icon: String, CaseIterable, Sendable {
     case git = "arrow.triangle.pull"
     case agents = "sparkles"
     case importSettings = "square.and.arrow.down"
-    case projects = "folder.badge.gearshape"
     case extensions = "puzzlepiece.extension"
     case featureFlags = "testtube.2"
     case notifications = "bell"
@@ -53,7 +52,7 @@ public enum Icon: String, CaseIterable, Sendable {
         self = [
             "profile": .profile, "changed": .changed, "appearance": .appearance, "fonts": .fonts, "motion": .motion,
             "terminal": .terminal, "sessions": .sessions, "git": .git, "agents": .agents, "import": .importSettings,
-            "projects": .projects, "extensions": .extensions, "featureFlags": .featureFlags,
+            "extensions": .extensions, "featureFlags": .featureFlags,
             "notifications": .notifications, "menuBar": .menuBar, "hotkey": .hotkey, "updates": .updates,
             "advanced": .advanced,
         ][id] ?? .settings

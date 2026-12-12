@@ -1,8 +1,8 @@
-// The right panel's Files, Project and Usage backends over `wormhole-core`, through the FFI (`wormhole-ffi`'s
-// `files_panel`, FFI-CONTRACT.md "Files, Project, Usage and Notes"). Linked builds only.
+// The right panel's Files and Usage backends over `wormhole-core`, through the FFI (`wormhole-ffi`'s
+// `files_panel`, FFI-CONTRACT.md "Files, Project, Usage and Notes": this app has no Project or Notes). Linked builds only.
 //
-// Wiring for the host: `let backends = try FilesBridge.makeBackends(authenticator:, effects:)`, then
-// `FilesStore(backend: backends.files)`, `ProjectStore(backend: backends.project)`, `UsageStore(backend: backends.usage)`.
+// Wiring for the host: `let backends = try FilesBridge.makeBackends(profile:)`, then
+// `FilesStore(backend: backends.files)`, `UsageStore(backend: backends.usage)`.
 // The data folder is core's (`WORMHOLE_DATA_DIR`, which must be `Wormhole-swift*`: the library refuses to start otherwise,
 // so this throws).
 
@@ -12,7 +12,6 @@ import WormholeBindings
 
 public struct PanelBackends: Sendable {
     public let files: RustFilesBackend
-    public let project: RustProjectBackend
     public let usage: RustUsageBackend
 }
 
@@ -44,23 +43,13 @@ public enum FilesBridge {
     }
 
     /// - Parameters:
-    ///   - authenticator: asked before a project is trusted (Touch ID or the password).
-    ///   - effects: performs what a project's action, prompt or layout asks of the window, and says what was refused.
     ///   - profile: the window's own profile (not the one Wormhole is in).
     ///   - usage: the app's one usage backend, which every window draws and the hook socket feeds (GPUI's app-wide
     ///     entity); nil makes one.
-    public static func makeBackends(
-        authenticator: any Authenticating, effects: any PanelEffectPerforming, profile: String, usage: RustUsageBackend? = nil
-    ) throws -> PanelBackends {
-        let project = try ProjectService(authenticator: OwnerAuthentication(authenticator))
-        // The window's own profile's trust store and switches, whatever profile Wormhole is in (`hub_of(profile)`).
-        _ = project.followProfile(profile: profile)
+    public static func makeBackends(profile: String, usage: RustUsageBackend? = nil) throws -> PanelBackends {
         let files = RustFilesBackend(service: try FilesService())
-        // Its pins too are the window's own profile's (`features/files/pins.rs`).
+        // Its pins are the window's own profile's (`features/files/pins.rs`).
         files.followProfile(profile)
-        return try PanelBackends(
-            files: files,
-            project: RustProjectBackend(service: project, effects: effects, biometricsAvailable: authenticator.biometricsAvailable()),
-            usage: try usage?.bound(to: profile) ?? Self.makeUsage().bound(to: profile))
+        return PanelBackends(files: files, usage: try usage?.bound(to: profile) ?? Self.makeUsage().bound(to: profile))
     }
 }

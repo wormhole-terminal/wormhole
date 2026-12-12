@@ -56,11 +56,6 @@ extension AppController {
         aux.startAccess()
         startHooks()
         startUpdates()
-        #if WITH_UNIFFI
-            let follower = ProjectSettingsFollower(app: self)
-            follower.start()
-            projectSettings = follower
-        #endif
     }
 
     func showLogs() {

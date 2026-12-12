@@ -22,10 +22,6 @@ struct AuxBackends {
 
     private var real: Bool { app.options.isReal }
 
-    private var authenticator: any Authenticating {
-        app.policy.touchesSystem ? LocalAuthenticator() : ScriptedAuthenticator()
-    }
-
     private func fallback(_ what: String, _ error: any Error) {
         FileHandle.standardError.write(Data("\(what): the core's is not available (\(error)); using the sample\n".utf8)) // text: a line on stderr for whoever launched the app
     }
@@ -44,21 +40,6 @@ struct AuxBackends {
             }
         #endif
         return SampleHostsBackend()
-    }
-
-    /// The project the selected terminal is in, when the core found one and this is a real window.
-    /// `profile`: the window's own, whose approvals the window's terminals run under (not the one Wormhole is in).
-    func trust(root: String?, profile: String) -> any TrustBackend {
-        #if WITH_UNIFFI
-            if real, let root {
-                do {
-                    return try AuxBridge.makeTrustBackend(root: URL(fileURLWithPath: root), profile: profile, authenticator: authenticator)
-                } catch { fallback("project trust", error) } // text: names the part in a stderr line
-            }
-            // A real window with no project: it says so, rather than showing a sample's commands.
-            if real, root == nil { return ClosedProjectTrust() }
-        #endif
-        return SampleTrustBackend()
     }
 
     func access(profile: String) -> (any AccessBackend)? {

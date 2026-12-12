@@ -10,7 +10,6 @@ extension TabId {
         case .changes: self = .changes
         case .history: self = .history
         case .usage: self = .usage
-        case .project: self = .project
         case .files: self = .files
         }
     }

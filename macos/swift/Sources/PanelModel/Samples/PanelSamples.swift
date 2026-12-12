@@ -4,6 +4,8 @@ import Foundation
 
 public enum PanelSamples {
     public static let now = 1_790_000_000
+    /// The folder the sample tabs follow.
+    public static let root = "/Users/wanderer/Projects/wormhole"
 
     public static let files: [ChangedFile] = [
         ChangedFile(path: "crates/wormhole/src/sidebar/list.rs", kind: .modified, added: 9, removed: 4),

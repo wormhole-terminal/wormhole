@@ -41,11 +41,6 @@ enum StudioText {
     static var openFailed: String { text("studio-open-failed", "That theme could not be opened.") }
     static var undoAddAppearance: String { text("studio-undo-add-appearance", "Add Appearance") }
     static var undoUpdateFrom: String { text("studio-undo-update-from", "Update from Base") }
-    static var noTerminal: String { text("studio-no-terminal", "Open a terminal in a project first.") }
-    static var noProjectFolder: String { text("studio-no-project-folder", "The terminal in front isn't in a project with a .wormhole folder.") }
-    static var otherProject: String { text("studio-other-project", "The terminal in front is in another project.") }
-    static func projectSaved(_ path: String) -> String { text("studio-project-saved", ["path": .text(path)], "Saved to \(path): terminals in this project use it.") }
-    static func projectFailed(_ reason: String) -> String { text("studio-project-failed", ["error": .text(reason)], "Could not save to the project: \(reason)") }
     static func onlyShown(_ appearance: String) -> String { text("studio-only-shown", ["appearance": .text(appearance)], "Only the \(appearance) appearance of this theme was written.") }
     static func pairUsed(_ name: String) -> String { text("studio-pair-used", ["name": .text(name)], "“\(name)” follows the system’s light and dark.") }
     static var nameFirst: String { text("studio-name-first", "Give the theme a name first.") }

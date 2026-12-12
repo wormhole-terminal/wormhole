@@ -46,11 +46,10 @@ public struct Command: Sendable, Equatable, Identifiable {
         case commit(String)
         /// A profile by its place in the list.
         case profile(ProfileCommand, Int)
-        /// A terminal of any window, a folder with terminals (or one lately worked in), by path.
+        /// A terminal of any window, a folder with terminals, by path.
         case terminal(TerminalID)
         case folder(String)
-        /// The front terminal's project's action, by id, and a new terminal running the shell with this key.
-        case projectAction(String)
+        /// A new terminal running the shell with this key.
         case newTerminalWith(String)
     }
 
@@ -64,7 +63,7 @@ public struct Command: Sendable, Equatable, Identifiable {
     public var scopedDetail: String?
     /// A line under the title in that scope: what the agent asks. Makes the row two lines tall.
     public var second: String?
-    /// The detail is a command: set in the code font (a project's action, a shell).
+    /// The detail is a command: set in the code font (a shell).
     public var detailIsCode = false
     public var group: PaletteGroup
     public var lead: Lead

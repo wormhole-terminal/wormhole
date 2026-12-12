@@ -4,7 +4,7 @@ import WorkspaceModel
 
 extension WindowHub {
     /// The panel's tabs on offer, in the bar's order: the core's (a feature that is off brings no tab; all six in the sample),
-    /// less the ones their own rule hides (`TabDef::shown`): Usage without an agent on screen, Project without a folder.
+    /// less the one its own rule hides (`TabDef::shown`): Usage without an agent on screen.
     public var panelTabs: [PanelTab] {
         (state.layout.map { $0.tabs.filter(\.enabled).map(\.tab) } ?? PanelTab.barOrder).filter(isShown)
     }
@@ -12,8 +12,6 @@ extension WindowHub {
     private func isShown(_ tab: PanelTab) -> Bool {
         switch tab {
         case .usage: agentOnScreen
-        // It stays while it is the tab on show, so a folder not known for a moment does not pull it from under the person.
-        case .project: state.panelTab == .project || state.selectedTerminal?.folder != nil
         default: true
         }
     }

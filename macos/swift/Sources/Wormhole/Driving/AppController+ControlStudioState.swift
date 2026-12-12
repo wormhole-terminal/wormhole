@@ -26,12 +26,11 @@ extension AppController {
             + "modal=\(session.showsUpdate ? "update" : session.showsVersions ? "versions" : "-") inuse=\(document.inUse) \(Self.tokenWord(document))"
     }
 
-    /// `own:<file stem>`, `untitled:<from>` (spaces as `_`) or `project`, as GPUI's `Subject::word`.
+    /// `own:<file stem>` or `untitled:<from>` (spaces as `_`), as GPUI's `Subject::word`.
     private static func subjectWord(_ subject: ThemeSubject) -> String {
         switch subject {
         case .own(let url): "own:\(url.deletingPathExtension().lastPathComponent)"
         case .untitled(let from): "untitled:\(from.replacingOccurrences(of: " ", with: "_"))"
-        case .project: "project"
         }
     }
 

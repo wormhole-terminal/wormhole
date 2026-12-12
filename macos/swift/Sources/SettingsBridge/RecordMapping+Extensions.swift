@@ -1,4 +1,4 @@
-// Core's Extensions, Project folders, skill and flag rows as the UI's records. Pure functions over the generated records,
+// Core's Extensions, skill and flag rows as the UI's records. Pure functions over the generated records,
 // so a test feeds canned ones; the words are already in the language in use.
 
 import SettingsModel
@@ -36,32 +36,6 @@ extension RecordMapping {
         case .cancelled: .cancelled
         case .failed(let message): .failed(message)
         }
-    }
-
-    static func projectChoice(_ row: ProjectChoiceRecord) -> ProjectChoice {
-        ProjectChoice(root: row.root, name: row.name, detail: row.detail)
-    }
-
-    static func projectDefault(_ row: ProjectDefaultRecord) -> ProjectDefault {
-        ProjectDefault(key: row.key, label: row.label, description: row.description, on: row.on)
-    }
-
-    static func projectPage(_ page: ProjectPageRecord) -> ProjectPage {
-        let trust: ProjectPage.Trust =
-            switch page.status {
-            case .trusted: .trusted
-            case .changed: .changed
-            case .untrusted: .untrusted
-            }
-        return ProjectPage(
-            root: page.root, trust: trust, statusWord: page.statusWord, detail: page.detail,
-            commands: page.commands.map { [$0.what, $0.runs, $0.note].filter { !$0.isEmpty }.joined(separator: " · ") },
-            features: page.features.map {
-                ProjectFeatureRow(
-                    key: $0.key, label: $0.label, description: $0.description, faint: $0.faint, choice: $0.choice,
-                    defaultOn: $0.defaultOn)
-            },
-            problems: page.problems, error: page.error, approving: page.approving, dirName: page.dirName)
     }
 
     static func skill(_ row: SettingsSkillRow) -> SkillRecord {

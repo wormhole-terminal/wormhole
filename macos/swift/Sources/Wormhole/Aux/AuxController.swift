@@ -1,5 +1,5 @@
 // The secondary windows, opened from the menus, the status item and the control folder: About, Licenses, Updates, Session
-// Hosts, the project commands' trust window and the agent access sheet, and the start animation. Their backends are
+// Hosts and the agent access sheet, and the start animation. Their backends are
 // `AuxBackends`'s (the core's where the window is real); the windows are AuxWindows'.
 
 import AppKit
@@ -33,13 +33,6 @@ final class AuxController {
     func showAbout() { AboutPanel.show() }
     func showLicenses() { Licenses.show(source: backends.licenses()) }
     func showHosts() { HostsWindow.show(backend: backends.hosts()) }
-
-    /// The project of the terminal in front, when the core found one.
-    func showTrust() {
-        let root = app.hub.panel.project.state?.root
-        let backend = backends.trust(root: root, profile: app.front.windows.profile)
-        TrustWindow.show(backend: ReloadingTrust(backend) { [weak app] in app?.hub.panel.project.reload() }, root: root)
-    }
 
     /// The one updater the Updates window and the Settings page share.
     func updateBackend() -> any UpdateBackend {

@@ -12,11 +12,10 @@ enum Repo {
     }()
 
     static func backends(
-        allowed: @escaping @Sendable (String) async -> String? = { _ in nil },
         created: @escaping @Sendable (MadeWorktree, [String: String], String?) async -> Void = { _, _, _ in }
     ) throws -> GitBackends {
         _ = dataDir
-        return try GitBridge.makeBackends(worktreeAllowed: allowed, worktreeCreated: created)
+        return try GitBridge.makeBackends(worktreeCreated: created)
     }
 
     /// A repository with one commit holding `files`; the folder is removed with `cleanup()`.

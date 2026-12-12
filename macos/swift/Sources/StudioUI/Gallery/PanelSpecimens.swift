@@ -13,7 +13,7 @@ struct ChangesSpecimen: View {
         // The store reads nothing without a folder, so the specimen is of the sample project's: its list, and for the Diff
         // specimen its first file's diff once the list is there (opened before, there is no file to open).
         ChangesView(store: store)
-            .task { store.follow(PanelSamples.project.root) }
+            .task { store.follow(PanelSamples.root) }
             .onChange(of: store.phase, initial: true) {
                 if opensFirst, store.phase == .loaded, store.selection == nil { store.open(PanelSamples.files.first?.id) }
             }
@@ -24,17 +24,7 @@ struct ChangesSpecimen: View {
 
 struct HistorySpecimen: View {
     @State private var store = HistoryStore(git: MockGitBackend(), highlighter: LexerHighlighter())
-    var body: some View { HistoryView(store: store, now: PanelSamples.now).task { store.follow(PanelSamples.project.root) } }
-}
-
-/// The Project tab: the folder's colour, the trust callout over the commands, and the rows of what the project brings,
-/// two lines each. The sample project is untrusted, so the callout shows.
-struct ProjectSpecimen: View {
-    @State private var store = ProjectStore(backend: MockProjectBackend())
-
-    var body: some View {
-        ProjectView(store: store).task { store.follow(PanelSamples.project.root) }
-    }
+    var body: some View { HistoryView(store: store, now: PanelSamples.now).task { store.follow(PanelSamples.root) } }
 }
 
 /// The Files tab: the path button and the tree's folder and file rows, over a small virtual project.
@@ -42,6 +32,6 @@ struct FilesSpecimen: View {
     @State private var store = FilesStore(backend: MockFilesBackend(pinned: []))
 
     var body: some View {
-        FilesView(store: store).task { store.follow(PanelSamples.project.root) }
+        FilesView(store: store).task { store.follow(PanelSamples.root) }
     }
 }

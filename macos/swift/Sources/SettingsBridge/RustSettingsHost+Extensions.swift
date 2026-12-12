@@ -29,8 +29,8 @@ extension RustSettingsHost {
     }
 
     /// The core's flags of features this app does not have (the welcome as a program in the first terminal, notes and
-    /// tasks): their switches would turn nothing on, so the page does not list them.
-    private static let absentFlags: Set<String> = ["terminal_welcome", "notes_and_tasks"]
+    /// tasks, project folders): their switches would turn nothing on, so the page does not list them.
+    private static let absentFlags: Set<String> = ["terminal_welcome", "notes_and_tasks", "project_folders"]
 
     public func flags() -> [FlagRecord] {
         handle.featureFlags().map(RecordMapping.flag).filter { !Self.absentFlags.contains($0.key) }
@@ -49,5 +49,6 @@ extension RustSettingsHost {
         return unlocked
     }
 
-    public func shownSections() -> Set<String>? { Set(handle.visibleSections()) }
+    /// The core's pages less Project folders, which this app has not.
+    public func shownSections() -> Set<String>? { Set(handle.visibleSections()).subtracting(["projects"]) }
 }

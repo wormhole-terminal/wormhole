@@ -1,4 +1,4 @@
-// A short status word in a colour (trusted, changed, Attached): the outlined sibling of the count badge, with the
+// A short status word in a colour (Attached, Detached): the outlined sibling of the count badge, with the
 // same height and chip corners (`style::status_badge`).
 
 import DesignSystem

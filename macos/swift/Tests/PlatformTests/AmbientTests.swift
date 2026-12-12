@@ -77,8 +77,6 @@ import Testing
         snapshot.terminals = sample
         snapshot.hotkey = KeySpec([.shift, .command], "space")
         snapshot.jumpKey = KeySpec([.option, .command], "j")
-        snapshot.recent = [.init(name: "terminal", path: "/Users/ben/Projects/terminal")]
-        snapshot.actions = [.init(project: "api", root: "/src/api", id: "test", title: "test")]
         let model = StatusMenu.build(snapshot, now: Self.now)
         let text = MenuDump.lines(model.menu, depth: 0)
         #expect(text == """
@@ -98,14 +96,6 @@ import Testing
             ---
             New Terminal  ⌘T
             Open Folder…  ⌘O
-            Projects ▸
-              # Recent
-              terminal
-                  /Users/ben/Projects/terminal
-              # Actions · api
-              test
-              ---
-              Open Folder…  ⌘O
             ---
             Show Wormhole  ⇧⌘Space
             Jump to Next Waiting  ⌥⌘J

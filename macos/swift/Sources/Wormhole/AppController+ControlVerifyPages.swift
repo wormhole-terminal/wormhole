@@ -1,6 +1,5 @@
 // The control folder's commands for what a button on a page or window does, for a driver with no pointer: the Updates
-// window's check and install, the Extensions page's switch and sheet, the Project folders page's trust and choices, and
-// the Theme Studio's draft. Each calls the page's own model, so the core answers as it does for a click.
+// window's check and install, the Extensions page's switch and sheet, and the Theme Studio's draft. Each calls the page's own model, so the core answers as it does for a click.
 
 import AuxModel
 import Foundation
@@ -15,7 +14,6 @@ extension AppController {
         switch command {
         case "update": runUpdate(argument)
         case "probe": return runProbe(argument)
-        case "project": return runProject(argument)
         case "studio-do": runStudio(argument)
         case "studio-out": runStudioOutputs(argument)
         case "intro": runIntro(argument)
@@ -61,26 +59,6 @@ extension AppController {
                 }
             }
             self.reply("probe \(argument): rows=\(probes.list?.rows.map { "\($0.id):\($0.state)" } ?? []) sheet=\(probes.open.map { "\($0.sheet)" } ?? "none") notice=\(probes.notice ?? "-")")
-        }
-        return true
-    }
-
-    /// `project list`, `project select <root>|all`, `project default <key> on|off`, `project choice <feature> on|off|default`,
-    /// `project trust`, `project revoke <root>`.
-    private func runProject(_ argument: String) -> Bool {
-        guard let model = settingsModel.projectsModel else { reply("error: the project folders flag is off"); return true }
-        let words = argument.split(separator: " ").map(String.init)
-        Task { @MainActor in
-            await model.refresh()
-            switch (words.first, words.count) {
-            case ("select", 2): await model.select(words[1] == "all" ? nil : words[1])
-            case ("default", 3): await model.setDefault(words[1], on: words[2] == "on")
-            case ("choice", 3): await model.setChoice(words[1], to: ["on": true, "off": false][words[2]])
-            case ("trust", _): await model.trust()
-            case ("revoke", 2): await model.revoke(words[1])
-            default: break
-            }
-            self.reply("project \(argument):\n  defaults=\(model.defaults)\n  trusted=\(model.trusted)\n  known=\(model.known)\n  page=\(model.page.map { "\($0)" } ?? "none")")
         }
         return true
     }

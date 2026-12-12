@@ -105,19 +105,6 @@ final class ViewSnapshotTests: XCTestCase {
         try each("files-binary", PanelContentView(controller: c), looks: Array(Self.looks.prefix(2)))
     }
 
-    func testProject() async throws {
-        let c = try await controller(.project)
-        try each("project", PanelContentView(controller: c), size: CGSize(width: 360, height: 1100))
-        c.project.approve()
-        try await Task.sleep(for: .milliseconds(250))
-        try each("project-trusted", PanelContentView(controller: c), size: CGSize(width: 360, height: 900), looks: Array(Self.looks.prefix(3)))
-        let bare = PanelController(host: MockPanelHost(), backends: PanelBackends(
-            git: MockGitBackend(), files: MockFilesBackend(), project: MockProjectBackend(state: nil), usage: MockUsageBackend(), worktrees: MockWorktreeBackend()), tab: .project)
-        bare.follow(folder: Self.folder)
-        try await Task.sleep(for: .milliseconds(250))
-        try each("project-none", PanelContentView(controller: bare), looks: Array(Self.looks.prefix(3)))
-    }
-
     func testUsage() async throws {
         let c = try await controller(.usage)
         try each("usage", UsageView(store: c.usage, now: PanelSamples.now))

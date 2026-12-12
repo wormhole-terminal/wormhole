@@ -26,12 +26,8 @@ public struct PaletteSources: Sendable {
     public var copySettingKey: @MainActor @Sendable (String) -> Void
     /// The terminals of every window; nothing listed means the window's own, as its state has them.
     public var terminals: @MainActor @Sendable () -> [PaletteTerminal]
-    /// The front terminal's project when it is trusted with Actions on.
-    public var project: @MainActor @Sendable () -> PaletteProject?
     /// The shells a new terminal can run besides the default.
     public var shells: @MainActor @Sendable () -> [PaletteShell]
-    /// The projects worked in lately (Folders lists them after the folders that have terminals).
-    public var recentFolders: @MainActor @Sendable () -> [String]
     /// ⌘↩: a new window where the result is (a terminal's folder, a folder, a commit's repository with History on it).
     public var openInNewWindow: @MainActor @Sendable (Command.Target) -> Void
     /// ⌘⌫ on a terminal: close it, whichever window holds it.
@@ -51,15 +47,13 @@ public struct PaletteSources: Sendable {
         hotkey: @escaping @MainActor @Sendable () -> String? = { nil },
         copySettingKey: @escaping @MainActor @Sendable (String) -> Void = { _ in },
         terminals: @escaping @MainActor @Sendable () -> [PaletteTerminal] = { [] },
-        project: @escaping @MainActor @Sendable () -> PaletteProject? = { nil },
         shells: @escaping @MainActor @Sendable () -> [PaletteShell] = { [] },
-        recentFolders: @escaping @MainActor @Sendable () -> [String] = { [] },
         openInNewWindow: @escaping @MainActor @Sendable (Command.Target) -> Void = { _ in },
         closeTerminal: @escaping @MainActor @Sendable (TerminalID) -> Void = { _ in },
         opened: @escaping @MainActor @Sendable () -> Void = {}
     ) {
         self.opened = opened
-        (self.terminals, self.project, self.shells, self.recentFolders) = (terminals, project, shells, recentFolders)
+        (self.terminals, self.shells) = (terminals, shells)
         (self.openInNewWindow, self.closeTerminal) = (openInNewWindow, closeTerminal)
         (self.hiddenActions, self.hotkey, self.profiles) = (hiddenActions, hotkey, profiles)
         (self.actions, self.settings, self.setting, self.commits) = (actions, settings, setting, commits)
@@ -85,6 +79,6 @@ extension CommandCatalog {
         let commits = scope == .all || scope == .commits ? sources.commits() : []
         return commands(
             for: state, actions: actions, settings: settings, commits: commits, profiles: profiles,
-            terminals: sources.terminals(), project: sources.project(), shells: sources.shells(), recentFolders: sources.recentFolders(), now: now)
+            terminals: sources.terminals(), shells: sources.shells(), now: now)
     }
 }

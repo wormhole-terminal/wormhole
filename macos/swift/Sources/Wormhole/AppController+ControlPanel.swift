@@ -1,7 +1,6 @@
 // The control folder's commands for the right panel's tabs. `changes` shows the Changes tab (GPUI's `changes`) and says what its store holds: the files, their counts, the open diff. `history N`
-// is a click on the Nth commit of the log (it opens, or closes when it is the open one; 0 folds whatever is open), `history-file N` the Nth file of that commit, `history-rev <name>` the branch picker, `history-copy N <what>`, `history-state` and
-// `project-state` say what the tabs hold, `project-approve`, `project-feature <key> on|off`, `project-run <id>` and
-// `project-send <id>` are the Project tab's buttons.
+// is a click on the Nth commit of the log (it opens, or closes when it is the open one; 0 folds whatever is open), `history-file N` the Nth file of that commit, `history-rev <name>` the branch picker, `history-copy N <what>`, and `history-state`
+// says what the tab holds.
 
 import Foundation
 import PanelModel
@@ -69,24 +68,6 @@ extension AppController {
                 + "changes=\(details?.changes.spans.map(\.text).joined() ?? "-") files=\(history.files.map(\.path)) diff=\(hub.panel.history.diff.phase)"
                 // The open commit's files that are regular files in the working tree now (the open icon's), wave 9.
                 + " present=\(history.present.map { $0.sorted() } ?? [])")
-            return true
-        case "project-approve": hub.panel.project.approve()
-        case "project-revoke": hub.panel.project.revoke()
-        case "project-feature":
-            let words = argument.split(separator: " ").map(String.init)
-            guard words.count == 2, let feature = ProjectFeature(rawValue: words[0]) else { return fail("project-feature <settings|theme|actions|prompts|layout|notes> on|off") }
-            hub.panel.project.setFeature(feature, on: words[1] == "on")
-        case "project-run", "project-send":
-            let project = hub.panel.project
-            if command == "project-run", let action = project.state?.actions.first(where: { $0.id == argument }) { project.run(action) }
-            else if let prompt = project.state?.prompts.first(where: { $0.id == argument }) { project.send(prompt) }
-            else { return fail("\(command): no such id \(argument)") }
-        case "project-state":
-            let project = hub.panel.project
-            // `problem=` and `dir=` (wave 9): the stores' reset note and the project folder's name on disk.
-            guard let state = project.state else { reply("project=none loaded=\(project.loaded) problem=\(project.problem ?? "-")"); return true }
-            reply("root=\(state.root) status=\(state.status) asks=\(state.asksForTrust) commands=\(state.commands.count) features=\(state.features.map { "\($0.feature.rawValue)=\($0.on)" }) "
-                + "actions=\(state.actions.map(\.id)) prompts=\(state.prompts.map(\.id)) layout=\(state.layout) errors=\(state.errors) dir=\(state.dir) problem=\(project.problem ?? "-")")
             return true
         case "panel-option":
             // The settings the panel reads, set as the settings follower would: tree|group|split|wrap on|off, tabwidth N.

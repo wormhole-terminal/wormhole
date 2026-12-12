@@ -16,15 +16,12 @@ public final class AuxWindowController: NSWindowController {
     private static var open: [String: AuxWindowController] = [:]
     private let key: String
 
-    /// Brings the window of `key` forward if it is open, else makes it. `content` builds the page once; `rebuilds` says the window that
-    /// is open shows something else (another project's commands) and takes the new page.
+    /// Brings the window of `key` forward if it is open, else makes it. `content` builds the page once.
     @discardableResult
     static func show<Content: View>(
-        key: String, title: String, size: CGSize, minSize: CGSize? = nil, resizable: Bool = true,
-        rebuilds: Bool = false, @ViewBuilder content: () -> Content
+        key: String, title: String, size: CGSize, minSize: CGSize? = nil, resizable: Bool = true, @ViewBuilder content: () -> Content
     ) -> AuxWindowController {
         if let existing = open[key] {
-            if rebuilds { existing.window?.contentView = Self.hosting(content().themed()) }
             existing.showWindow(nil)
             return existing
         }
@@ -62,7 +59,4 @@ public final class AuxWindowController: NSWindowController {
     }
 
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError("not decoded") }
-
-    /// The open window of `key`, for tests and for a window that needs telling something new (trust).
-    static func current(_ key: String) -> AuxWindowController? { open[key] }
 }

@@ -1,5 +1,5 @@
-// Opening the Studio on the theme in use (`studio/opening.rs`, `document/subject.rs`): a trusted project's theme in effect
-// is edited as the project has it; a file of the person's own, in either format, in place (one that ships several
+// Opening the Studio on the theme in use (`studio/opening.rs`, `document/subject.rs`): a file of the person's own, in
+// either format, is edited in place (one that ships several
 // versions only in the new format: a hand-written pair is only ever copied); anything else (a built-in, a pick that
 // is not a file we can edit) becomes "Untitled (from X)", a copy that has nothing of its own yet and asks for its
 // name on the first save. With the core's file rules (`StudioFiles`) a copy of a built-in or of a theme of the
@@ -11,9 +11,6 @@ import Foundation
 extension StudioDocument {
     /// Opens `name` (what is in use: the shown theme's name, or one version of a file by its full name).
     public static func open(theme name: String, environment: StudioEnvironment, store: ThemeStore) throws -> StudioDocument {
-        if let project = environment.project?.overlay(), let file = try? ThemeFile(parsing: project.text) {
-            return try open(file: named(file, stem: nil), text: project.text, subject: .project(root: project.root), shown: nil, environment: environment, store: store)
-        }
         if let found = locate(name, environment: environment, store: store), editable(found.file) {
             return try open(file: found.file, text: found.text, subject: .own(found.url), shown: found.shown, environment: environment, store: store)
         }

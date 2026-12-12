@@ -11,7 +11,6 @@ extension StudioDocument {
     public func refreshInUse() {
         let pick = store.shownPick
         switch subject {
-        case .project: inUse = true
         case .untitled(let from): inUse = !isDirty && pick.caseInsensitiveCompare(from) == .orderedSame
         case .own(let url):
             let id = file.id

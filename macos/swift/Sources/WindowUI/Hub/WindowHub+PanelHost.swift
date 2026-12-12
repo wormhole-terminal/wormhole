@@ -1,5 +1,5 @@
-// The terminal's side of what the right panel asks: a next step or a note typed at the prompt, a paste, the keys given
-// back, a project's terminal opened. The selected terminal's view is the window's, so the hub answers for it.
+// The terminal's side of what the right panel asks: a paste, the keys given back, a terminal opened in a folder. The
+// selected terminal's view is the window's, so the hub answers for it.
 
 import AppKit
 import Foundation
@@ -18,7 +18,6 @@ extension WindowHub {
             return true
         }
         host.terminal.say = { [unowned self] in notices.post($0) }
-        host.terminal.showCommands = { [unowned self] in onShowProjectCommands?() }
         host.terminal.showTab = { [unowned self] name in PanelTab(rawValue: name).map { send(.showPanelTab($0)) } }
         host.terminal.offersTab = { [unowned self] name in panelTabs.contains { $0.rawValue == name } }
         host.terminal.apps = { [unowned self] in openIn.apps() }

@@ -20,8 +20,12 @@ import WormholeBindings
         for state in Self.states() {
             let fromCore = MenuDump.text(CoreMenus().menus(for: state))
             #expect(fromCore == MenuDump.text(MenuBuilder(keymap: dumped).menus(for: state)))
-            // The Swift values lose nothing of what core's own dump says.
-            #expect(fromCore == keymapMenusDump(state: state.record))
+            // The Swift values lose nothing of what core's own dump says, but the two submenus that list a project folder's
+            // things, which this app leaves out.
+            let core = keymapMenusDump(state: state.record)
+                .replacingOccurrences(of: "  Open Recent ▸\n    No Recent Folders  (disabled)\n", with: "")
+                .replacingOccurrences(of: "  Project Actions ▸\n    No Project Actions  (disabled)\n", with: "")
+            #expect(fromCore == core)
         }
     }
 
@@ -116,9 +120,7 @@ import WormholeBindings
         front.currentTerminal = 1
         front.profiles = ["Default", "Work"]
         (front.currentProfile, front.windowProfile) = (0, 0)
-        front.recent = ["terminal", "web"]
         front.shells = ["zsh", "fish"]
-        front.projectActions = [.init(id: "test", title: "Run tests")]
         front.debug = true
         var split = MenuState()
         split.split = true

@@ -4,7 +4,6 @@
 // `theme-filter [text]` types into it). The shape is `DesignSystem.Readout`'s:
 //
 //     theme-cards mode="system" filter="" placeholder="Filter 60 themes"
-//     project "api" "This terminal shows api's theme. …"
 //     shelf dark "In Dark Mode" total=31 collapsed=4
 //       card nord "Nord" value="Nord" picked newer="2" file="/…/themes/mine.json"
 //     none "No themes match the filter."
@@ -24,15 +23,6 @@ public enum ThemeCardsReadout {
                 "theme-cards",
                 pairs: [("mode", model.value("theme_mode").string ?? "system"), ("filter", filter), ("placeholder", listing.filterPlaceholder)])
         ]
-        if let project = model.projectTheme {
-            lines.append(
-                Readout.line(
-                    "project",
-                    quoted: [
-                        project.name,
-                        Words.text("settings-appearance-project-theme-note", ["project": .text(project.name)], fallback: "This terminal shows \(project.name)'s theme. Your own is kept for everything else."),
-                    ]))
-        }
         for appearance in listing.shelves {
             let picked = model.value(ThemeShelves.key(appearance)).string
             let cards = listing.cards(appearance: appearance)

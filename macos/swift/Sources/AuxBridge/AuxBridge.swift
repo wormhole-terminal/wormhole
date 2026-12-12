@@ -4,7 +4,6 @@
 
 import AuxModel
 import Foundation
-import PlatformModel
 import WormholeBindings
 
 public enum AuxBridge {
@@ -21,11 +20,6 @@ public enum AuxBridge {
     @MainActor
     public static func makeHostsBackend(dataDir: URL? = nil, facts: FFIHostsBackend.Facts? = nil) throws -> FFIHostsBackend {
         try facts.map { try FFIHostsBackend(dataDir: dataDir, facts: $0) } ?? FFIHostsBackend(dataDir: dataDir)
-    }
-
-    @MainActor
-    public static func makeTrustBackend(root: URL, profile: String? = nil, authenticator: any Authenticating) throws -> FFITrustBackend {
-        try FFITrustBackend(root: root, profile: profile, authenticator: authenticator)
     }
 
     @MainActor

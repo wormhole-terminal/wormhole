@@ -7,8 +7,6 @@ import Foundation
 /// What choosing an item does: one of the keymap's actions, a pick from a dynamic part, or a context menu's own.
 public enum MenuCommand: Hashable, Sendable {
     case action(ActionID)
-    case openRecent(Int)
-    case runProjectAction(String)
     case newTerminalWith(Int)
     case switchProfile(Int)
     case openInProfile(Int)
@@ -100,7 +98,7 @@ public indirect enum MenuNode: Hashable, Sendable {
     case services
     /// `trailing`: a count shown right-aligned on the title's line ("Other Terminals  3").
     case submenu(title: String, items: [MenuNode], enabled: Bool = true, trailing: String? = nil)
-    /// A greyed line saying why a submenu has nothing in it ("No Recent Folders"), as Finder's do.
+    /// A greyed line saying why a submenu has nothing in it ("No Shells"), as Finder's do.
     case placeholder(String)
     case swatches(SwatchRow)
 }

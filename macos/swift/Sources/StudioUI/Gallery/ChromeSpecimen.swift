@@ -33,7 +33,7 @@ struct ChromeSpecimen: View {
                 LucideView(icon: .rows2, size: Metric.titleGlyph).iconMotion(.newPane(.below), run: 0)
                 IconSwap(key: false) { _ in LucideView(icon: .chevronDown, size: Metric.glyph) }
                 LucideView(icon: .chevronDown, size: Metric.glyph).menuChevron(open: true)
-                ForEach([Lucide.gitCompare, .commit, .gauge, .folder], id: \.self) { TabGlyph(icon: $0, size: Metric.glyph, run: 0) }
+                ForEach([Lucide.gitCompare, .commit, .gauge], id: \.self) { TabGlyph(icon: $0, size: Metric.glyph, run: 0) }
             }
             .foregroundStyle(tokens.textMuted)
             // The faces and parts the title rows, bands, rows and the find bar take from the one button (`IconButton` with its

@@ -12,15 +12,13 @@ public struct ThemeRequest: Sendable, Equatable {
     public var branch: String
     public var increaseContrast: Bool
     public var look: WindowLook
-    /// A project's `theme.json` text: the theme in effect in place of `theme`.
-    public var projectJSON: String?
 
     public init(
         theme: String, themesDirectory: URL? = nil, primary: String = "", branch: String = "", increaseContrast: Bool = false,
-        look: WindowLook, projectJSON: String? = nil
+        look: WindowLook
     ) {
         (self.theme, self.themesDirectory, self.primary, self.branch) = (theme, themesDirectory, primary, branch)
-        (self.increaseContrast, self.look, self.projectJSON) = (increaseContrast, look, projectJSON)
+        (self.increaseContrast, self.look) = (increaseContrast, look)
     }
 }
 

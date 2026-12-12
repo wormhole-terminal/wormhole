@@ -3,10 +3,9 @@ import Testing
 
 /// What the panel and the window hold that a person reads off them: what the stores keep per terminal (`panel-kept`), a
 /// diff's extent at the tab width (`diff-header`'s `widest`), the open commit's present files (`history-state present=`), the
-/// project's problem and folder (`project-state`), the project commands' words for no project
-/// (`trust-state`), the Studio's completion list (`studio-complete`), the title row's and exited bar's words, the overlay,
-/// the close button's dot (`windows edited=`), the restart question, the command line's unknown command. TO-VERIFY.md lines
-/// 224, 227, 287, 318, 322, 325, 422, 425, 463, 612, 613, 660, 730, 770, 805, 936, 1137.
+/// Studio's completion list (`studio-complete`), the title row's and exited bar's words, the overlay, the close button's dot
+/// (`windows edited=`), the restart question, the command line's unknown command. TO-VERIFY.md lines 287, 318, 322, 325, 422,
+/// 463, 612, 613, 660, 770, 805, 936, 1137.
 extension EndToEnd {
     @Test("what Files, Changes and History keep for a terminal goes when it closes; Files reads only while shown (422, 612, 613)")
     @MainActor func panelKeptPerTerminal() async throws {
@@ -56,58 +55,6 @@ extension EndToEnd {
             await app.send(["history 2"])
             let state = await app.until("history-state") { $0.contains("present=[\"kept.txt\"]") || $0.contains("present=[\"gone.txt\", \"kept.txt\"]") }
             app.expect(state, contains: "present=[\"kept.txt\"]")
-        }
-    }
-
-    @Test("a broken trusted-projects.json is said on the no-project card; an .andromeda project's head names its folder (425)")
-    @MainActor func projectStoresProblem() async throws {
-        try await Instance.with { app in
-            await app.flags(["project_folders": true])
-            await app.quit(command: "quit")
-            try Data("{ broken".utf8).write(to: app.scratch.data.appendingPathComponent("trusted-projects.json"))
-            try await app.start()
-            let plain = app.scratch.home.appendingPathComponent("no-project")
-            try FileManager.default.createDirectory(at: plain, withIntermediateDirectories: true)
-            await app.terminal(in: plain)
-            await app.send(["tab project"])
-            let none = await app.until("project-state") { $0.contains("project=none") && $0.contains("loaded=true") }
-            app.expect(!none.contains("problem=-"), "the stores' reset is said:\n\(none)")
-            let old = try app.scratch.repository("old-project")
-            try app.scratch.write(old, ".andromeda/config.json", "{}")
-            await app.terminal(in: old)
-            app.expect(await app.until("project-state") { $0.contains("root=") }, contains: "dir=.andromeda")
-        }
-    }
-
-    @Test("the project commands window for no open project says so (730)")
-    @MainActor func trustStateNoProject() async throws {
-        try await Instance.with { app in
-            // Read off the open window, so nothing while it is closed.
-            app.expect(await app.reply("trust-state") == "trust-state none", "no window, no review")
-            await app.send(["trust"])
-            let said = Readout(await app.until("trust-state") { $0 != "trust-state none" })
-            app.expect(said.first("trust-state")?["problem"] == "This project is no longer open in a terminal.", "the words:\n\(said.text)")
-        }
-    }
-
-    @Test("Open terminals twice opens the layout once; the first with focus is selected (224, 227)")
-    @MainActor func projectLayoutOpensOnce() async throws {
-        try await Instance.with(auth: "allow") { app in
-            await app.flags(["project_folders": true])
-            let repo = try app.scratch.repository("layout-project")
-            let layout = #"{"sessions": [{"name": "api", "run": "true", "focus": true}, {"name": "web", "run": "true"}]}"#
-            try app.scratch.project(repo, files: ["layout.json": layout])
-            await app.terminal(in: repo)
-            await app.send(["tab project"])
-            await app.until("project-state") { $0.contains("root=") }
-            await app.send(["project-approve"])
-            await app.until("project-state") { $0.contains("status=trusted") }
-            let before = (await app.rows()).live.count
-            await app.send(["project-layout"])
-            let opened = Listing(await app.until("rows") { Listing($0).live.count == before + 2 })
-            app.expect(opened.row(opened.selected ?? -1)?.title == "api", "the first with focus is selected:\n\(opened.text)")
-            await app.send(["project-layout", "delay 500"])
-            app.expect((await app.rows()).live.count == before + 2, "the second Open terminals opens nothing")
         }
     }
 

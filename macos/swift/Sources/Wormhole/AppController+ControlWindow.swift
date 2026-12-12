@@ -25,7 +25,7 @@ extension AppController {
             guard let id = Int(argument) else { reply("error: select needs a terminal id"); return true }
             hub.send(.select(id))
         case "tab":
-            guard let tab = PanelTab(rawValue: argument) else { reply("error: tab is changes, history, usage, project or files"); return true }
+            guard let tab = PanelTab(rawValue: argument) else { reply("error: tab is changes, history, usage or files"); return true }
             hub.send(.showPanelTab(tab))
         case "size":
             let sides = argument.split(separator: "x").compactMap { Double($0) }
@@ -66,7 +66,7 @@ extension AppController {
         case "find": runFind(argument)
         case "diff": runDiff(argument)
         case "notice": reply(postNotice(argument)); return true
-        case "about", "licenses", "hosts", "trust", "access", "updates": runAux(command)
+        case "about", "licenses", "hosts", "access", "updates": runAux(command)
         case "host":
             // What the bar's buttons do, for the selected terminal: retry, new, end, end-hard.
             guard let id = hub.state.selected else {
@@ -156,7 +156,6 @@ extension AppController {
         case "about": aux.showAbout()
         case "licenses": aux.showLicenses()
         case "hosts": aux.showHosts()
-        case "trust": aux.showTrust()
         case "access": aux.showAccess()
         default: aux.showUpdates()
         }

@@ -11,8 +11,6 @@ enum ControlLayout {
     case block
     /// The scene of the preview strip: no row.
     case strip
-    /// The page's whole body, in cards of its own: no card around it (Project folders).
-    case bare
 }
 
 extension ControlSpec {
@@ -24,7 +22,7 @@ extension ControlSpec {
         case .preview: .strip
         case .themeCards: .block
         case .panel(let name):
-            if name == "projects" { .bare } else if !isRowPanel { .block } else if Self.tallPanels.contains(name) { .tallRow } else { .row }
+            if !isRowPanel { .block } else if Self.tallPanels.contains(name) { .tallRow } else { .row }
         case .partsList: .tallRow
         default: .row
         }

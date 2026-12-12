@@ -8,7 +8,6 @@ import WordsModel
 
 struct SheetBody: View {
     let found: FilteredShortcuts
-    let project: ProjectKeys?
     let layout: SheetLayout
     @Environment(\.tokens) private var tokens
 
@@ -28,7 +27,6 @@ struct SheetBody: View {
                     }
                     .padding(.top, Space._2)
                     .padding(.bottom, Space._4)
-                    if let project, !project.rows.isEmpty { ProjectKeysBlock(keys: project, layout: layout) }
                 }
                 .padding(.horizontal, OverlayMetrics.sheetMargin)
             }

@@ -99,16 +99,4 @@ final class HostListsTests: BridgeTestCase {
         XCTAssertEqual(revoked.map(\.0), [7])
         XCTAssertEqual(revoked.map(\.1), [true])
     }
-
-    func testAProjectsSettingsAreLayeredAndMarkedAndForgottenAgain() throws {
-        let kit = try makeKit()
-        let project = ProjectSettingsRecord(
-            name: "app", dir: ".wormhole", root: "/p/app", note: "Set by app/.wormhole/config.json", json: #"{"font_size": 20}"#)
-        kit.host.follow(project: project)
-        XCTAssertEqual(kit.backend.values["font_size"], .number(20), "the project's value shows over the person's")
-        XCTAssertEqual(kit.host.panelRecords().project?.entries.contains("font-terminal"), true)
-        kit.host.follow(project: nil)
-        XCTAssertEqual(kit.backend.values["font_size"], kit.schema.defaults["font_size"])
-        XCTAssertNil(kit.host.panelRecords().project)
-    }
 }

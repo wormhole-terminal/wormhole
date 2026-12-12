@@ -1,6 +1,6 @@
 // The control folder's Changes and History commands that GPUI's devctl has and the first Swift control line had not
-// (`devctl/panels.rs`): `comment`, `compare`, `picker`, `commit-details`, `commit-more`, `project-init`. Each does what the
-// tab's own button or key does, through the same stores (`ChangesStore`, `HistoryStore`, `ProjectStore`).
+// (`devctl/panels.rs`): `comment`, `compare`, `picker`, `commit-details`, `commit-more`. Each does what the tab's own
+// button or key does, through the same stores (`ChangesStore`, `HistoryStore`).
 
 import Foundation
 import PanelModel
@@ -30,12 +30,6 @@ extension AppController {
         case "commit-more":
             hub.panel.history.bodyWhole.toggle()
             reply("commit-more \(hub.panel.history.bodyWhole ? "whole" : "compact")")
-        case "project-init":
-            let project = hub.panel.project
-            // The folder the tab's button makes it in (a repository's root, as the GPUI app's `active_folder`), not the terminal's own.
-            guard let folder = project.target else { reply("error: the terminal has no folder"); return true }
-            project.create()
-            reply("creating \(folder)/.wormhole")
         default: return false
         }
         return true

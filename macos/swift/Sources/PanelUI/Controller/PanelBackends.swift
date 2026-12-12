@@ -6,21 +6,20 @@ import PanelModel
 public struct PanelBackends: Sendable {
     public var git: any GitBackend
     public var files: any FilesBackend
-    public var project: any ProjectBackend
     public var usage: any UsageBackend
     public var worktrees: any WorktreeBackend
     public var syntax: any SyntaxHighlighting
 
     public init(
-        git: any GitBackend, files: any FilesBackend, project: any ProjectBackend, usage: any UsageBackend,
-        worktrees: any WorktreeBackend, syntax: any SyntaxHighlighting = LexerHighlighter()
+        git: any GitBackend, files: any FilesBackend, usage: any UsageBackend, worktrees: any WorktreeBackend,
+        syntax: any SyntaxHighlighting = LexerHighlighter()
     ) {
-        (self.git, self.files, self.project, self.usage, self.worktrees, self.syntax) = (git, files, project, usage, worktrees, syntax)
+        (self.git, self.files, self.usage, self.worktrees, self.syntax) = (git, files, usage, worktrees, syntax)
     }
 
     public static func mock(made: MadeWorktree? = nil) -> PanelBackends {
         PanelBackends(
             git: MockGitBackend(), files: MockFilesBackend(pinned: ["/Users/wanderer/Projects/wormhole/docs"]),
-            project: MockProjectBackend(), usage: MockUsageBackend(), worktrees: MockWorktreeBackend(made: made))
+            usage: MockUsageBackend(), worktrees: MockWorktreeBackend(made: made))
     }
 }

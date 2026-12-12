@@ -103,19 +103,6 @@ final class ThemeFilesFFITests: XCTestCase {
         XCTAssertEqual(store.tokens.rgba(named: "primary")?.hex, "#00aa44")
     }
 
-    func testAProjectThemeShowsInPlaceOfThePickAndKeepsTheChoices() {
-        let store = store()
-        store.projectTheme = "{ \"name\": \"App\", \"extends\": \"Nord\", \"ui\": { \"primary\": \"#112233\" } }"
-        XCTAssertEqual(store.theme.name, "App")
-        XCTAssertEqual(store.tokens.rgba(named: "primary")?.hex, "#112233")
-        store.settings.primary = "#ff00ff"
-        XCTAssertEqual(store.tokens.rgba(named: "primary")?.hex, "#ff00ff", "the person's colour goes over the project's theme")
-        store.projectTheme = nil
-        XCTAssertNotEqual(store.theme.name, "App")
-        store.projectTheme = "{ not a theme"
-        XCTAssertNotEqual(store.theme.name, "App", "a project theme that does not resolve is not shown")
-    }
-
     func testTheDraftsKeyTableIsCores() {
         let core = studioKeyTable().map { "\($0.block).\($0.old).\($0.new)" }.sorted()
         XCTAssertEqual(StudioKeys.table.map { "\($0.block).\($0.old).\($0.new)" }.sorted(), core)

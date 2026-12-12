@@ -40,9 +40,6 @@ public final class StudioSession {
         return ThemeList(own: own, builtins: builtins)
     }
 
-    /// Whether the theme menu offers "This Project": the project of the terminal in front has a theme in effect.
-    public var hasProjectTheme: Bool { environment.project?.overlay() != nil }
-
     // MARK: Opening
 
     /// Opens another theme by its name, asking about unsaved edits first.
@@ -69,12 +66,6 @@ public final class StudioSession {
     public func newFrom(_ choice: ThemeChoice, builtin: Bool) async {
         await switchTo(StudioNames.untitled(from: choice.name)) {
             try StudioDocument.untitled(from: choice.value, display: choice.name, environment: self.environment, store: self.store)
-        }
-    }
-
-    public func openProject() async {
-        await switchTo(StudioWords.menuProjectTheme) {
-            try StudioDocument.open(theme: self.document.name, environment: self.environment, store: self.store)
         }
     }
 
@@ -137,10 +128,6 @@ public final class StudioSession {
             guard !document.isDirty, !renaming, document.subject.url != nil else { return }
         }
         document.use()
-    }
-
-    public func useInProject() {
-        do { try document.useInProject() } catch { document.report(error) }
     }
 
     public func addAppearance(_ to: ThemeAppearance) { document.addAppearance(to) }

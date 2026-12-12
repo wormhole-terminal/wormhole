@@ -62,7 +62,7 @@ final class LiveRecordMappingTests: XCTestCase {
         XCTAssertEqual(RecordMapping.pathNote(CliToolPathRecord(verdict: .on, text: "ok", adviceFile: nil, adviceLine: nil)).verdict, .on)
     }
 
-    func testAnApprovalKeepsWhetherItIsStoredAndTheProjectMarkNeedsARowItSets() {
+    func testAnApprovalKeepsWhetherItIsStored() {
         let held = AccessApprovalRecord(
             id: 3, stored: false, label: "Claude Code", how: .session, agent: "claude", detail: "While it runs",
             location: "", allowed: ["Read"], capabilities: [.read])
@@ -72,10 +72,5 @@ final class LiveRecordMappingTests: XCTestCase {
         XCTAssertEqual(row.id, "held-3")
         XCTAssertEqual(RecordMapping.approval(AccessApprovalRecord(
             id: 3, stored: true, label: "x", how: .always, agent: nil, detail: "", location: "", allowed: [], capabilities: [])).id, "stored-3")
-
-        let project = ProjectSettingsRecord(name: "app", dir: ".wormhole", root: "/p/app", note: "Set by app/.wormhole/config.json", json: "{}")
-        XCTAssertNil(RecordMapping.project(project, entries: []), "a project that sets no row marks none")
-        XCTAssertEqual(RecordMapping.project(project, entries: ["font-terminal"])?.entries, ["font-terminal"])
-        XCTAssertEqual(RecordMapping.project(project, entries: ["font-terminal"])?.note, "Set by app/.wormhole/config.json")
     }
 }

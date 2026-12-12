@@ -10,9 +10,6 @@ import PlatformModel
 public struct LocalAuthenticator: Authenticating {
     public init() {}
 
-    public func canAuthenticate() -> Bool { Self.can(.deviceOwnerAuthentication) }
-    public func biometricsAvailable() -> Bool { Self.can(.deviceOwnerAuthenticationWithBiometrics) }
-
     public func authenticate(reason: String) async throws {
         let context = LAContext()
         var error: NSError?
@@ -24,11 +21,6 @@ public struct LocalAuthenticator: Authenticating {
         } catch {
             throw Self.map(error as NSError)
         }
-    }
-
-    private static func can(_ policy: LAPolicy) -> Bool {
-        var error: NSError?
-        return LAContext().canEvaluatePolicy(policy, error: &error)
     }
 
     private static func map(_ error: NSError) -> AuthError {

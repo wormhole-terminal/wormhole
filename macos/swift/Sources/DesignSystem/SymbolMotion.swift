@@ -33,8 +33,6 @@ public enum SymbolMotion: Equatable, Sendable {
     case around
     /// The gauge's needle swept up from far back, a little past its place, and settled (`TabGlyph`'s gauge).
     case needle
-    /// The alternate (the filled folder) flashes full and drains (`TabGlyph`'s folder).
-    case flash
 
     // MARK: A click turns one of these from one state to the other, and the next back, as the toggles follow their column.
     /// The strip of `sidebar.left` or `sidebar.right` fills with its column (`PanelGlyph`).
@@ -66,7 +64,6 @@ public enum SymbolMotion: Equatable, Sendable {
         case .written: 0.3
         case .lines, .around: 0.48
         case .needle: 0.52
-        case .flash: 0.42
         case .strip, .wipe, .grow: 0.25
         case .swap: IconMotion.Seconds.swap
         case .turn: IconMotion.Seconds.chevronTurn

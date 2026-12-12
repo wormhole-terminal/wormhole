@@ -39,13 +39,6 @@ final class ActionRouter {
         case .switchProfile(let index): app.switchProfile(index: index)
         case .openInProfile(let index): app.openWindow(inProfileIndex: index)
         case .moveToProfile(let index): app.moveFrontWindow(toProfileIndex: index)
-        // A project's action by id, as the Project tab's row runs it (the menu lists the trusted project's).
-        case .runProjectAction(let id):
-            let project = app.hub.panel.project
-            if let action = project.state?.actions.first(where: { $0.id == id }) { project.run(action) }
-        case .openRecent(let index):
-            let roots = app.recents.roots(of: app.front.windows.profile)
-            if roots.indices.contains(index) { app.openProject(roots[index]) }
         case .newTerminalWith(let index):
             let shells = app.settingsModel.host.shellChoices()
             if shells.indices.contains(index) { app.newTerminal(shellKey: shells[index].key) }

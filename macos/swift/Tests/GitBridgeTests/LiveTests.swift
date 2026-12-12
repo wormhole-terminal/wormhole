@@ -108,7 +108,7 @@ import Testing
         #expect(fired)
     }
 
-    @Test func aWorktreeIsPlannedMadeFoundAndRemovedAndAnUntrustedProjectBlocksIt() async throws {
+    @Test func aWorktreeIsPlannedMadeFoundAndRemoved() async throws {
         let root = try Repo.make()
         defer { Repo.cleanup(root) }
         let opened = Opened()
@@ -142,12 +142,6 @@ import Testing
         let removal = await worktrees.remove(made)
         #expect(removal == nil)
         #expect(!FileManager.default.fileExists(atPath: expected))
-
-        // A project that is not trusted: nothing is written.
-        let blocked = try Repo.backends(allowed: { _ in "Trust the project first" }).worktrees
-        let (why, refusal) = await (blocked.problem(making: folder), blocked.create(branch: "other", repo: folder, command: nil))
-        #expect(why == "Trust the project first" && refusal == "Trust the project first")
-        #expect(!FileManager.default.fileExists(atPath: root.deletingLastPathComponent().appendingPathComponent("\(name)-worktrees/other").path))
     }
 }
 

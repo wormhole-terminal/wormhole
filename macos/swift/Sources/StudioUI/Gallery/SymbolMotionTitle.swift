@@ -17,7 +17,6 @@ extension SymbolMotion {
         case .lines: "lines written one after the other, 480 ms (today's notes)"
         case .around: "circle drawn round, 480 ms"
         case .needle: "needle swept up from far back, 520 ms (today's gauge)"
-        case .flash: "flashes full and drains, 420 ms (today's folder)"
         case .strip(let edge): "strip fills from the \(Self.words(edge)) with its column, 250 ms in, 200 out (today)"
         case .wipe(let edge): "fill wipes in from the \(Self.words(edge)), 250 ms in, 200 out"
         case .grow: "a disc grows from the centre, 250 ms in, 200 out"

@@ -31,7 +31,6 @@ struct ThemeCards: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space._3) {
-            if let project = model.projectTheme { projectNotice(project) }
             TextField(filterPlaceholder, text: Bindable(model).themeFilter)
                 .textFieldStyle(.plain).textRole(.body)
                 .padding(.horizontal, Space._3).frame(height: Metric.control)
@@ -51,18 +50,6 @@ struct ThemeCards: View {
 
     private var hidden: [String] { listing.hidden }
     private var shelves: [ThemeAppearance] { listing.shelves }
-
-    private func projectNotice(_ project: ProjectThemeMark) -> some View {
-        Banner(
-            kind: .info,
-            text: Words.text("settings-appearance-project-theme-note", ["project": .text(project.name)], fallback: "This terminal shows \(project.name)'s theme. Your own is kept for everything else.")
-        ) {
-            ActionButton(title: Words.text("settings-appearance-project-settings", fallback: "Project settings"), symbol: nil, frameId: "project-theme-settings") {
-                model.show("projects")
-                Task { await model.projectsModel?.select(project.root) }
-            }
-        }
-    }
 
     private var filterPlaceholder: String { listing.filterPlaceholder }
     private func label(_ theme: Theme) -> String { listing.label(theme) }

@@ -24,8 +24,6 @@ public protocol PanelHost: AnyObject {
     var openApps: [OpenApp] { get }
     /// Opens a file or folder in that app (the menu's Open in submenu).
     func open(_ path: String, inBundle bundle: String)
-    /// "View all N…": the window that lists everything the project would run, with the approval there.
-    func showProjectCommands()
     /// The name on the "Open in" button's tooltip ("Zed"), nil when none is known or the chosen app is Finder (whose "open"
     /// is the reveal, so no second item).
     var editorName: String? { get }
@@ -89,7 +87,6 @@ extension PanelHost {
     public func stamp(of path: String) -> String? { nil }
     public var openApps: [OpenApp] { [] }
     public func open(_ path: String, inBundle bundle: String) {}
-    public func showProjectCommands() {}
     public func openTooltip(line: Int?) -> String? { editorName.map { Words.text("files-open-in-editor", ["editor": .text($0)], fallback: "Open in \($0)") } }
     public func exists(_ path: String) -> Bool { true }
     public func show(tab: PanelTab) {}

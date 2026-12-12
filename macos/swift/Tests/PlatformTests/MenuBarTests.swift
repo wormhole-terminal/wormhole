@@ -57,13 +57,11 @@ import Testing
 
     @Test func dynamicPartsListWhatTheWindowHas() {
         var state = Self.frontWindow()
-        state.recent = ["terminal", "web"]
         state.shells = ["zsh", "fish"]
-        state.projectActions = [.init(id: "test", title: "test")]
         let text = MenuDump.text(builder.menus(for: state))
-        #expect(text.contains("  Open Recent ▸\n    terminal\n    web\n"))
         #expect(text.contains("  New Terminal With ▸\n    zsh\n    fish\n"))
-        #expect(text.contains("  Project Actions ▸\n    test\n"))
+        // The core's slots for a project folder's things are filled with nothing.
+        #expect(!text.contains("Open Recent") && !text.contains("Project Actions"))
     }
 
     @Test func aRenamedTerminalIsAChangeOfNamesOnly() {

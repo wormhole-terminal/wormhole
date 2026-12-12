@@ -75,9 +75,3 @@ public enum GroupColor: String, Sendable, CaseIterable {
         }
     }
 }
-
-/// A folder's eight colour names (core's `theme/folder_color`): a different set from a group's, with teal
-/// where a group has cyan and no grey. For folders, not groups.
-public enum FolderColor: String, Sendable, CaseIterable {
-    case red, orange, yellow, green, teal, blue, purple, pink
-}

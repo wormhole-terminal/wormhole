@@ -77,7 +77,7 @@ instance, which must load its keymap, themes, icons and shaders, find its fonts,
 | `TerminalCore` | the packed frame (reader, writer), the `FrameSource` and `TerminalInteraction` protocols (the pointer, selection, links seam), `MockFrameSource` and `MockInteraction` (scenarios `text`, `flood`, `noise`, `matrix`, `unicode`, `cursor`, `mixed`), the xterm key encoder, the palette. Foundation only. |
 | `TerminalMetal` | the view and the renderer: `FontSet` and `GlyphRaster` (CoreText), `WordCache` (shaping once per word), `GlyphAtlas` (R8 coverage and BGRA colour), `BoxDrawing` (exact box, block and braille cells), `RowBuilder` (cells to instances), `TerminalScene` (rows kept between frames), `MetalRenderer` (three layers in one pass, three frames in flight), `MetalTerminalView` (display link), and the view's input in extensions: `Pointer/` (mouse, wheel, selection, links, Command shortcuts, context menu), `Keyboard/` (key table, input method with marked text, paste and drop), `Scroller/` (a real `NSScroller`), `CursorBlink` and `TextBlink`, `TerminalBell`, `TerminalFocus`. A font change swaps the scene's `TextContext` (faces, atlas, word cache, row builder; `TextContexts` keeps the last four): `TerminalFontSettings` from Settings, `MetalTerminalView+Zoom` for ⌘+ ⌘- ⌘0 (`TextZoomEase` in `TerminalCore`); `RowLayout` and `Stretch` draw double-width and double-height rows; `RowMarks` paints the selection, find's matches and the hovered link. |
 | `UniFFISource` | `UniFFIFrameSource` over the generated bindings; present only when the FFI is linked. |
-| `FilesBridge` | the right panel's `FilesBackend`, `ProjectBackend` and `UsageBackend` over `wormhole-core` (`files_panel` in the FFI crate: trust enforced in Rust); `FilesBridge.makeBackends(authenticator:effects:)`. Present only when the FFI is linked. |
+| `FilesBridge` | the right panel's `FilesBackend` and `UsageBackend` over `wormhole-core` (`files_panel` in the FFI crate); `FilesBridge.makeBackends(profile:)`. Present only when the FFI is linked. |
 | `Wormhole` | the executable: isolation check, options, window, control folder, `--render-png`. |
 
 ## How a frame goes
@@ -93,10 +93,10 @@ window is one one-shot timer per flip.
 `WORMHOLE_DEVCTL=<dir>` turns on a folder the app watches with a dispatch source (never a timer): write
 `cmd.tmp`, rename it to `cmd`; results go to `out.txt`. Commands: `frames N`, `shot <png>`, `state`,
 `screen`, `type <text>`, `quit`, and the window's: `new`, `close`, `select <id>`, `split [row|down]`, `zoom`, `join <id>`,
-`leave`, `focus <left|right|up|down>`, `tab <changes|history|usage|project|files>`, `diff [n]` (the n-th changed file over the
+`leave`, `focus <left|right|up|down>`, `tab <changes|history|usage|files>`, `diff [n]` (the n-th changed file over the
 terminals, none closes it), `find [text]`, `notice [n]`, `sidebar`, `panel`, `palette`, `shortcuts`, `settings`,
 `action <keymap id>` (any menu action), `menus` (the menu bar as text), `size WxH`, `window-shot <png> [title]` (the window's
-chrome; Metal grids are not in it, `shot` writes the grid), `about`, `licenses`, `hosts`, `trust`, `access`,
+chrome; Metal grids are not in it, `shot` writes the grid), `about`, `licenses`, `hosts`, `access`,
 `updates`, and the look's (`theme`, `appearance`, `status-bar`, `gaps`,
 `blur`, `glass`, `dividers`, `onefill`, `opacity`, `reduce-transparency`, `increase-contrast`). `state` ends with the panes
 (`panes=row(1,col(14,15)) focused=15 zoomed=none cover=none`). `frames N` follows `macos/MEASURING.md`: forced draws on the main thread, 2 ms

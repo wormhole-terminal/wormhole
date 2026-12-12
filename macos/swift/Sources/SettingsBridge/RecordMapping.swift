@@ -49,7 +49,7 @@ enum RecordMapping {
     }
 }
 
-// The Command line tool, the approvals, the profiles and the project in front.
+// The Command line tool, the approvals and the profiles.
 extension RecordMapping {
     static func commandLine(_ row: CliToolRecord) -> CommandLineToolRecord {
         let state: CommandLineToolRecord.State =
@@ -102,10 +102,5 @@ extension RecordMapping {
         ProfileChoice(
             id: row.id, name: row.name, isDefault: row.isDefault, isActive: row.isActive,
             deleteQuestion: profileDeleteQuestion(profile: row.name), copyLabel: profileCopyOption(profile: row.name))
-    }
-
-    /// The rows a project sets, marked: nil when it sets none (nothing to say on any page).
-    static func project(_ row: ProjectSettingsRecord, entries: [String]) -> ProjectSettingsMark? {
-        entries.isEmpty ? nil : ProjectSettingsMark(name: row.name, folder: row.dir, root: row.root, entries: Set(entries), note: row.note)
     }
 }

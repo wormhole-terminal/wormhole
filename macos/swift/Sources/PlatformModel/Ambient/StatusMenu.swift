@@ -1,26 +1,12 @@
 // The status item's menu for a snapshot (`menubar::model::build`): the terminals by status, New Terminal and
-// Open Folder, the projects, then Show Wormhole, Jump to Next Waiting, Settings, updates and Quit.
+// Open Folder, then Show Wormhole, Jump to Next Waiting, Settings, updates and Quit.
 
 import Foundation
 import WordsModel
 
-/// What the menu is built from: every terminal of every window and the project facts.
+/// What the menu is built from: every terminal of every window.
 public struct StatusSnapshot: Sendable, Equatable {
-    public struct Action: Sendable, Equatable {
-        public var project: String, root: String, id: String, title: String
-        public init(project: String, root: String, id: String, title: String) {
-            (self.project, self.root, self.id, self.title) = (project, root, id, title)
-        }
-    }
-
-    public struct Recent: Sendable, Equatable {
-        public var name: String, path: String
-        public init(name: String, path: String) { (self.name, self.path) = (name, path) }
-    }
-
     public var terminals: [AmbientTerminal] = []
-    public var actions: [Action] = []
-    public var recent: [Recent] = []
     /// The global hotkey, shown beside Show Wormhole, and Jump to Next Waiting's key.
     public var hotkey: KeySpec?
     public var jumpKey: KeySpec?
@@ -76,9 +62,6 @@ public enum StatusMenu {
             .separator, key(.ambient(.newTerminal), Words.text("platform-menu-new-terminal", fallback: "New Terminal"), .newTerminal, keymap),
             key(.ambient(.openFolder), Words.text("platform-menu-open-folder", fallback: "Open Folder…"), .openFolder, keymap),
         ]
-        if !snapshot.recent.isEmpty || !snapshot.actions.isEmpty {
-            nodes.append(.submenu(title: Words.text("platform-status-projects", fallback: "Projects"), items: projects(snapshot, keymap)))
-        }
         nodes += [
             .separator,
             .item(MenuItem(.ambient(.showApp), Words.text("platform-status-show", fallback: "Show Wormhole"), key: snapshot.hotkey)),

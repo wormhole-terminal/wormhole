@@ -58,8 +58,8 @@ import Testing
     @Test func checkedDisabledAndPlaceholderItemsKeepTheirState() throws {
         #expect(item("View", "Changes")?.state == .on)
         #expect(item("View", "History")?.state == .off)
-        let recent = try #require(main().items.first { $0.title == "Shell" }?.submenu?.item(withTitle: "Open Recent")?.submenu)
-        #expect(recent.items.map(\.title) == ["No Recent Folders"] && recent.items[0].isEnabled == false)
+        let shells = try #require(main().items.first { $0.title == "Shell" }?.submenu?.item(withTitle: "New Terminal With")?.submenu)
+        #expect(shells.items.map(\.title) == ["No Shells"] && shells.items[0].isEnabled == false)
         var state = MenuBarTests.frontWindow()
         state.disabled = ["revealInFinder"]
         let disabled = AppMenuBuilder().mainMenu(for: state).items.first { $0.title == "Terminal" }?.submenu?.item(withTitle: "Reveal in Finder")

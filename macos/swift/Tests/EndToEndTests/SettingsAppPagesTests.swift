@@ -57,22 +57,22 @@ extension EndToEnd {
         }
     }
 
-    @Test("Feature flags, clicked: Project folders switched on the page is written to the flags, and its page comes and goes in the nav")
+    @Test("Feature flags, clicked: Motion switched on the page is written to the flags, and its page comes and goes in the nav")
     @MainActor func featureFlagsPageClicked() async throws {
         try await Instance.with { app in
             var unlocked = await app.reply("flags-unlock")
             if unlocked.contains("unlocked=false") { unlocked = await app.reply("flags-unlock") }
             app.expect(unlocked, contains: "featureFlags")
             let page = Readout(await app.until("settings-page") { Readout($0).first("settings-page")?.words.first == "featureFlags" })
-            let had = page.line("nav", "projects") != nil
+            let had = page.line("nav", "motion") != nil
 
             // The flag's switch (GPUI `settings_window/sections/feature_flags.rs:5`: a flag on shows its feature's own section).
-            await app.settledRow("flag.project_folders")
-            _ = await Self.press(app, "flag.project_folders")
-            _ = await app.waitForConfig { $0.range(of: "\"project_folders\"\\s*:\\s*\(!had)", options: .regularExpression) != nil }
-            await app.until("settings-page") { (Readout($0).line("nav", "projects") != nil) == !had }
-            _ = await Self.press(app, "flag.project_folders")
-            await app.until("settings-page") { (Readout($0).line("nav", "projects") != nil) == had }
+            await app.settledRow("flag.motion")
+            _ = await Self.press(app, "flag.motion")
+            _ = await app.waitForConfig { $0.range(of: "\"motion\"\\s*:\\s*\(!had)", options: .regularExpression) != nil }
+            await app.until("settings-page") { (Readout($0).line("nav", "motion") != nil) == !had }
+            _ = await Self.press(app, "flag.motion")
+            await app.until("settings-page") { (Readout($0).line("nav", "motion") != nil) == had }
         }
     }
 }

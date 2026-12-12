@@ -16,15 +16,6 @@ import WorkspaceModel
 #endif
 
 extension AppController {
-    /// What the project's actions ask of a window, performed by the app (real windows only).
-    private static func makeEffects() -> AnyObject? {
-        #if WITH_UNIFFI
-            PanelEffects()
-        #else
-            nil
-        #endif
-    }
-
     /// A window over its own workspace: filled from what was saved or planned for it (`empty`: terminals are about to
     /// move into it). The window itself is `present`ed apart.
     func makeSession(window id: WindowID, empty: Bool = false, in windows: WindowsHost? = nil) -> WindowSession {
@@ -34,15 +25,14 @@ extension AppController {
         _ = profileLook(for: windowsHost.profile)
         let host = WorkspaceHost.make(options, windows: windowsHost, window: id, empty: empty)
         let factory = TerminalFactory(options: options, source: host.source)
-        let effects = Self.makeEffects()
-        let panel = PanelBackendsFactory.make(options, store: host.store, policy: policy, effects: effects, profile: windowsHost.profile)
+        let command = WorktreeCommand()
+        let panel = PanelBackendsFactory.make(options, store: host.store, command: command, profile: windowsHost.profile)
         let hub = WindowHub(store: host.store, terminals: TerminalViews { factory.make($0) }, panelBackends: panel.backends)
-        let session = WindowSession(id: id, windows: windowsHost, hub: hub, factory: factory, effects: effects, usage: panel.usage, backends: panel.backends)
+        command.hub = hub
+        let session = WindowSession(id: id, windows: windowsHost, hub: hub, factory: factory, usage: panel.usage, backends: panel.backends)
         #if WITH_UNIFFI
             // The title row's order of giving way is the core's, wherever the core runs the window.
             if options.isReal { (hub.rowFitting, hub.splitMotion) = (CoreRowFitting(), CoreSplitMotion()) }
-            (effects as? PanelEffects)?.hub = hub
-            if options.isReal { (effects as? PanelEffects)?.log = { [weak self] in self?.devctl?.append($0) } }
         #endif
         // Before it is dressed: the registry tells the app's own windows from another profile's by their look.
         sessions.append(session)
@@ -57,9 +47,6 @@ extension AppController {
     func connect(_ session: WindowSession) {
         let hub = session.hub
         hub.shell = session.factory.shellName
-        session.factory.claimKey = { [weak self, weak hub] key, flags in
-            hub.map { self?.claimProjectKey(key, flags, in: $0) ?? false } ?? false
-        }
         session.factory.jumpPrompt = { [weak hub] in hub?.jumpPrompt($0) }
         session.factory.onExit = { [weak self, weak hub] id, code in
             hub?.noteExit(of: id, code: code)
@@ -85,7 +72,6 @@ extension AppController {
         hub.onRestartToUpdate = { [weak self] in self?.updateFollower?.requestRestart() }
         hub.notices.onDismissed = { [weak self] in if case .warned(.updateReady(let version)) = $0 { self?.updateFollower?.closed(version) } }
         hub.launchesApps = policy.touchesSystem
-        hub.onShowProjectCommands = { [weak self] in self?.aux.showTrust() }
         hub.notices.onOpenLogs = { [dataDirectory] in ExternalOpen.open(dataDirectory.appendingPathComponent("logs")) }
         hub.actions.openSettings = { [weak self] in self?.showSettings() }
         hub.actions.profiles = profileList(for: session)

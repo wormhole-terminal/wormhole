@@ -3,8 +3,8 @@ import Testing
 
 /// Settings' buttons pressed as a click presses them (`settings-press <id>`, at the control's recorded frame in the Settings
 /// window), and the rest of what `settings-page` reads: the title row's parts, the Fonts specimen and the picker's preview, the
-/// test notification's line, the nav's warning dot, a project's rows. TO-VERIFY.md lines 123, 133, 134, 135, 717, 755, 857,
-/// 858, 866, 867, 870, 943, 1145.
+/// test notification's line, the nav's warning dot. TO-VERIFY.md lines 123, 133, 134, 135, 717, 755, 857, 858, 866, 943,
+/// 1145.
 extension EndToEnd {
     /// Presses `id` once the page shows it and it stands still: a page lays out and scrolls a moment after it is asked for,
     /// and a press at the frame recorded before that lands beside the control (it did, about once in five passes).
@@ -117,29 +117,6 @@ extension EndToEnd {
             try JSONSerialization.data(withJSONObject: json).write(to: file)
             await app.send(["settings-section agents"])
             await app.until("settings-page") { Readout($0).line("nav", "agents")?.has("attention") == true }
-        }
-    }
-
-    @Test("a trusted project that sets a font and a theme: the row carries its name, the cards a notice (867, 870)")
-    @MainActor func settingsProjectRows() async throws {
-        try await Instance.with(auth: "allow") { app in
-            let repo = try app.scratch.repository("sets-project")
-            // A project's theme is its own `theme.json`; `theme` is not a setting a project's config.json may change (core
-            // `PROJECT_SETTINGS`), so the picks named there are dropped.
-            try app.scratch.project(repo, files: [
-                "config.json": #"{"font_size": 19}"#,
-                "theme.json": ##"{"name": "Sets", "extends": "Nord", "ui": {"primary": "#123456"}}"##,
-            ])
-            await app.flags(["project_folders": true])
-            await app.terminal(in: repo)
-            await app.send(["tab project"])
-            await app.until("project-state") { $0.contains("root=") }
-            await app.send(["project-approve"])
-            await app.until("project-state") { $0.contains("status=trusted") }
-            let page = await Self.page(app, "fonts") { $0.line("row", "font-terminal")?["project"] != nil }
-            app.expect(page.line("row", "font-terminal")?["project"] == "sets-project", "the project's name on the row:\n\(page.text)")
-            let cards = Readout(await app.until("theme-cards") { Readout($0).first("project") != nil })
-            app.expect(cards.first("project")?.label == "sets-project", "the notice names the project:\n\(cards.text)")
         }
     }
 }

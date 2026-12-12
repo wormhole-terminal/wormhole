@@ -46,8 +46,8 @@ extension AppController {
         return Self.absentFeatures
     }
 
-    /// The core's features this app has nothing for: notes and tasks.
-    private static let absentFeatures: Set<String> = ["notes"]
+    /// The core's features this app has nothing for: notes and tasks, and project folders.
+    private static let absentFeatures: Set<String> = ["notes", "project"]
 
     /// `profile`'s settings were read again: its windows take the feature switches it has now (the panel's tabs are the
     /// core workspace's), and the menus, which leave out what is off, are built again.

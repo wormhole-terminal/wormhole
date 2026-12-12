@@ -33,13 +33,12 @@ extension StudioDocument {
     }
 
     /// Writes the draft: over its own file (asking nothing but a change made under it), or as a new theme named for
-    /// it (`replacing`: over the file that has the name, after the person said so). A project's theme goes back to the project.
+    /// it (`replacing`: over the file that has the name, after the person said so).
     @discardableResult
     public func save(overwriting: Bool = false, replacing: Bool = false) throws -> URL {
         guard !name.isEmpty else { throw SaveError.nameFirst }
         if isNewer { throw SaveError.newer }
         switch subject {
-        case .project: return try useInProject()
         case .own(let url): return try writeOwn(url, check: !overwriting)
         case .untitled: return try writeNew(replacing: replacing)
         }
@@ -187,23 +186,6 @@ extension StudioDocument {
 
     public func copiedJSON() { notice = .copiedJSON(note: onlyShownNote) }
 
-    /// "Use in this project…": the theme as the `theme.json` of the project of the terminal in front.
-    @discardableResult
-    public func useInProject() throws -> URL {
-        guard let project = environment.project else { throw SaveError.convert }
-        if case .project(let root) = subject, let now = project.overlay()?.root, now != root {
-            throw StudioFailure(StudioText.otherProject)
-        }
-        switch project.write(exportJSON) {
-        case .success(let url):
-            if case .project = subject { (saved, disk) = (file, nil) }
-            notice = .saved(url, text: [StudioText.projectSaved(url.path), onlyShownNote].compactMap { $0 }.joined(separator: " "))
-            return url
-        case .failure(let failure):
-            throw failure
-        }
-    }
-
     /// Says something went wrong, in the Studio's own words (a theme that could not be opened, a copy that could not be saved).
     public func fail(_ reason: String) { notice = .failed(reason) }
 
@@ -215,7 +197,6 @@ extension StudioDocument {
         case SaveError.exists(let taken): notice = .failed(StudioText.nameTaken(taken))
         case SaveError.newer: notice = .failed(StudioText.newerFile)
         case SaveError.convert: notice = .failed(StudioText.convertFailed)
-        case let failure as StudioFailure: notice = .failed(StudioText.projectFailed(failure.reason))
         default: notice = .failed(StudioText.saveFailed((error as? LocalizedError)?.errorDescription ?? "\(error)"))
         }
     }

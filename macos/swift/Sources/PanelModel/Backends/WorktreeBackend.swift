@@ -1,5 +1,5 @@
 // A git worktree per terminal (`wormhole_core::git::worktree`): the one place Wormhole writes to a repository, kept
-// narrow and run only on the person's action, confirmed in a sheet, never in an untrusted project.
+// narrow and run only on the person's action, confirmed in a sheet.
 
 public struct MadeWorktree: Hashable, Sendable {
     public var repo: String
@@ -19,13 +19,13 @@ public enum WorktreePlan: Equatable, Sendable {
 }
 
 public protocol WorktreeBackend: Sendable {
-    /// Why a worktree can't be made of `folder` (not a repository, not trusted), or nil.
+    /// Why a worktree can't be made of `folder` (not a repository), or nil.
     func problem(making folder: String) async -> String?
     /// The branch name as git's rules read it, and where the folder goes (beside the repository or under the
     /// configured base), without writing anything.
     func plan(branch typed: String, repo folder: String) async -> WorktreePlan
     /// Makes it and opens a terminal in it. The error is git's words.
-    /// `command` (`--command`) runs in that terminal after the project's setup.
+    /// `command` (`--command`) runs in that terminal.
     func create(branch typed: String, repo folder: String, command: String?) async -> String?
     /// The worktree Wormhole made that `folder` is in, if any.
     func made(at folder: String) async -> MadeWorktree?

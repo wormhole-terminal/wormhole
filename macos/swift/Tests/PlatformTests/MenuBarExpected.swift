@@ -30,8 +30,6 @@ enum MenuBarExpected {
           Move Pane Out of Split
           ---
           Open Folder…  ⌘O
-          Open Recent ▸
-            No Recent Folders  (disabled)
           ---
           Profile ▸
             ✓ Default
@@ -111,8 +109,6 @@ enum MenuBarExpected {
           Focus Previous Area  ⇧F6
           New Note  ⌥⌘N
           Stash Prompt  ⌥⌘S
-          Project Actions ▸
-            No Project Actions  (disabled)
           ---
           Reveal in Finder
           Copy Path

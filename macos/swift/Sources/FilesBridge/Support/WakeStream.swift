@@ -31,7 +31,7 @@ final class WakeRelay: PanelListener, @unchecked Sendable {
     /// Rust is re-armed at once, so a change made after this wake is told too; what the stream gets is one element now and,
     /// for the wakes that follow within `window`, one more when it ends. Re-armed only after the window, a change made
     /// between the reader's look and the re-arm was never told: the tab read a file while it was being replaced and kept
-    /// what it read (a project's switch put back to its default stayed off in the Project tab).
+    /// what it read.
     func wake() {
         lock.lock()
         let (current, now) = (handle, DispatchTime.now())

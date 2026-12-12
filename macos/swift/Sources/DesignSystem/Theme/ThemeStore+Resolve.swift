@@ -19,12 +19,12 @@ extension ThemeStore {
         var shown: (theme: Theme, tokens: ThemeTokens)?
         var problem: String?
 
-        if bundled == nil || customised || projectTheme != nil || !(opaque || atDefaultLook) {
+        if bundled == nil || customised || !(opaque || atDefaultLook) {
             if let resolver {
                 do {
                     let request = ThemeRequest(
                         theme: reference, themesDirectory: themesDirectory, primary: settings.primary,
-                        branch: settings.branch.spelling, increaseContrast: increaseContrast, look: look, projectJSON: projectTheme)
+                        branch: settings.branch.spelling, increaseContrast: increaseContrast, look: look)
                     let resolved = try ResolvedTheme(json: resolver.resolve(request)).theme
                     shown = (resolved, resolved.tokens())
                 } catch {

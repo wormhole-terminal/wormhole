@@ -11,18 +11,15 @@ public struct StudioEnvironment: Sendable {
     public var library: ThemeLibrary
     /// The core's theme file rules (formats, copies, pairs, updates); without them a draft stays in the older format.
     public var files: (any StudioFiles)?
-    /// The project of the terminal in front; none where there is no project folder feature (a test).
-    public var project: (any StudioProject)?
     /// Where the last export went, kept across launches so the next dialog starts there.
     public var exportFolder: ExportFolder?
 
     public init(
         resolver: any ThemeResolving, folder: any ThemeFolder, knowledge: any TokenKnowledge = CoreKnowledge(),
-        library: ThemeLibrary = .bundled, files: (any StudioFiles)? = nil, project: (any StudioProject)? = nil,
-        exportFolder: ExportFolder? = nil
+        library: ThemeLibrary = .bundled, files: (any StudioFiles)? = nil, exportFolder: ExportFolder? = nil
     ) {
         (self.resolver, self.folder, self.knowledge, self.library) = (resolver, folder, knowledge, library)
-        (self.files, self.project, self.exportFolder) = (files, project, exportFolder)
+        (self.files, self.exportFolder) = (files, exportFolder)
     }
 }
 

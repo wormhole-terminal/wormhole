@@ -66,13 +66,4 @@ final class ReviewAndSyntaxTests: XCTestCase {
         XCTAssertEqual(UsageText.updated(0, now: 180), "Updated 3m ago")
         XCTAssertEqual([0.5, 0.8, 1.0].map(PlanLimit.level(of:)), [.normal, .warn, .danger])
     }
-
-    func testProjectNoticeWords() {
-        var state = PanelSamples.project
-        XCTAssertEqual(state.notice.title, "Trust this project?")
-        state.status = .changed
-        XCTAssertEqual(state.notice.text, "Review what it would run now and approve again.")
-        state.commands = []
-        XCTAssertTrue(state.notice.text.hasPrefix("Trusting it applies its settings"))
-    }
 }

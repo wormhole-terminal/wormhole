@@ -1,5 +1,5 @@
 // The theme's name in the title row: a button that is a menu (`studio/theme_menu.rs`). Your themes (the one edited
-// checked), the project's theme, New Theme, New Theme From (yours, then the built-ins by family, Wormhole's own under one
+// checked), New Theme, New Theme From (yours, then the built-ins by family, Wormhole's own under one
 // name), Duplicate, Rename, Move to Trash, Add Light or Dark Appearance, Update from the theme it was copied from,
 // Revert to Saved and the saved versions.
 
@@ -22,12 +22,6 @@ struct ThemeNameMenu: View {
                     ForEach(list.own) { choice in
                         checkable(choice.name, checked: editing(choice)) { Task { await session.open(choice, builtin: false) } }
                     }
-                }
-            }
-            if session.hasProjectTheme {
-                Section(StudioWords.menuThisProject) {
-                    let checked: Bool = if case .project = document.subject { true } else { false }
-                    checkable(StudioWords.menuProjectTheme, checked: checked) { Task { await session.openProject() } }
                 }
             }
             Divider()

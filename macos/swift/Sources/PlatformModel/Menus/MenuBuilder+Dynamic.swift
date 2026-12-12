@@ -1,5 +1,4 @@
-// The parts of the menu bar that follow the window in front: recent folders, the project's actions, the shells,
-// the profiles and the terminals 1–9.
+// The parts of the menu bar that follow the window in front: the shells, the profiles and the terminals 1–9.
 
 import Foundation
 import WordsModel
@@ -7,20 +6,8 @@ import WordsModel
 extension MenuBuilder {
     func dynamic(_ part: MenuLayout.Dynamic, _ state: MenuState) -> [MenuNode] {
         switch part {
-        case .recentFolders:
-            [
-                list(
-                    Words.text("platform-menu-open-recent", fallback: "Open Recent"),
-                    state.recent.enumerated().map { .item(MenuItem(.openRecent($0), $1)) },
-                    Words.text("platform-menu-no-recent", fallback: "No Recent Folders"))
-            ]
-        case .projectActions:
-            [
-                list(
-                    Words.text("platform-menu-project-actions", fallback: "Project Actions"),
-                    state.projectActions.map { .item(MenuItem(.runProjectAction($0.id), $0.title, key: $0.key)) },
-                    Words.text("platform-menu-no-project-actions", fallback: "No Project Actions"))
-            ]
+        // The core's slots for Open Recent and Project Actions, which list a project folder's things: this app has neither.
+        case .recentFolders, .projectActions: []
         case .newTerminalWith:
             [
                 list(

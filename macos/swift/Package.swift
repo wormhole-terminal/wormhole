@@ -157,8 +157,8 @@ if ffiLinked {
         // The mapping and the real workspace behind the store: an action through the FFI, a snapshot back.
         .testTarget(name: "WorkspaceBridgeTests", dependencies: ["WorkspaceBridge", "WorkspaceModel", "PanesModel"]),
         // The panel's Files, Project, Usage and Notes backends over the Rust core (trust enforced in Rust).
-        .target(name: "FilesBridge", dependencies: ["PanelModel", "PlatformModel", "WordsModel", "WorkspaceModel", "WormholeBindings"]),
-        .testTarget(name: "FilesBridgeTests", dependencies: ["FilesBridge", "PanelModel", "PlatformModel", "WormholeBindings", "WorkspaceModel"]),
+        .target(name: "FilesBridge", dependencies: ["PanelModel", "PlatformModel", "WormholeBindings"]),
+        .testTarget(name: "FilesBridgeTests", dependencies: ["FilesBridge", "PanelModel", "WormholeBindings", "WorkspaceModel"]),
         // The settings window over the Rust core: values, writes, search, shortcut rules, the agents, imports and
         // profiles. Replaces the mock backend and host.
         .target(name: "SettingsBridge", dependencies: ["SettingsModel", "FontPickerModel", "DesignSystem", "WormholeBindings", "WorkspaceModel"]),
@@ -166,8 +166,8 @@ if ffiLinked {
         .target(name: "StudioBridge", dependencies: ["StudioModel", "DesignSystem", "WormholeBindings"]),
         .testTarget(name: "SettingsBridgeTests", dependencies: ["SettingsBridge", "SettingsModel", "FontPickerModel", "WormholeBindings"]),
         // The auxiliary windows' backends (update, session hosts, project trust, agent access, first run, licenses).
-        .target(name: "AuxBridge", dependencies: ["AuxModel", "PlatformModel", "WormholeBindings"]),
-        .testTarget(name: "AuxBridgeTests", dependencies: ["AuxBridge", "AuxModel", "PlatformModel"]),
+        .target(name: "AuxBridge", dependencies: ["AuxModel", "WormholeBindings"]),
+        .testTarget(name: "AuxBridgeTests", dependencies: ["AuxBridge", "AuxModel"]),
         // The agents' hooks and the control line (`Wormhole list|send-text|…`) served over the Rust workspace, and
         // the executable's own command line (`hook`, `statusline`) for `main` to answer first.
         .target(name: "HookBridge", dependencies: ["WormholeBindings"]),

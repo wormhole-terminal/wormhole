@@ -31,7 +31,6 @@ extension ActionRouter {
             "showChanges": { hub.send(.showPanelTab(.changes)) },
             "showHistory": { hub.send(.showPanelTab(.history)) },
             "showUsage": { hub.send(.showPanelTab(.usage)) },
-            "showProject": { hub.send(.showPanelTab(.project)) },
             "showFiles": { hub.send(.showPanelTab(.files)) },
             "commandPalette": { hub.send(.showOverlay(hub.state.overlay == .palette ? nil : .palette)) },
             "keyboardShortcuts": { hub.send(.showOverlay(hub.state.overlay == .shortcuts ? nil : .shortcuts)) },

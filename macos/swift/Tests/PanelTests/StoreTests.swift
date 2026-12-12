@@ -156,19 +156,6 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(list.selection, files[0].id)
     }
 
-    func testProjectTrustFeaturesAndColour() async throws {
-        let c = try await controller()
-        XCTAssertEqual(c.project.state?.status, .untrusted)
-        c.project.approve()
-        try await settle()
-        XCTAssertEqual(c.project.state?.status, .trusted)
-        c.project.setFeature(.layout, on: true)
-        c.project.setColor(.teal)
-        try await settle()
-        XCTAssertEqual(c.project.state?.features.first { $0.feature == .layout }?.on, true)
-        XCTAssertEqual(c.project.paint.chosen, .teal)
-    }
-
     func testWorktreeAskCreateAndRemove() async throws {
         let made = MadeWorktree(repo: "/p", branch: "fix/x", folder: "/p-worktrees/fix-x")
         let c = try await controller(made: made)

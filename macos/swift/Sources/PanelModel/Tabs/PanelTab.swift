@@ -2,7 +2,7 @@
 // the strip; this names what is inside each. The raw values are the strings a saved window layout holds.
 
 public enum PanelTab: String, CaseIterable, Identifiable, Sendable {
-    case changes, history, usage, project, files
+    case changes, history, usage, files
 
     public var id: String { rawValue }
 }

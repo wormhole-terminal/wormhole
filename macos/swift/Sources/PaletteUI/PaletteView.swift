@@ -63,7 +63,7 @@ public struct PaletteView: View {
         let commands = CommandCatalog.commands(
             for: state, sources: sources, actions: actions, profiles: profiles, hits: hits, scope: scope, query: text, recent: recent, now: now)
         return PaletteRows.rows(
-            scope: scope, query: text, commands: commands, recent: recent, suggested: actions.suggested, project: sources.project()?.name)
+            scope: scope, query: text, commands: commands, recent: recent, suggested: actions.suggested)
     }
 
     public var body: some View {

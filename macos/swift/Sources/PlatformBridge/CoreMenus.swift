@@ -3,30 +3,23 @@
 // as `PlatformModel`'s `Menu`.
 
 import PlatformModel
+import WordsModel
 import WormholeBindings
 
 struct CoreMenus: MenuProviding {
-    func menus(for state: MenuState) -> [Menu] {
-        // The core lists a project action by its title; its own key (`actions.json` `key`) goes on its item here, so the
-        // key runs it from the window in front (`app/handlers.rs` `claim_window_key`).
-        let keys = Dictionary(
-            state.projectActions.compactMap { action in action.key.map { (action.id, $0) } }, uniquingKeysWith: { first, _ in first })
-        return keymapMenus(state: state.record).map { menu in
-            Menu(title: menu.title, items: menu.items.map { MenuNode($0).keyed(by: keys) })
-        }
-    }
-}
+    /// The core's Open Recent and Project Actions submenus, which list a project folder's things: this app has neither, so
+    /// they are left out (`MenuBuilder` fills their slots with nothing).
+    private static let absent: Set<String> = [
+        Words.text("platform-menu-open-recent", fallback: "Open Recent"), Words.text("platform-menu-project-actions", fallback: "Project Actions"),
+    ]
 
-extension MenuNode {
-    /// This node with each project action's item carrying its key.
-    fileprivate func keyed(by keys: [String: KeySpec]) -> MenuNode {
-        switch self {
-        case .item(var item):
-            if case .runProjectAction(let id) = item.command, let key = keys[id] { item.key = key }
-            return .item(item)
-        case let .submenu(title, items, enabled, trailing):
-            return .submenu(title: title, items: items.map { $0.keyed(by: keys) }, enabled: enabled, trailing: trailing)
-        default: return self
+    func menus(for state: MenuState) -> [Menu] {
+        keymapMenus(state: state.record).map { menu in
+            Menu(
+                title: menu.title,
+                items: menu.items.map(MenuNode.init).filter { node in
+                    if case .submenu(let title, _, _, _) = node { !Self.absent.contains(title) } else { true }
+                })
         }
     }
 }
@@ -36,7 +29,7 @@ extension MenuState {
         MenuStateRecord(
             off: off.map(\.rawValue), checked: checked.map(\.rawValue), disabled: disabled.map(\.rawValue),
             hidden: hidden.map(\.rawValue), terminals: terminals, currentTerminal: currentTerminal.map(UInt32.init),
-            recent: recent, projectActions: projectActions.map { MenuProjectActionRecord(id: $0.id, title: $0.title) },
+            recent: [], projectActions: [],
             shells: shells, profiles: profiles, currentProfile: currentProfile.map(UInt32.init),
             windowProfile: windowProfile.map(UInt32.init), split: split, undo: undo, redo: redo, debug: debug,
             persistent: persistent)
@@ -44,17 +37,16 @@ extension MenuState {
 }
 
 extension MenuCommand {
-    init(_ record: MenuCommandRecord) {
-        self =
-            switch record {
-            case .action(let id): .action(ActionID(rawValue: id))
-            case .openRecent(let index): .openRecent(Int(index))
-            case .runProjectAction(let id): .runProjectAction(id)
-            case .newTerminalWith(let index): .newTerminalWith(Int(index))
-            case .switchProfile(let index): .switchProfile(Int(index))
-            case .openInProfile(let index): .openInProfile(Int(index))
-            case .moveToProfile(let index): .moveToProfile(Int(index))
-            }
+    /// Nil for a pick from Open Recent or Project Actions: the core is given nothing to list in them.
+    init?(_ record: MenuCommandRecord) {
+        switch record {
+        case .action(let id): self = .action(ActionID(rawValue: id))
+        case .openRecent, .runProjectAction: return nil
+        case .newTerminalWith(let index): self = .newTerminalWith(Int(index))
+        case .switchProfile(let index): self = .switchProfile(Int(index))
+        case .openInProfile(let index): self = .openInProfile(Int(index))
+        case .moveToProfile(let index): self = .moveToProfile(Int(index))
+        }
     }
 }
 
@@ -63,10 +55,10 @@ extension MenuNode {
         switch record.kind {
         case .action:
             // An action item always carries its command; one that does not is not drawn.
-            guard let command = record.command else { self = .separator; return }
+            guard let command = record.command.flatMap(MenuCommand.init) else { self = .separator; return }
             self = .item(
                 MenuItem(
-                    MenuCommand(command), record.title, key: record.key.map(KeySpec.init), checked: record.checked,
+                    command, record.title, key: record.key.map(KeySpec.init), checked: record.checked,
                     enabled: record.enabled))
         case .separator: self = .separator
         case .services: self = .services

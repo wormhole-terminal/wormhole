@@ -48,8 +48,4 @@ final class WindowSnapshotTests: XCTestCase {
         wait(for: [expectation], timeout: 2)
         try each("hosts", size: CGSize(width: 940, height: 720)) { HostsView(model: model, sheetWindow: { nil }) }
     }
-
-    func testTrust() throws {
-        try each("trust", size: CGSize(width: 640, height: 480)) { TrustView(model: TrustViewModel(backend: SampleTrustBackend())) }
-    }
 }

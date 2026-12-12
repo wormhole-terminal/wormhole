@@ -1,12 +1,12 @@
 // A right panel tab's glyph playing once as its tab becomes the active one (`icon_motion/tab_glyph`): each icon does what
 // it is about, drawn from pieces of the icon itself laid over it. Git-compare's two commits fill in turn, the commit's dot
-// fills as its lines draw out, the gauge's needle sweeps up, the folder flashes full. Each
+// fills as its lines draw out, the gauge's needle sweeps up. Each
 // ends on the plain icon, which is also how it is drawn before its first run: the picture is the icon's pieces, whose rest
 // frame is the icon. Which one an icon plays is the icon's business, so a tab bar needn't know what a tab is.
 
 import SwiftUI
 
-/// The tab icons that play something: compare, commit, gauge and folder. Another icon is drawn plainly.
+/// The tab icons that play something: compare, commit and gauge. Another icon is drawn plainly.
 public struct TabGlyph: View {
     let icon: Lucide
     let size: CGFloat
@@ -30,7 +30,6 @@ public struct TabGlyph: View {
         case .gitCompare: compare
         case .commit: commit
         case .gauge: gauge
-        case .folder: folder
         default: LucideView(icon: icon, size: size)
         }
     }
@@ -89,16 +88,6 @@ public struct TabGlyph: View {
                 CubicKeyframe(0.06 * 135, duration: 0.7 * total, startVelocity: 2.5 * 143.1 / (0.7 * total))
                 CubicKeyframe(0, duration: 0.3 * total)
             }
-        }
-    }
-
-    /// The folder flashes full at 30 % and drains (420 ms).
-    private var folder: some View {
-        let total = 0.42
-        return LucideView(icon: .folder, size: size).keyframeAnimator(initialValue: Beat(), trigger: run) { glyph, now in
-            glyph.background { LucidePart.Piece.folderBody.opacity(now.first) }
-        } keyframes: { _ in
-            KeyframeTrack(\.first) { LinearKeyframe(1, duration: 0.3 * total); LinearKeyframe(0, duration: 0.7 * total) }
         }
     }
 }

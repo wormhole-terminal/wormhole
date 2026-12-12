@@ -33,8 +33,6 @@ public final class WindowHub {
     public var agentsTip = AgentsTip.off
     /// A click on the chip that says an update is ready: the app restarts into it (asking first when that ends something).
     public var onRestartToUpdate: (() -> Void)?
-    /// The Project tab's "View all N…": the app opens the window of the project's commands.
-    public var onShowProjectCommands: (() -> Void)?
     /// Whether Open in and Reveal start other apps: a test instance only says it did (as the GPUI app's does), so a check
     /// never opens the person's editor or Finder.
     public var launchesApps = true

@@ -33,21 +33,13 @@ public final class RustSettingsHost: SettingsHost {
         /// Switches one capability of an approval on or off (the ticks of its row): the hook server ends the streams that
         /// were started under it when one is taken away.
         public var setApprovalCapability: @MainActor (_ number: UInt64, _ stored: Bool, _ capability: AccessCapability, _ on: Bool) -> Void = { _, _, _, _ in }
-        /// The project service the Project tab uses, so trust given in Settings is what the tab shows; nil: no Project folders page.
-        public var projects: @MainActor () -> ProjectService? = { nil }
         /// Asked before a Probe that needs it is approved (Touch ID, or the password); nil: no Extensions page.
         public var owner: @MainActor () -> (any OwnerAuthenticator)? = { nil }
-        /// Whether the owner can be asked at all: `Authenticating.canAuthenticate`.
-        public var ownerAvailable: @MainActor @Sendable () -> Bool = { true }
-        /// The folders of the open terminals, whose projects the Project folders page offers.
-        public var projectFolders: @MainActor () -> [String] = { [] }
         /// A profile was made: Wormhole goes into it, as the GPUI app's Create does (`switch_to`).
         public var profileCreated: @MainActor (String) -> Void = { _ in }
         /// A profile is about to be deleted: Wormhole leaves it when it is in it and its windows end with their terminals, so
         /// its folder and databases are under nothing open when core removes them.
         public var willDeleteProfile: @MainActor (String) -> Void = { _ in }
-        /// A new terminal in a project's folder.
-        public var openTerminal: @MainActor (String) -> Void = { _ in }
         public init() {}
     }
 
@@ -60,11 +52,6 @@ public final class RustSettingsHost: SettingsHost {
     public var importHome: String?
     var records: PanelRecords
     public let probes: (any ProbesBackend)?
-    /// Read on first use: the settings model is made before the first window, and the service is the window's.
-    @ObservationIgnored public private(set) lazy var projects: (any ProjectsBackend)? = platform.projects().map {
-        RustProjectsBackend(
-            service: $0, folders: platform.projectFolders, terminal: platform.openTerminal, ownerAvailable: platform.ownerAvailable)
-    }
     /// Why the last hook install or removal failed (core's sentence); nil after one that worked.
     public internal(set) var failure: String?
     /// The tips closed with "Don't show again", read when the window opens and after Reset tips.

@@ -1,4 +1,4 @@
-// The font code is drawn in (the diff, the viewer, a trust notice's commands): the person's code font from Settings →
+// The font code is drawn in (the diff, the viewer): the person's code font from Settings →
 // Fonts, or the system's monospace where none is set. The window puts it in the environment; a view asks it for a size.
 
 import AppKit
@@ -9,7 +9,7 @@ public struct CodeFont: Equatable, Sendable {
     public var family: String?
     public var size: CGFloat
     /// Settings → Fonts' Ligatures (`font_ligatures`), for the code text GPUI draws with `code_font_features`
-    /// (`fonts.rs:219`): a project's commands, the project commands window and a git problem's text (`lineFont`). The diff
+    /// (`fonts.rs:219`): a git problem's text (`lineFont`). The diff
     /// and the viewer are shaped with the font's own features in both apps (`font`).
     public var ligatures: Bool
     /// Moves when font files were registered or dropped, so what draws with the family looks it up again.
@@ -28,7 +28,7 @@ public struct CodeFont: Equatable, Sendable {
         return Font(face)
     }
 
-    /// The font of a line of code set among the interface's words (a command a project would run, git's own message):
+    /// The font of a line of code set among the interface's words (git's own message):
     /// `font`, with `=>` and the like left apart while Ligatures is off.
     public func lineFont(_ size: CGFloat? = nil) -> Font {
         guard !ligatures else { return font(size) }

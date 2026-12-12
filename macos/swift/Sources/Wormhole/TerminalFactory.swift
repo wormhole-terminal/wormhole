@@ -12,8 +12,6 @@ final class TerminalFactory {
     private let options: Options
     private var configuration: RendererConfiguration?
     var onExit: (TerminalID, Int32?) -> Void = { _, _ in }
-    /// A key the window takes before its terminals hear it (`MetalTerminalView.claimKey`); set once the window exists.
-    var claimKey: (String, NSEvent.ModifierFlags) -> Bool = { _, _ in false }
     /// The window's jump to the previous or next prompt (`MetalTerminalView.onPrompt`); set once the window exists.
     var jumpPrompt: (PromptDirection) -> Void = { _ in }
     /// The fonts and colours a new terminal starts with (Settings and the theme); set once the window exists.
@@ -54,7 +52,6 @@ final class TerminalFactory {
                 WindowOps.attach(view, raises: !options.background)
             #endif
             view.onExit = { [weak self] in self?.onExit(id, $0) }
-            view.claimKey = { [weak self] in self?.claimKey($0, $1) ?? false }
             view.onPrompt = { [weak self] in self?.jumpPrompt($0) }
             return view
         } catch {

@@ -1,5 +1,5 @@
-// What the palette lists beyond the keymap, and what ⌘↩ and the shell rows do: the terminals of every window, the front
-// terminal's trusted project, a new terminal with another shell, a new window where a result is.
+// What the palette lists beyond the keymap, and what ⌘↩ and the shell rows do: the terminals of every window, a new
+// terminal with another shell, a new window where a result is.
 
 import AppKit
 import PaletteModel
@@ -57,15 +57,5 @@ extension AppController {
             }
         default: break
         }
-    }
-}
-
-extension PaletteProject {
-    /// The project of the terminal in front, once it is trusted with Actions on (the core leaves the actions out otherwise).
-    init?(_ state: ProjectState?) {
-        guard let state, !state.actions.isEmpty else { return nil }
-        self.init(
-            name: "\(state.name)/.wormhole",
-            actions: state.actions.map { PaletteProject.Action(id: $0.id, title: $0.title, detail: $0.detail, key: $0.key) })
     }
 }

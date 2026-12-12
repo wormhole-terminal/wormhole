@@ -13,10 +13,6 @@ public struct MenuState: Equatable, Sendable {
     /// The sidebar's numbered terminals (⌘1–9) by name, and which one is selected.
     public var terminals: [String] = []
     public var currentTerminal: Int?
-    /// Recent folders' names, most recent first.
-    public var recent: [String] = []
-    /// The front terminal's project actions: (id, title).
-    public var projectActions: [ProjectAction] = []
     /// The shells New Terminal With offers, by name.
     public var shells: [String] = []
     /// The profiles' names, which one Wormhole is in, and which one the window in front is in.
@@ -33,13 +29,6 @@ public struct MenuState: Equatable, Sendable {
     /// Persistent terminals are on: the items about terminals that outlive the app are there.
     public var persistent = false
 
-    public struct ProjectAction: Equatable, Sendable {
-        public var id: String
-        public var title: String
-        /// The action's own key (`actions.json` `key`), which runs it from the window in front.
-        public var key: KeySpec?
-        public init(id: String, title: String, key: KeySpec? = nil) { (self.id, self.title, self.key) = (id, title, key) }
-    }
 
     public init() {}
 

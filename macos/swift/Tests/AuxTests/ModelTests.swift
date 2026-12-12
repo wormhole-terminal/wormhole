@@ -38,7 +38,7 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(info.aboutPanelOptions["Copyright"] as? String, "Copyright \u{A9} 2026")
     }
 
-    // MARK: updates, hosts, trust
+    // MARK: updates, hosts
 
     func testAnUpdateWalksFromAvailableToInstalledAndRestarts() async {
         let backend = SampleUpdateBackend()
@@ -100,19 +100,5 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(backend.ended, ["h-21c9"])
         XCTAssertEqual(backend.forgotten, ["h-e5d0"])
         XCTAssertEqual(model.report?.cards.count, 2)
-    }
-
-    func testTrustApprovesOnlyWhatIsNotTrustedAndReloads() async {
-        let backend = SampleTrustBackend()
-        let model = TrustViewModel(backend: backend)
-        XCTAssertTrue(model.review.canApprove)
-        XCTAssertEqual(model.approveLabel, "Trust with Touch ID")
-        model.approve()
-        try? await Task.sleep(for: .milliseconds(100))
-        XCTAssertEqual(backend.approvals, 1)
-        XCTAssertEqual(model.review.status, .trusted)
-        XCTAssertFalse(model.review.canApprove)
-        let gone = TrustReview(name: "x", directory: ".wormhole", status: .untrusted, lines: [], problem: "This project is no longer open in a terminal.")
-        XCTAssertFalse(gone.canApprove)
     }
 }

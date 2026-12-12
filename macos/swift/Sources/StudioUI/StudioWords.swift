@@ -141,8 +141,6 @@ enum StudioWords {
     static var showAbout: String { text("studio-gallery-show-about", "Show About Wormhole") }
 
     // The theme menu, the title row's marks and the update sheet.
-    static var menuThisProject: String { text("studio-menu-this-project", "This Project") }
-    static var menuProjectTheme: String { text("studio-menu-project-theme", "The project’s theme") }
     static var menuNew: String { text("studio-menu-new", "New Theme…") }
     static var menuNewFrom: String { text("studio-menu-new-from", "New Theme From") }
     static var menuAddDark: String { text("studio-menu-add-dark", "Add Dark Appearance") }
@@ -152,7 +150,6 @@ enum StudioWords {
     static func updateFrom(_ from: String) -> String { text("studio-update-from", ["from": .text(from)], "Update from \(from)…") }
     static func updateCurrent(_ from: String) -> String { text("studio-menu-update-current", ["from": .text(from)], "Up to date with \(from)") }
     static func updateMissing(_ from: String) -> String { text("studio-menu-update-missing", ["from": .text(from)], "\(from) is unavailable") }
-    static var useInProject: String { text("studio-use-in-project", "Use in this project…") }
     static var useWithMatchSystem: String { text("studio-use-with-match-system", "Use with Match system") }
     static var newerChip: String { text("studio-newer-chip", "Made with a newer Wormhole") }
     static var newerDuplicate: String { text("studio-newer-duplicate", "Duplicate") }

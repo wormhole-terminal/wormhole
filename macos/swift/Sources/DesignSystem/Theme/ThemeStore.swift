@@ -30,7 +30,7 @@ public final class ThemeStore {
     /// The Animate icons setting, for every window's icons (`\.iconAnimations`, set by Settings).
     public var iconAnimations = true
     /// The code font from Settings → Fonts, for the windows that show code or program text without a workspace around them
-    /// (the licenses, the project commands): `.themed()` puts it in the environment.
+    /// (the licenses): `.themed()` puts it in the environment.
     public var codeFont = CodeFont()
     /// The Borders setting: the lines of `border`, `card.edge` and `settings.divider` are drawn (`ui.line`); Increase
     /// Contrast keeps them whatever it says, as in the GPUI app.
@@ -61,9 +61,6 @@ public final class ThemeStore {
 
     /// Where the person's picks are written (the settings, core's rule); `nil` holds them here only.
     @ObservationIgnored public var picks: (any ThemePicking)?
-    /// The text of a trusted project's `theme.json` that is in effect for the terminal in front: it is the theme shown
-    /// in place of the picks (the person's colour choices still go over it), as the GPUI app's `project_theme`.
-    public var projectTheme: String? { didSet { if projectTheme != oldValue { refresh() } } }
     @ObservationIgnored var filesStamp: String?
     @ObservationIgnored private let look: SystemLook?
 

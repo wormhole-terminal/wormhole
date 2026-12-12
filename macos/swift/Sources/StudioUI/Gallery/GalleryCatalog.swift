@@ -11,7 +11,6 @@ enum GalleryCatalog {
         Specimen("icontabs", "Icon tabs", "the right panel's tabs, the active one with its count", area: .panel, column: .right),
         Specimen("changes", "Changes", "section bands, files, counts", area: .panel, column: .right),
         Specimen("history", "History", "commits, refs, the open one", area: .panel, column: .right),
-        Specimen("project", "Project", "the trust callout, two-line rows, the folder's colour", area: .panel, column: .right),
         Specimen("files", "Files", "the tree's folder and file rows, the path button", area: .panel, column: .right),
         Specimen("diff", "Diff", "header, hunk, context, removed, added, filler", area: .panel, column: .right),
         Specimen("chrome", "Chrome", "icon buttons, badges, status glyphs, rows, a hit area", area: .chrome, column: .left),

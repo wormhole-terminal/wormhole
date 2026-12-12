@@ -65,11 +65,6 @@ public struct SymbolMotionView: View, @preconcurrency Animatable {
         case .lines: lines
         case .around: part(symbol, SymbolClip(keeps: [.wedge(SymbolGeometry.clockCentre, start: -90, sweep: 360 * Self.easeOut.value(at: progress))]))
         case .needle: needle
-        case .flash:
-            ZStack {
-                part(symbol)
-                part(other).opacity(progress < 0.3 ? progress / 0.3 : 1 - (progress - 0.3) / 0.7)
-            }
         case .strip(let edge): part(symbol).symbolFill(strip(edge))
         case .wipe(let edge):
             ZStack {

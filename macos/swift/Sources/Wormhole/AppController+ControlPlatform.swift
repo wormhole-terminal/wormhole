@@ -75,18 +75,15 @@ extension AppController {
             // A row of the menu bar extra or the Dock's menu, run as choosing it would (a test instance makes none).
             let words = argument.split(separator: " ", maxSplits: 1).map(String.init)
             let rest = words.count > 1 ? words[1] : ""
-            let parts = rest.split(separator: " ", maxSplits: 1).map(String.init)
             let command: AmbientCommand? =
                 switch words.first ?? "" {
                 case "new-terminal": .newTerminal
                 case "new-window": .newWindow
                 case "open-tab": Int64(rest).map { .openTab($0) }
                 case "jump-to-waiting": .jumpToWaiting
-                case "open-project": rest.isEmpty ? nil : .openProject(path: rest)
-                case "run-action": parts.count == 2 ? .runAction(root: parts[0], id: parts[1]) : nil
                 default: nil
                 }
-            guard let command else { reply("error: ambient-run new-terminal|new-window|open-tab <id>|jump-to-waiting|open-project <path>|run-action <root> <id>"); return true }
+            guard let command else { reply("error: ambient-run new-terminal|new-window|open-tab <id>|jump-to-waiting"); return true }
             run(ambient: command)
             reply("ambient-run \(argument)")
         case "type-reply":

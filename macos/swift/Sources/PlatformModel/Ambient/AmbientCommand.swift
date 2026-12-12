@@ -10,8 +10,6 @@ public enum AmbientCommand: Hashable, Sendable {
     case openFolder
     /// Bring the tab forward, in whichever window it is.
     case openTab(Int64)
-    case runAction(root: String, id: String)
-    case openProject(path: String)
     case jumpToWaiting
     case openSettings
     case checkForUpdates

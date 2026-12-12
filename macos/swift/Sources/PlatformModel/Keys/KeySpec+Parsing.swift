@@ -1,5 +1,5 @@
 // Reading a key spec back: the glyph notation menus show, and the text grammar of config (`cmd-shift-r`,
-// `cmd--`, `ctrl+alt+t`), which the hotkey setting and project action keys are stored in (`keyspec.rs`).
+// `cmd--`, `ctrl+alt+t`), which the hotkey setting is stored in (`keyspec.rs`).
 
 import Foundation
 

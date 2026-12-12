@@ -10,7 +10,6 @@ enum ActionIcon {
         case "openFolder": "folder.badge.plus"
         case "showChanges": "plusminus"
         case "showHistory": "clock.arrow.circlepath"
-        case "showProject": "folder"
         case "showUsage": "gauge"
         case "showFiles": "list.bullet.indent"
         case "toggleSidebar": "sidebar.left"

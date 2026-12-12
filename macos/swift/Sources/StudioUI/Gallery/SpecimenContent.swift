@@ -25,8 +25,6 @@ enum SpecimenContent {
         case "diff":
             ChangesSpecimen(opensFirst: true)
                 .frame(height: 520).clipped().allowsHitTesting(false)
-        case "project":
-            ProjectSpecimen().frame(height: 560).clipped().allowsHitTesting(false)
         case "files":
             FilesSpecimen().frame(height: 360).clipped().allowsHitTesting(false)
         case "statusbar", "icontabs": extras(id).frame(maxWidth: .infinity, alignment: .leading)

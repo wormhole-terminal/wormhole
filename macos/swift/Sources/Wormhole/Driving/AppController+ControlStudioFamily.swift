@@ -3,8 +3,8 @@
 // reaches): `studio-select <token>`, `studio-set <value>`, `studio-type <text>`, `studio-save [name]`, `studio-filter
 // <all|yours|base|low> [text]`, `studio-area <area>`, `studio-rename <name>`, `studio-undo`, `studio-redo`, `studio-revert`,
 // `studio-appearance light|dark`, `studio-add-appearance [light|dark]`, `studio-chip [token]`, `studio-update-from
-// [apply|cancel]`, `studio-versions [select <n>|restore [<n>]|close]`, `studio-use`, `studio-menu [save|duplicate|json|project]`,
-// `studio-theme-menu`, `studio-open own:<stem>|builtin:<name>|from:<name>|new|project`, and the window's `studio-resize <w> <h>`,
+// [apply|cancel]`, `studio-versions [select <n>|restore [<n>]|close]`, `studio-use`, `studio-menu [save|duplicate|json]`,
+// `studio-theme-menu`, `studio-open own:<stem>|builtin:<name>|from:<name>|new`, and the window's `studio-resize <w> <h>`,
 // `studio-scroll <y>` (the gallery scrolled to y points from its top, as GPUI's), `studio-shot <name>` and `studio-frames <n>
 // [tick|scroll]`. `state` ends with the Studio's own line (`studioStateLine`). `studio-do` and `studio-out` stay as they are.
 //
@@ -136,9 +136,7 @@ extension AppController {
                 }
             case ("studio-use", _): await session.use()
             case ("studio-menu", "duplicate"): session.duplicate()
-            case ("studio-menu", "project"): session.useInProject()
             case ("studio-open", "new"): await session.openNew()
-            case ("studio-open", "project"): await session.openProject()
             case ("studio-open", let target?): await studioOpen(target, session)
             default: break
             }

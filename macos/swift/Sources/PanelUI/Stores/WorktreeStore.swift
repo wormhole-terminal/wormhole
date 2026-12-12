@@ -1,6 +1,6 @@
 // A worktree per terminal, as the panel hosts it: the sheet that asks for a branch before making one, and the alerts that say
 // why one cannot be made, was not made or was not removed. Removing is the close question's (`AppController+WorktreeClose`).
-// Writes only on the person's action, and the backend refuses in a project that isn't trusted.
+// Writes only on the person's action.
 
 import Foundation
 import Observation
@@ -19,7 +19,7 @@ public final class WorktreeStore {
     /// The sheet came up or went away: the window tells the control line, which answers a second `--worktree` request Failed
     /// while one is up.
     @ObservationIgnored public var sheetChanged: (Bool) -> Void = { _ in }
-    /// What `--command` asked to run in the terminal that opens, after the project's setup.
+    /// What `--command` asked to run in the terminal that opens.
     @ObservationIgnored private var askedCommand: String?
     /// The repository a command-line request named, for as long as its sheet is up; else the terminal's folder.
     @ObservationIgnored private var askedFolder: String?
@@ -65,7 +65,7 @@ public final class WorktreeStore {
 
     /// The sheet's footnote under the branch field: the folder it would make, or why it can't.
     public var footnote: String? {
-        // A refusal at Create (trust revoked while the sheet was up) is said here, the sheet staying up.
+        // A refusal at Create is said here, the sheet staying up.
         if let error { return error }
         return switch plan {
         case let .ready(_, folder): panelText("worktree-folder", ["folder": .text(shown(folder))], "Folder: \(shown(folder))")
@@ -88,7 +88,7 @@ public final class WorktreeStore {
     }
 
     /// The sheet, empty or with `branch` filled in, for the terminal's folder or for `repo` (`wh new-terminal
-    /// --worktree <branch>` names the folder it was run for). The backend may refuse (an untrusted project): that is said, not asked.
+    /// --worktree <branch>` names the folder it was run for). The backend may refuse: that is said, not asked.
     public func ask(branch preset: String = "", in repo: String? = nil, command: String? = nil) {
         guard let target = repo ?? folder else { return }
         // A sheet already up is not reset by a second request (the control line answered that one Failed).
@@ -131,7 +131,7 @@ public final class WorktreeStore {
         busy = true
         let (typed, command) = (branch, askedCommand)
         Task {
-            // Trust may have been revoked while the sheet was up: asked again, and a refusal keeps the sheet up with its reason.
+            // Asked again as the sheet may have been up a while: a refusal keeps the sheet up with its reason.
             if let why = await backend.problem(making: folder) {
                 busy = false
                 return error = why

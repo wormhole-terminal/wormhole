@@ -67,9 +67,8 @@ public protocol SettingsHost: AnyObject {
     func removeProfile(_ id: String) -> String?
     /// The Settings window was opened: what a page reads from the disk is read again.
     func windowOpened()
-    /// The Probes and the projects behind the Extensions and Project folders pages; nil where there are none (the mock).
+    /// The Probes behind the Extensions page; nil where there are none (the mock).
     var probes: (any ProbesBackend)? { get }
-    var projects: (any ProjectsBackend)? { get }
     /// Installs, updates or removes the Wormhole skill of the agent `id` (a row's button).
     func perform(skill id: String, install: Bool)
     /// The Feature flags page: a switch per flag, flipped, and the unlisted key that unlocks them in a release.
@@ -137,7 +136,6 @@ extension SettingsHost {
     public func makeProfile(name: String, copyOf: String?) -> String? { Self.noProfiles }
     public func windowOpened() {}
     public var probes: (any ProbesBackend)? { nil }
-    public var projects: (any ProjectsBackend)? { nil }
     public func perform(skill id: String, install: Bool) {}
     public func flags() -> [FlagRecord] { [] }
     public func setFlag(_ key: String, on: Bool) {}

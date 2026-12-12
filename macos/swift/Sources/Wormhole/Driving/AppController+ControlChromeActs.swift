@@ -13,8 +13,6 @@
 //   `review`                         what pasting the review would paste (`Review.message`), or `review: none`
 //   `title-words` / `exited-words`   what the title row says after the name, what the exited bar says ("fish exited"), or none
 //   `overlay`                        the palette or the shortcut sheet up over the window: `overlay <palette|shortcuts|none>`
-//   `trust-state`                    what the open project commands window shows (`trust` opens it), or none
-//   `project-layout`                 the Project tab's Open terminals
 //   `profile-chip [switch <n>]`      the profiles the chip is given (`HubActions.profiles`, what it draws: none while there is
 //                                    one): `profile-chip choices=<n>` then `choice <id> "<name>" [current] [here]`; `switch <n>` is
 //                                    its menu's n-th profile chosen (`ProfileActions.switchTo`, what the menu's row calls)
@@ -71,17 +69,6 @@ extension AppController {
         case "title-words": reply("title-words " + (hub.titleWords(look: look).map(Readout.quote) ?? "none"))
         case "exited-words": reply("exited-words " + (hub.exitedWords.map(Readout.quote) ?? "none"))
         case "overlay": reply("overlay \(hub.overlayName)")
-        case "trust-state":
-            // What the open project commands window draws (its model's review, which follows the project's changes):
-            // `trust-state <status> "<name>" summary="…" [problem="…"] lines="<n>"`, or `trust-state none` while it is closed.
-            guard let review = TrustWindow.shown?.review else { reply("trust-state none"); return true }
-            var pairs = [("summary", review.summary), ("lines", String(review.lines.count))]
-            if let problem = review.problem { pairs.append(("problem", problem)) }
-            reply(Readout.line("trust-state", ["\(review.status)"], quoted: [review.name], pairs: pairs))
-        case "project-layout":
-            // The Project tab's Open terminals (`ProjectStore.openLayout`).
-            hub.panel.project.openLayout()
-            reply("project-layout")
         default: return false
         }
         return true

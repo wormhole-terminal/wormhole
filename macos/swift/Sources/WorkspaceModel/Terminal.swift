@@ -54,7 +54,7 @@ public struct TerminalSummary: Sendable, Equatable, Identifiable {
     /// The serial of its latest notification in its own words (0: none): a new one is news for the notifications even
     /// when nothing else of it moved.
     public var noticeSerial: UInt64 = 0
-    /// The name the person (or a project's layout) gave it, which the program's name never changes; nil when it has none.
+    /// The name the person gave it, which the program's name never changes; nil when it has none.
     public var customName: String?
     /// The program in front of the shell, as the core spells it, while one is (nil in the sample).
     public var runningCommand: String?
@@ -107,7 +107,7 @@ public struct TerminalSummary: Sendable, Equatable, Identifiable {
 }
 
 extension TerminalSummary {
-    /// The folder the panel's tabs read (the Files tab, the git tabs, the project): the core's full path where the summary
+    /// The folder the panel's tabs read (the Files tab, the git tabs): the core's full path where the summary
     /// has it, else the drawn folder with its `~` written out (the sample's and the rows').
     public var readPath: String? {
         path ?? folder.map { $0 == "~" || $0.hasPrefix("~/") ? HomeFolder.path + $0.dropFirst(1) : $0 }

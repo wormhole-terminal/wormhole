@@ -88,8 +88,8 @@ enum MenuStateMaker {
             if preset.current { menu.checked.insert(id) }
             if !preset.enabled { menu.disabled.insert(id) }
         }
-        // A tab's action only while the tab is offered: Show Usage is hidden without an agent, Show Project is greyed without a
-        // folder, and a tab whose feature is off is not in the menu at all.
+        // A tab's action only while the tab is offered: Show Usage is hidden without an agent, and a tab whose feature is off is
+        // not in the menu at all.
         if let offered = facts.offeredTabs {
             for tab in PanelTab.allCases where !offered.contains(tab) {
                 let featureOff = state.layout?.tabs.first { $0.tab == tab }.map { !$0.enabled } ?? false
@@ -117,7 +117,6 @@ enum MenuStateMaker {
         case .changes: "showChanges"
         case .history: "showHistory"
         case .usage: "showUsage"
-        case .project: "showProject"
         case .files: "showFiles"
         }
     }

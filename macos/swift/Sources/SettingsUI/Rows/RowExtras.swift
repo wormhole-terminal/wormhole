@@ -22,17 +22,12 @@ enum RowExtras {
     @MainActor static func below(_ entry: SettingsSchema.Entry, _ model: SettingsModel) -> AnyView? {
         switch entry.id {
         case "opacity": AnyView(OpaqueNote())
-        case "blur": AnyView(BlurWarning(model: model, entry: entry))
+        case "blur": AnyView(BlurWarning(model: model))
         case "liquid-glass": AnyView(GlassNote(model: model))
-        case "primary-color": AnyView(PrimarySwatches(model: model, entry: entry))
+        case "primary-color": AnyView(PrimarySwatches(model: model))
         case "branch-color": AnyView(BranchSwatches(model: model, entry: entry))
         default: nil
         }
-    }
-
-    /// The project's folder sets this row: its swatches and buttons are held back (`project_sets`).
-    @MainActor static func projectSets(_ entry: SettingsSchema.Entry, _ model: SettingsModel) -> Bool {
-        model.host.panelRecords().project?.entries.contains(entry.id) ?? false
     }
 }
 
@@ -57,7 +52,6 @@ private struct OpaqueNote: View {
 /// Below 95 % without the blur the desktop shows sharp behind the text: a warning with the button that turns blur on.
 private struct BlurWarning: View {
     let model: SettingsModel
-    let entry: SettingsSchema.Entry
 
     var body: some View {
         if model.host.blurIsUnsafe(opacity: model.value("opacity").number ?? 1, blur: model.value("blur").bool ?? true) {
@@ -65,10 +59,8 @@ private struct BlurWarning: View {
                 kind: .warning,
                 text: Words.text("settings-appearance-blur-off-warning", fallback: "Without blur the desktop shows sharp behind the text: below 95 % opacity it may not read.")
             ) {
-                if !RowExtras.projectSets(entry, model) {
-                    ActionButton(title: Words.text("settings-appearance-turn-on-blur", fallback: "Turn on blur"), symbol: nil) {
-                        model.set("blur", .bool(true))
-                    }
+                ActionButton(title: Words.text("settings-appearance-turn-on-blur", fallback: "Turn on blur"), symbol: nil) {
+                    model.set("blur", .bool(true))
                 }
             }
             .padding(.vertical, Space._1)
@@ -111,11 +103,10 @@ extension RGBA {
 /// Primary colour, theme's own switched off: the theme's ANSI colours to pick from (the system's well is the control's).
 private struct PrimarySwatches: View {
     let model: SettingsModel
-    let entry: SettingsSchema.Entry
 
     var body: some View {
         let usesTheme = model.value("theme_primary").bool ?? true
-        if !usesTheme, !RowExtras.projectSets(entry, model) {
+        if !usesTheme {
             let raw = (model.value("primary_color").string ?? "").trimmingCharacters(in: .whitespaces).lowercased()
             let chosen = Color(hex: raw) == nil ? nil : raw
             let themePrimary = ThemeStore.shared.theme.tokens().rgba(named: "primary")?.hexOpaque
@@ -135,7 +126,7 @@ private struct BranchSwatches: View {
     let entry: SettingsSchema.Entry
 
     var body: some View {
-        if model.value("branch_color").string == "custom", !RowExtras.projectSets(entry, model) {
+        if model.value("branch_color").string == "custom" {
             let text = (model.value("branch_color_custom").string ?? "").trimmingCharacters(in: .whitespaces).lowercased()
             let chosen = Color(hex: text) == nil ? nil : text
             SwatchRow(colors: offeredSwatches(ansi: [5, 1, 3, 2, 6, 4], skip: nil, chosen: chosen), chosen: chosen, pick: pick) {

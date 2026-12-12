@@ -107,8 +107,6 @@ extension AppController {
                 settingsController = nil
                 if settingsOpen { showSettings() }
                 menus?.windowsChanged()
-                // The project of the terminal in front goes over the new profile's settings, by that profile's trust.
-                projectSettings?.follow()
             } catch {
                 devctl?.append("switch-profile \(id) failed: \(error)") // text: a line for a test driver
                 FileHandle.standardError.write(Data("profile: cannot switch to \(id) (\(error))\n".utf8)) // text: a line on stderr for whoever launched the app
@@ -140,7 +138,6 @@ extension AppController {
             followParkedAccess()
             if lastFront == nil || !sessions.contains(where: { $0 === lastFront }) { lastFront = shown.last }
             menus?.windowsChanged()
-            projectSettings?.follow()
         #endif
     }
 
@@ -171,10 +168,9 @@ extension AppController {
             }
             session.windows = target
             (session.hub.store.source as? RustWorkspaceBackend)?.followProfile(id)
-            // What the window reads of its profile follows: the trust its project actions run under and the usage meters
-            // (agent access is judged by the window's own profile in the core, which `rehome` told). The panel's
-            // backends were made for the profile it left.
-            (session.panelBackends.project as? RustProjectBackend)?.service.followProfile(profile: id)
+            // What the window reads of its profile follows: the usage meters and the Files tab's pins (agent access is judged
+            // by the window's own profile in the core, which `rehome` told). The panel's backends were made for the profile it
+            // left.
             (session.panelBackends.usage as? RustUsageBackend)?.follow(profile: id)
             (session.panelBackends.files as? RustFilesBackend)?.followProfile(id)
             // The worktrees a window makes, and their ports, are remembered in its own profile's database.
@@ -189,8 +185,6 @@ extension AppController {
             // Its settings, theme and fonts are the ones of the profile it is in now.
             dressForProfile(session)
             menus?.windowsChanged()
-            // Its project no longer goes over the settings of the profile it left, or goes over the ones it came into.
-            projectSettings?.follow()
         #endif
     }
 

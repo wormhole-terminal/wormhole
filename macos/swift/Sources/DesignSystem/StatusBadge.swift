@@ -1,4 +1,4 @@
-// A word on a quiet tint of its own colour (`style::status_badge`): a Probe's or a project's state. Increase Contrast,
+// A word on a quiet tint of its own colour (`style::status_badge`): a Probe's state. Increase Contrast,
 // where a faint fill is no edge, gives it an outline.
 
 import SwiftUI

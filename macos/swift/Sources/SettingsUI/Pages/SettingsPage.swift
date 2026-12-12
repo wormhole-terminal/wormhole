@@ -19,9 +19,7 @@ struct SettingsPage: View {
             if let scene = PreviewScene(section: section.id) { PreviewStrip(model: model, scene: scene) }
             ForEach(Array(section.groups.enumerated()), id: \.offset) { _, group in
                 let rows = group.entries.filter { $0.isShown(values: model.values) && $0.control.layout != .strip }
-                if let bare = rows.first(where: { $0.control.layout == .bare }) {
-                    EntryRowView(model: model, entry: bare, found: marks[bare.id])
-                } else if !rows.isEmpty {
+                if !rows.isEmpty {
                     SettingGroup(title: group.title, aside: group.aside, blurb: group.blurb) {
                         ForEach(rows) { EntryRowView(model: model, entry: $0, found: marks[$0.id]) }
                     }

@@ -34,9 +34,8 @@ public final class SettingsModel {
     public var fontPreview: FontPreview?
     /// A row to bring into view and mark for a moment, after a search result was chosen.
     public private(set) var revealed: String?
-    /// The Extensions and Project folders pages' state, made once the first time a page asks (nil where the host has none).
+    /// The Extensions page's state, made once the first time the page asks (nil where the host has none).
     @ObservationIgnored public private(set) lazy var probesModel = host.probes.map { ProbesModel(backend: $0) }
-    @ObservationIgnored public private(set) lazy var projectsModel = host.projects.map { ProjectsModel(backend: $0) }
     @ObservationIgnored private var observation: SettingsObservation?
     @ObservationIgnored private let searcher: any SettingsSearching
     /// Core's rules for a recorded shortcut; `nil` leaves the recorder to its own plain rule.
@@ -50,8 +49,6 @@ public final class SettingsModel {
     /// What macOS allows for notifications and what the last test came to; the app keeps it and `refreshNotify` reads it again.
     public var notifyStatus = NotifyStatus()
     @ObservationIgnored public var refreshNotify: (() -> Void)?
-    /// A trusted project's theme is in effect (the terminal in front is in it): the Appearance cards say whose it is.
-    public var projectTheme: ProjectThemeMark?
     /// Zen mode is on: the windows show less than these settings say, and a page with a row it overrides says so.
     public var zenOn = false
     /// The Settings window is on screen (true where there is no window: a test, a specimen). The window is kept when it

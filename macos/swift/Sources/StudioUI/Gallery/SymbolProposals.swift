@@ -37,9 +37,6 @@ enum SymbolProposals {
             id: "tab-usage", meaning: "Usage, the plan's limits", source: .lucide(.gauge),
             symbol: "gauge.with.dots.needle.67percent", size: .title, motions: [.needle]),
         SymbolProposal(
-            id: "tab-project", meaning: "Project", source: .lucide(.folder), symbol: "folder", alternate: "folder.fill",
-            size: .title, motions: [.flash]),
-        SymbolProposal(
             id: "tab-files", meaning: "Files, the tree", source: .lucide(.folderTree), symbol: "list.bullet.indent",
             size: .title),
     ])

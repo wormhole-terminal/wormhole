@@ -52,21 +52,13 @@ public enum CommandCatalog {
     public static func commands(
         for state: WorkspaceState, actions: ActionList = ActionList(), settings: [PaletteSetting] = [],
         commits: [PaletteCommit] = [], profiles: [PaletteProfile] = [], terminals: [PaletteTerminal] = [],
-        project: PaletteProject? = nil, shells: [PaletteShell] = [], recentFolders: [String] = [], now: Date = Date()
+        shells: [PaletteShell] = [], now: Date = Date()
     ) -> [Command] {
         let listed = terminals.isEmpty ? state.all.enumerated().map { PaletteTerminal($1, number: $0 < 9 ? $0 + 1 : nil) } : terminals
-        // The Actions group in core's order: the table's, the project's, the shells', the profiles'.
-        return self.actions(actions, for: state) + (project?.actions.map(command) ?? []) + shells.map(command)
+        // The Actions group in core's order: the table's, the shells', the profiles'.
+        return self.actions(actions, for: state) + shells.map(command)
             + profileCommands(profiles) + settings.map(command) + commits.map(command) + self.terminals(listed, now: now)
-            + folders(of: listed, recent: recentFolders)
-    }
-
-    private static func command(_ action: PaletteProject.Action) -> Command {
-        var command = Command(
-            id: "project-\(action.id)", title: action.title, detail: action.detail, lead: .symbol("bolt"),
-            shortcut: action.key.flatMap { Shortcut(glyphs: $0) }, target: .projectAction(action.id))
-        command.detailIsCode = true
-        return command
+            + folders(of: listed)
     }
 
     /// A terminal with another shell: named like New terminal, found by what it runs too.
@@ -158,7 +150,7 @@ public enum CommandCatalog {
     }
 
     /// The folders terminals are in, with how many each holds. A folder that is a program, not a path, is not one.
-    private static func folders(of listed: [PaletteTerminal], recent: [String]) -> [Command] {
+    private static func folders(of listed: [PaletteTerminal]) -> [Command] {
         var order: [String] = []
         var counts: [String: Int] = [:]
         for item in listed {
@@ -166,17 +158,14 @@ public enum CommandCatalog {
             if counts[path] == nil { order.append(path) }
             counts[path, default: 0] += 1
         }
-        // The projects worked in lately that have no terminal now follow, with their parent only (core `gather`).
-        let idle = recent.map { ($0 as NSString).abbreviatingWithTildeInPath }.filter { counts[$0] == nil }
-        order += idle
         return order.map { path in
             let name = path.split(separator: "/").last.map(String.init) ?? path
             let parent = path.split(separator: "/").dropLast().joined(separator: "/")
-            let count = counts[path] ?? 0
+            let count = counts[path, default: 0]
             let origin = parent.isEmpty ? nil : (path.hasPrefix("/") ? "/" : "") + parent
             return Command(
                 id: "folder-\(path)", title: name,
-                detail: [origin, count == 0 ? nil : Words.text("palette-detail-terminals", ["count": .whole(count)], fallback: "\(count) terminal\(count == 1 ? "" : "s")")].compactMap { $0 }.joined(separator: " · "),
+                detail: [origin, Words.text("palette-detail-terminals", ["count": .whole(count)], fallback: "\(count) terminal\(count == 1 ? "" : "s")")].compactMap { $0 }.joined(separator: " · "),
                 group: .folders, lead: .symbol("folder"), target: .folder(path))
         }
     }

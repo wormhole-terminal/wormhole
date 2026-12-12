@@ -1,7 +1,7 @@
 // The control folder's sidebar and folder picker commands (`WORMHOLE_DEVCTL`), GPUI's `devctl/sidebar.rs` and
-// `folder_picker/devctl.rs`: `group-ask use|later`, `rename-edit <row>`, `folder-color [path] <name|#rrggbb|none>` and
+// `folder_picker/devctl.rs`: `group-ask use|later`, `rename-edit <row>` and
 // `folder-picker open|close|type|tab|right|left|accept-ghost|up|down|pageup|pagedown|enter|pick|forget|click|crumb|scroll|state`.
-// Each does what the key or button does: the sidebar's own request, the Project tab's backend, the picker driver's key.
+// Each does what the key or button does: the sidebar's own request, the picker driver's key.
 
 import AppKit
 import AuxModel
@@ -37,7 +37,6 @@ extension AppController {
             guard let n = Int(argument), all.indices.contains(n - 1) else { reply("error: no row \(argument)"); return true }
             hub.sidebarLink.ask(.rename(.terminal(all[n - 1].id)))
             reply("rename-edit \(n)")
-        case "folder-color": await folderColor(argument)
         case "folder-picker": await folderPicker(argument)
         default: return false
         }
@@ -74,26 +73,6 @@ extension AppController {
             case .cancel: return max(0, buttons.count - 1)
             }
         }
-    }
-
-    /// `folder-color [path] <name|#rrggbb|none>`: the folder (the active terminal's without a path; `~/` is home) coloured or not.
-    private func folderColor(_ argument: String) async {
-        let words = argument.split(separator: " ").map(String.init)
-        guard let name = words.last else { return reply("error: folder-color [path] <name|#rrggbb|none>") }
-        let path = words.count > 1 ? HomeFolder.expanding(words.dropLast().joined(separator: " ")) : hub.panel.project.target
-        guard let folder = path, folder.hasPrefix("/") else { return reply("error: expected an absolute path, got \(path ?? "none")") }
-        let backend = front.panelBackends.project
-        if name == "none" {
-            await backend.setFolderColor(nil, of: folder)
-        } else if let color = FolderColor(rawValue: name) {
-            await backend.setFolderColor(color, of: folder)
-        } else if name.hasPrefix("#"), name.count == 7, name.dropFirst().allSatisfy(\.isHexDigit) {
-            await backend.setFolderColor(hex: name, of: folder)
-        } else {
-            return reply("error: expected none, a #rrggbb colour or one of \(FolderColor.allCases.map(\.rawValue).joined(separator: ", ")), got \(name)")
-        }
-        hub.panel.project.reload()
-        reply("\(name == "none" ? "no colour" : name) \(folder)")
     }
 
     private func folderPicker(_ argument: String) async {

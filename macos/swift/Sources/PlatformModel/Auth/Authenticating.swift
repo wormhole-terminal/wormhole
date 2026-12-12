@@ -1,5 +1,5 @@
-// Owner authentication (Touch ID, an Apple Watch, the login password) before a project's `.wormhole/` folder is
-// trusted (`platform/auth.rs`). A protocol, so the window asks a stand-in in tests and test instances: a test
+// Owner authentication (Touch ID, an Apple Watch, the login password) before a Probe that asks for it is approved
+// (`platform/auth.rs`). A protocol, so the window asks a stand-in in tests and test instances: a test
 // must never raise the Touch ID prompt.
 
 import Foundation
@@ -23,10 +23,6 @@ public enum AuthError: Error, Equatable, Sendable, CustomStringConvertible {
 }
 
 public protocol Authenticating: Sendable {
-    /// Whether any owner authentication is possible.
-    func canAuthenticate() -> Bool
-    /// Whether Touch ID specifically is set up, to word the UI ("Approve with Touch ID" or "…with your password").
-    func biometricsAvailable() -> Bool
     /// Ask the person to authenticate; `reason` is what the system dialog shows after the app's name.
     func authenticate(reason: String) async throws
 }
@@ -35,21 +31,13 @@ public protocol Authenticating: Sendable {
 public struct ScriptedAuthenticator: Authenticating {
     public enum Answer: String, Sendable { case allow, deny, cancel }
     public var answer: Answer
-    /// What a Mac with Touch ID set up would say: it words the approve button.
-    public var biometrics: Bool
 
-    public init(answer: Answer, biometrics: Bool = false) { (self.answer, self.biometrics) = (answer, biometrics) }
+    public init(answer: Answer) { self.answer = answer }
 
-    /// From WORMHOLE_AUTH; a test instance without it cancels, so nothing ever prompts. WORMHOLE_AUTH_BIOMETRICS=on says
-    /// Touch ID is there (a wording only: the answer is still WORMHOLE_AUTH's).
+    /// From WORMHOLE_AUTH; a test instance without it cancels, so nothing ever prompts.
     public init(environment: [String: String] = ProcessInfo.processInfo.environment) {
-        self.init(
-            answer: environment["WORMHOLE_AUTH"].flatMap(Answer.init(rawValue:)) ?? .cancel,  // text: an environment variable name
-            biometrics: environment["WORMHOLE_AUTH_BIOMETRICS"] == "on")  // text: an environment variable name
+        self.init(answer: environment["WORMHOLE_AUTH"].flatMap(Answer.init(rawValue:)) ?? .cancel)  // text: an environment variable name
     }
-
-    public func canAuthenticate() -> Bool { true }
-    public func biometricsAvailable() -> Bool { biometrics }
 
     public func authenticate(reason: String) async throws {
         switch answer {

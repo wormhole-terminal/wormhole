@@ -22,16 +22,10 @@ final class StudioLauncher {
     /// The themes folder of the profile Wormhole is in, asked each time the Studio opens (a profile switch moves it): what the
     /// live theme reads its user themes from (`ThemeStore.themesDirectory`), else the data folder's own.
     private let themesFolder: @MainActor () -> URL
-    /// The project of the terminal in front (a trusted project's theme is the one in effect while one of its terminals is).
-    private let project: @MainActor () -> (any StudioProject)?
 
-    init(
-        dataDirectory: URL, themesFolder: (@MainActor () -> URL)? = nil,
-        project: @escaping @MainActor () -> (any StudioProject)? = { nil }, keyChanged: @escaping @MainActor () -> Void = {}
-    ) {
+    init(dataDirectory: URL, themesFolder: (@MainActor () -> URL)? = nil, keyChanged: @escaping @MainActor () -> Void = {}) {
         controller.onKeyChange = keyChanged
         self.themesFolder = themesFolder ?? { dataDirectory.appendingPathComponent("themes") }
-        self.project = project
     }
 
     var document: StudioDocument? { controller.document }
@@ -69,7 +63,7 @@ final class StudioLauncher {
             }
             let environment = StudioEnvironment(
                 resolver: FfiThemeResolver(), folder: FfiThemeFolder(folder: live), knowledge: GalleryKnowledge(uses: FfiTokenUses.all()),
-                files: FfiStudioFiles(folder: live), project: project(),
+                files: FfiStudioFiles(folder: live),
                 exportFolder: ExportFolder(
                     recall: { studioExportDir().map { URL(fileURLWithPath: $0) } },
                     remember: { studioRememberExportDir(dir: $0.path) }))
@@ -81,18 +75,6 @@ final class StudioLauncher {
             }
         #else
             FileHandle.standardError.write(Data("theme studio: needs the Rust library (macos/scripts/build-ffi.sh)\n".utf8))  // text: a log line
-        #endif
-    }
-}
-
-/// The Studio's project seam, or none where there is no core.
-@MainActor
-enum StudioProjects {
-    static func source(app: AppController) -> (any StudioProject)? {
-        #if WITH_UNIFFI
-            return StudioProjectSource(app: app)
-        #else
-            return nil
         #endif
     }
 }
