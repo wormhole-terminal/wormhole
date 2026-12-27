@@ -1,6 +1,6 @@
 // Appearance → Title row: the row as it will look, then its parts in the order they stand. The parts before the
 // flexible space are the left side and the ones after it the right side, so the space is drawn as the right side's
-// heading; the parts the row does not show are under both. A part is dragged to its place and the others make room
+// heading; the parts the row does not show are under both. A part is dragged by its grip to its place and the others make room
 // for it, in the list and in the preview (VoiceOver moves it by its actions); the list is stored when it is let go.
 // A hidden part, switched on, comes back at its default place.
 
@@ -41,7 +41,7 @@ struct PartsList: View {
             if !hidden.isEmpty {
                 heading(Words.text("title-row-hidden", fallback: "Hidden"))
                 ForEach(hidden, id: \.value) { part in
-                    PartRow(part: part, note: Self.note(part, model), isShown: false) { toggle(part, on: $0) }
+                    PartRow(part: part, note: Self.note(part, model), isShown: false, grip: reorder(part)) { toggle(part, on: $0) }
                 }
             }
         }
@@ -61,12 +61,11 @@ struct PartsList: View {
             heading(Words.text("title-row-right-side", fallback: "Right side"))
         } else {
             let held = drag?.part == part.value ? drag : nil
-            PartRow(part: part, note: Self.note(part, model), isShown: true, isHeld: held != nil) { toggle(part, on: $0) }
+            PartRow(part: part, note: Self.note(part, model), isShown: true, isHeld: held != nil, grip: reorder(part)) { toggle(part, on: $0) }
                 // The held row follows the pointer; the rows it passes have already moved it by whole rows.
                 .offset(y: held.map { $0.travel - CGFloat(index - $0.start) * SettingsMetric.partRow } ?? 0)
                 .animation(reduceMotion ? nil : Motion.selection, value: held == nil)
                 .zIndex(held == nil ? 0 : 1)
-                .gesture(reorder(part))
                 .accessibilityAction(named: Words.text("title-row-move-up", fallback: "Move up")) { move(part.value, by: -1) }
                 .accessibilityAction(named: Words.text("title-row-move-down", fallback: "Move down")) { move(part.value, by: 1) }
         }
@@ -140,11 +139,13 @@ struct PartsList: View {
 }
 
 /// One part: its grip while it can be moved, its name with what there is to say about it, and its switch.
-private struct PartRow: View {
+private struct PartRow<Grip: Gesture>: View {
     let part: ControlSpec.TitlePart
     let note: String?
     let isShown: Bool
     var isHeld = false
+    /// What moves the row, on its grip alone: the rest of the row is no handle.
+    let grip: Grip
     let toggle: (Bool) -> Void
     @State private var hovering = false
     @Environment(\.tokens) private var tokens
@@ -152,7 +153,11 @@ private struct PartRow: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: tokens.metrics.radius)
         HStack(spacing: Space._2) {
-            Image(Icon.grip).foregroundStyle(tokens.textFaint).opacity(isShown ? 1 : 0).accessibilityHidden(true)
+            Image(Icon.grip).foregroundStyle(hovering || isHeld ? tokens.textMuted : tokens.textFaint)
+                .frame(maxHeight: .infinity).contentShape(Rectangle())
+                .pointerStyle(isHeld ? .grabActive : .grabIdle)
+                .gesture(grip)
+                .opacity(isShown ? 1 : 0).allowsHitTesting(isShown).accessibilityHidden(true)
             Text(part.label).textRole(.body).foregroundStyle(isShown ? tokens.textPrimary : tokens.textMuted)
             if let note { Text(note).textRole(.caption).foregroundStyle(tokens.textFaint).lineLimit(1) }
             Spacer(minLength: Space._2)

@@ -4,25 +4,25 @@
 import CoreGraphics
 
 enum SettingsMetric {
-    /// The sidebar's ideal width (`nav.rs` `NAV_W`); the system lets it be dragged.
-    static let navWidth: CGFloat = 220
+    /// The sidebar's width, which stays.
+    static let navWidth: CGFloat = 248
     /// The page's column (`settings_window/mod.rs` `COLUMN_W`) and the intro's measure (`INTRO_W`).
-    static let columnWidth: CGFloat = 760
+    static let columnWidth: CGFloat = 720
     static let introWidth: CGFloat = 560
     /// Above a page's title: it stands level with the window's buttons.
     static let pageTop: CGFloat = 8
     /// A page's tile in the sidebar and the symbol in it, as System Settings draws them.
-    static let navTile: CGFloat = 20
-    static let navSymbol: CGFloat = 12
+    static let navTile: CGFloat = 26
+    static let navSymbol: CGFloat = 16
     /// A part's row in the title row's list: one height, so a drag counts rows by it.
     static let partRow: CGFloat = 32
     /// The window's opening size and least size, and the widest it goes: nav, column and a margin (`WINDOW_SIZE`, `WINDOW_MIN`,
     /// `WINDOW_MAX_W`).
-    static let windowSize = CGSize(width: 920, height: 720)
-    static let windowMin = CGSize(width: 640, height: 420)
+    static let windowSize = CGSize(width: 960, height: 760)
+    static let windowMin = CGSize(width: 800, height: 480)
     static var windowMaxWidth: CGFloat { navWidth + columnWidth + 64 }
     /// The least a setting row is tall (`SETTING_ROW_MIN_H`).
-    static let rowMinHeight: CGFloat = 40
+    static let rowMinHeight: CGFloat = 44
     /// The width of a select, a slider and a shortcut recorder (`SELECT_W`, `SLIDER_W`, `RECORDER_W`).
     static let controlWidth: CGFloat = 200
     /// A shell profile's name column in the Shells list (`SHELL_NAME_W`).

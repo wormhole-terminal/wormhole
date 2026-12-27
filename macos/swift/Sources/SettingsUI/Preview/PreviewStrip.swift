@@ -34,7 +34,7 @@ struct PreviewStrip: View {
                 .contrastOutline(shape, \.cardEdge)
             if let caption = scene.caption {
                 Text(caption).textRole(.caption).foregroundStyle(tokens.textMuted)
-                    .lineLimit(1).padding(.horizontal, Space._4)
+                    .lineLimit(1)
             }
         }
     }

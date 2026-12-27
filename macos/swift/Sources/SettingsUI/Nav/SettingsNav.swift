@@ -26,6 +26,8 @@ struct SettingsNav: View {
             }
         }
         .listStyle(.sidebar)
+        // The system's large sidebar, whatever size System Settings has for the others: its rows and words.
+        .environment(\.sidebarRowSize, .large)
         .marked("settings.nav")
         .focused(focus, equals: .nav)
         // A page that comes or goes (the feature flags, unlocked with ⌃⌥⌘F) slides in or out; Reduce Motion cuts.

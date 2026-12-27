@@ -25,8 +25,8 @@ struct SectionTile: View {
 
     private var tint: Color {
         switch section {
-        case "appearance", "terminal", "fonts": tokens.textPrimary
-        case "advanced", "menuBar", SettingsModel.startID, SettingsModel.changedID: tokens.textMuted
+        // The tile is dark in a light theme too, so its neutral symbol is the tile's, not the window's text.
+        case "appearance", "terminal", "fonts", "advanced", "menuBar", SettingsModel.startID, SettingsModel.changedID: tokens.tileMark
         case "updates": tokens.statusSuccess
         case "notifications": tokens.statusDanger
         default: tokens.primary

@@ -1,4 +1,4 @@
-// A page's group (`style::setting_group`): its name above as a quiet label (13 / 600, muted) with a note at the
+// A page's group (`style::setting_group`): its name above, on the card's edge as the page's title is, with a note at the
 // right, an optional paragraph, then the rows in one rounded card (`settings.group` fill, 16 pt at the sides)
 // with a divider between each two. Increase Contrast, where a faint fill is no edge, gives the card its outline.
 
@@ -18,17 +18,15 @@ struct SettingGroup<Rows: View, Accessory: View>: View {
         VStack(alignment: .leading, spacing: Space._2) {
             if !title.isEmpty || !aside.isEmpty {
                 HStack(alignment: .lastTextBaseline) {
-                    Text(title).textRole(.label).foregroundStyle(tokens.textMuted)
+                    Text(title).textRole(.body, weight: .semibold).foregroundStyle(tokens.textPrimary)
                     Spacer(minLength: Space._4)
                     Text(aside).textRole(.caption).foregroundStyle(tokens.textFaint).lineLimit(1)
                     accessory
                 }
-                .padding(.horizontal, Space._4)
                 .accessibilityAddTraits(.isHeader)
             }
             if !blurb.isEmpty {
                 Text(blurb).textRole(.caption).foregroundStyle(tokens.textMuted)
-                    .padding(.horizontal, Space._4)
             }
             // A hairline between the rows a builder produced, so a row never has to know its neighbours.
             VStack(spacing: 0) {

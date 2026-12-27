@@ -15,7 +15,6 @@ public struct SettingsView: View {
     @FocusState private var focus: SettingsFocus?
     @State private var fonts: FontLibrary
     @State private var optionHeld = false
-    @State private var columns = NavigationSplitViewVisibility.automatic
     @Environment(\.appearsActive) private var appearsActive
     @Environment(\.tokens) private var tokens
     private static let f6 = KeyEquivalent(Character(UnicodeScalar(UInt32(NSF6FunctionKey)) ?? " "))
@@ -26,9 +25,12 @@ public struct SettingsView: View {
     }
 
     public var body: some View {
-        NavigationSplitView(columnVisibility: $columns) {
+        // The sidebar is always there, as in System Settings: no button hides it, and its edge is not to be pulled.
+        NavigationSplitView(columnVisibility: .constant(.all)) {
             SettingsNav(model: model, focus: $focus)
-                .navigationSplitViewColumnWidth(min: 200, ideal: SettingsMetric.navWidth, max: 280)
+                .background(SidebarLock())
+                .toolbar(removing: .sidebarToggle)
+                .navigationSplitViewColumnWidth(min: SettingsMetric.navWidth, ideal: SettingsMetric.navWidth, max: SettingsMetric.navWidth)
         } detail: {
             // Each page is its own: a change of page is a cut, never one page's rows turning into the next one's, and it starts at the top.
             page.id(model.showsResults ? "" : model.selection)
@@ -44,7 +46,6 @@ public struct SettingsView: View {
         .secondaryBackdrop(.settings)
         .foregroundStyle(tokens.textPrimary)
         .environment(\.fontLibrary, fonts)
-        .environment(\.sidebarHidden, columns == .detailOnly)
         // A font installed or removed while the window is open: the lists follow by themselves.
         .onReceive(NotificationCenter.default.publisher(for: CoreTextFonts.changed).receive(on: RunLoop.main)) { _ in
             Task { await fonts.refreshInstalled() }
