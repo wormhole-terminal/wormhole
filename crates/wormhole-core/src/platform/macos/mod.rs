@@ -2,6 +2,7 @@
 
 pub(super) mod backup;
 pub(super) mod clone;
+pub(super) mod fs;
 pub(super) mod keychain;
 pub(super) mod rename;
 pub(super) mod system;

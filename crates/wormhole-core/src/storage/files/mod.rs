@@ -181,11 +181,13 @@ fn write_file(path: &Path, bytes: &[u8], policy: LinkPolicy<'_>, executable: boo
         }
         tmp.as_file().set_permissions(mode)?;
     }
-    tmp.as_file().sync_all()?;
+    // In order, not flushed to the end: settings are saved on the main thread, and a full flush waits for
+    // everything else the drive has to write (several ms, far more on a busy Mac).
+    platform_fs::sync_in_order(tmp.as_file())?;
     tmp.persist(&target).map_err(|e| e.error)?;
-    // Best effort: make the rename itself durable.
+    // Best effort: hand the rename to the drive too.
     if let Ok(dir) = File::open(&dir) {
-        let _ = dir.sync_all();
+        let _ = platform_fs::sync_in_order(&dir);
     }
     Ok(())
 }

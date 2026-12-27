@@ -5,9 +5,20 @@
 use std::fs::{Metadata, OpenOptions, Permissions};
 use std::path::Path;
 
+#[cfg(target_os = "linux")]
+use super::linux::fs as volume;
+#[cfg(target_os = "macos")]
+use super::macos::fs as volume;
 use super::unix::fs as os;
 
 pub use wormhole_term::sys::fs::*;
+
+/// Make sure what was written to `file` reaches the drive before anything written later does, without
+/// waiting for the drive to finish: enough for a file that is renamed over another, where a power cut
+/// may bring back the old one but never half of the new.
+pub fn sync_in_order(file: &std::fs::File) -> std::io::Result<()> {
+    volume::sync_in_order(file)
+}
 
 /// Permissions with exactly these mode bits.
 pub fn permissions(mode: u32) -> Permissions {
