@@ -685,7 +685,7 @@
 {"name": "serde_core", "version": "1.0.229", "license": "MIT OR Apache-2.0", "repository": "https://github.com/serde-rs/serde", "texts": [10, 4]},
 {"name": "serde_derive", "version": "1.0.229", "license": "MIT OR Apache-2.0", "repository": "https://github.com/serde-rs/serde", "texts": [10, 4]},
 {"name": "serde_derive_internals", "version": "0.30.0", "license": "MIT OR Apache-2.0", "repository": "https://github.com/serde-rs/serde", "texts": [10, 4]},
-{"name": "serde_json", "version": "1.0.151", "license": "MIT OR Apache-2.0", "repository": "https://github.com/serde-rs/json", "texts": [10, 4]},
+{"name": "serde_json", "version": "1.0.157", "license": "MIT OR Apache-2.0", "repository": "https://github.com/serde-rs/json", "texts": [10, 4]},
 {"name": "serde_repr", "version": "0.1.21", "license": "MIT OR Apache-2.0", "repository": "https://github.com/dtolnay/serde-repr", "texts": [10, 4]},
 {"name": "serde_spanned", "version": "0.6.9", "license": "MIT OR Apache-2.0", "repository": "https://github.com/toml-rs/toml", "texts": [11, 12]},
 {"name": "serde_spanned", "version": "1.1.1", "license": "MIT OR Apache-2.0", "repository": "https://github.com/toml-rs/toml", "texts": [11, 12]},
