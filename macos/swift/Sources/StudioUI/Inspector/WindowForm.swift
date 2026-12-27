@@ -1,6 +1,7 @@
 // How the person's windows look, as Settings has it and with Settings' own words: kept with every theme and no part of a
 // theme's file. The preview is drawn with the same look, so it follows as the app's windows do.
 
+import DesignSystem
 import SettingsModel
 import StudioModel
 import SwiftUI
@@ -32,6 +33,7 @@ struct WindowForm: View {
 private struct SettingControl: View {
     let entry: SettingsSchema.Entry
     let settings: SettingsModel
+    @State private var paced = Paced<Double>()
     private var key: String { entry.keys[0] }
 
     var body: some View {
@@ -49,12 +51,12 @@ private struct SettingControl: View {
                 ForEach(options) { Text($0.label).tag($0.value) }
             }
         case .slider(let spec):
-            let value = settings.value(key).number ?? spec.max
+            let value = paced.held ?? settings.value(key).number ?? spec.max
             VStack(alignment: .leading, spacing: 4) {
                 LabeledContent(entry.label) { Text(spec.format(value)).monospacedDigit() }
                 Slider(value: Binding { value } set: { raw in
                     let snapped = spec.min + ((raw - spec.min) / spec.step).rounded() * spec.step
-                    if abs(snapped - value) > spec.step / 2 { settings.set(key, .number(snapped)) }
+                    if abs(snapped - value) > spec.step / 2 { paced.offer(snapped) { settings.set(key, .number($0)) } }
                 }, in: spec.min...spec.max) { Text(entry.label) }.labelsHidden()
             }
         case .font(let slot):

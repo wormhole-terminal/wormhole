@@ -6,6 +6,7 @@
 import DesignSystem
 import Foundation
 import PlatformModel
+import SettingsUI
 
 #if WITH_UNIFFI
     import FilesBridge
@@ -20,6 +21,7 @@ enum PlatformSetup {
         // A test instance never speaks; what it would say is kept for `a11y said`.
         Announcements.speaks = !options.background
         TestInstance.isBackground = options.background
+        RowFrames.isOn = options.devctl != nil
         #if WITH_UNIFFI
             guard options.isReal else { return }
             recordLaunches(to: launchLog?.path)

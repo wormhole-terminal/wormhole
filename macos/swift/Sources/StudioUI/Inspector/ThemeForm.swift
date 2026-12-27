@@ -64,13 +64,10 @@ struct ThemeForm: View {
             Text(title)
             Spacer()
             if resets { ResetButton { document.change(setting) { $0[keyPath: key] = nil } } }
-            ColorPicker(
-                title,
-                selection: Binding { shown.color } set: { picked in
-                    guard let new = RGBA(picked).map({ RGB($0) }), new.hex != shown.hex else { return }
-                    document.change(setting) { $0[keyPath: key] = new }
-                }, supportsOpacity: false
-            ).labelsHidden()
+            PacedColorPicker(title, color: shown.color) { picked in
+                guard let new = RGBA(picked).map({ RGB($0) }), new.hex != shown.hex else { return }
+                document.change(setting) { $0[keyPath: key] = new }
+            }
         }
     }
 

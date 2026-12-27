@@ -11,14 +11,9 @@ struct PrimaryColorControl: View {
     var body: some View {
         HStack(spacing: Space._3) {
             if !(model.value(entry.keys[0]).bool ?? true) {
-                ColorPicker(
-                    entry.label,
-                    selection: Binding(
-                        get: { Color(hex: model.value(entry.keys[1]).string ?? "") ?? ThemeStore.shared.tokens.primary },
-                        set: { model.set(entry.keys[1], .string($0.hexString)) }),
-                    supportsOpacity: false
-                )
-                .labelsHidden()
+                PacedColorPicker(entry.label, color: Color(hex: model.value(entry.keys[1]).string ?? "") ?? ThemeStore.shared.tokens.primary) {
+                    model.set(entry.keys[1], .string($0.hexString))
+                }
             }
             SettingToggle(label: entry.label, isOn: model.value(entry.keys[0]).bool ?? true) {
                 model.set(entry.keys[0], .bool($0))

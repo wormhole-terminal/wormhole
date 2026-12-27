@@ -18,7 +18,13 @@ public final class SettingsModel {
     public let schema: SettingsSchema
     public let backend: any SettingsBackend
     public let host: any SettingsHost
+    /// Every value at once, for what depends on all of them (the search, Changed). A row reads `value(_:)`, so that a
+    /// change draws the rows that show it again and not the whole page.
     public private(set) var values: [String: JSONValue]
+    @ObservationIgnored private var cells: [String: SettingCell] = [:]
+    /// The pages the nav lists (nil: all) and how many rows Changed counts: kept, so the nav is drawn again when they move.
+    private var shownSections: Set<String>?
+    public private(set) var changedCount = 0
     /// What the fonts folder holds, kept here so that what is drawn with a custom font, or names one, is drawn again when it changes.
     public private(set) var fontFolder: FontFolderState
     /// The first page's fields and the Import page's open card: pages with state of their own.
@@ -72,16 +78,48 @@ public final class SettingsModel {
         self.searcher = searcher ?? SchemaSearch(schema: schema)
         values = backend.values
         fontFolder = backend.fontFolder
-        observation = backend.observe { [weak self] in
-            guard let self else { return }
-            values = self.backend.values
-            fontFolder = self.backend.fontFolder
+        observation = backend.observe { [weak self] in self?.take() }
+        takeDerived()
+    }
+
+    /// Takes what the backend holds now, touching only what moved.
+    private func take() {
+        let fresh = backend.values
+        if fresh == values {
+            // Something the values go with moved (a theme file, the feature switches): every reader looks again.
+            values = fresh
+            cells.values.forEach { $0.revision += 1 }
+        } else {
+            values = fresh
+            for (key, cell) in cells where cell.value != fresh[key] { cell.value = fresh[key] }
         }
+        if fontFolder != backend.fontFolder { fontFolder = backend.fontFolder }
+        takeDerived()
+    }
+
+    private func takeDerived() {
+        let sections = host.shownSections()
+        if sections != shownSections { shownSections = sections }
+        let count = changedEntries.count
+        if count != changedCount { changedCount = count }
     }
 
     // MARK: Values
 
-    public func value(_ key: String) -> JSONValue { values[key] ?? schema.defaults[key] ?? .null }
+    public func value(_ key: String) -> JSONValue { held(key) ?? schema.defaults[key] ?? .null }
+
+    private func held(_ key: String) -> JSONValue? {
+        if let cell = cells[key] {
+            _ = cell.revision
+            return cell.value
+        }
+        let cell = SettingCell(backend.values[key])
+        cells[key] = cell
+        return cell.value
+    }
+
+    /// Whether the row shows now (`visibleWhen`).
+    public func isShown(_ entry: SettingsSchema.Entry) -> Bool { entry.isShown { held($0) } }
 
     public func set(_ key: String, _ value: JSONValue) { backend.set(key, to: value) }
 
@@ -126,8 +164,6 @@ public final class SettingsModel {
         }
     }
 
-    public var changedCount: Int { changedEntries.count }
-
     /// A row that is a scene or a record list, never "changed".
     private func isBlock(_ entry: SettingsSchema.Entry) -> Bool {
         switch entry.control {
@@ -138,17 +174,11 @@ public final class SettingsModel {
 
     /// Sections in nav order, the first page (above the list, with no heading) apart.
     public var navSections: [SettingsSchema.Section] {
-        // `values` is read so a flag turned on (which shows its page) redraws the nav.
-        _ = values
-        let shown = host.shownSections()
-        return schema.sections.filter { $0.id != Self.startID && $0.id != Self.changedID && shown?.contains($0.id) ?? true }
+        schema.sections.filter { $0.id != Self.startID && $0.id != Self.changedID && shownSections?.contains($0.id) ?? true }
     }
 
     /// The Components page is on for this build and these settings (the `components` feature flag): a developer page in the nav.
-    public var showsComponents: Bool {
-        _ = values
-        return host.shownSections()?.contains(Self.componentsID) ?? false
-    }
+    public var showsComponents: Bool { shownSections?.contains(Self.componentsID) ?? false }
 
     public var isSearching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
 
@@ -190,4 +220,13 @@ public final class SettingsModel {
     }
 
     public func clearReveal() { revealed = nil }
+}
+
+/// One key's value, observed apart from the others.
+@MainActor @Observable
+private final class SettingCell {
+    var value: JSONValue?
+    var revision = 0
+
+    init(_ value: JSONValue?) { self.value = value }
 }

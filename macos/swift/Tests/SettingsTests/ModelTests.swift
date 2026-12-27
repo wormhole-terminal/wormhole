@@ -1,3 +1,5 @@
+import FontPickerModel
+import Observation
 import SettingsModel
 import XCTest
 
@@ -13,6 +15,21 @@ final class ModelTests: XCTestCase {
         model.set("blur", .bool(false))
         XCTAssertEqual(backend.writes, ["blur"])
         XCTAssertEqual(model.value("blur"), .bool(false), "read back through the backend's observation")
+    }
+
+    func testAChangeIsHeardOnlyByWhatReadsItsKey() {
+        let (model, backend) = make()
+        let blur = expectation(description: "blur is heard"), density = expectation(description: "density is not")
+        density.isInverted = true
+        withObservationTracking { _ = model.value("blur") } onChange: { blur.fulfill() }
+        withObservationTracking { _ = model.value("density") } onChange: { density.fulfill() }
+        model.set("blur", .bool(false))
+        wait(for: [blur, density], timeout: 0.1)
+        // A wake with the values the same (a theme file, a feature switch): every reader looks again.
+        let woken = expectation(description: "a wake reaches every reader")
+        withObservationTracking { _ = model.value("density") } onChange: { woken.fulfill() }
+        backend.fontFolder = FontFolderState()
+        wait(for: [woken], timeout: 0.1)
     }
 
     func testChangedIsAgainstTheDefault() throws {

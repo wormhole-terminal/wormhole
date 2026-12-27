@@ -130,12 +130,7 @@ private struct BranchSwatches: View {
             let text = (model.value("branch_color_custom").string ?? "").trimmingCharacters(in: .whitespaces).lowercased()
             let chosen = Color.accentHex(text)
             SwatchRow(colors: offeredSwatches(ansi: [5, 1, 3, 2, 6, 4], skip: nil, chosen: chosen), chosen: chosen, pick: pick) {
-                ColorPicker(
-                    entry.label,
-                    selection: Binding(get: { Color(hex: chosen ?? "") ?? ThemeStore.shared.tokens.gitBranch }, set: { pick($0.hexString) }),
-                    supportsOpacity: false
-                )
-                .labelsHidden()
+                PacedColorPicker(entry.label, color: Color(hex: chosen ?? "") ?? ThemeStore.shared.tokens.gitBranch) { pick($0.hexString) }
             }
             .padding(.vertical, Space._1)
         }

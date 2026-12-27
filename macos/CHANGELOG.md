@@ -18,4 +18,9 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html); 
   go. Fine-Tune has every single colour for when you want it.
 - It needs macOS 26 or later.
 
+### Fixed
+
+- Changing a setting, dragging a slider or picking a colour no longer freezes the windows while Settings or Theme Studio is
+  open.
+
 [Unreleased]: https://github.com/wormhole-terminal/wormhole/commits/main

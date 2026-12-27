@@ -66,16 +66,13 @@ private struct TokenRow: View {
                 Text(StudioWords.points(metric)).monospacedDigit()
                 Stepper(title, value: Binding { metric } set: { document.set(token, to: String($0)) }, in: 0...40).labelsHidden()
             } else {
-                ColorPicker(title, selection: color, supportsOpacity: true).labelsHidden()
+                PacedColorPicker(title, color: shown.color, supportsOpacity: true) { picked in
+                    if let new = RGBA(picked)?.hex, new != shown.hex { document.set(token, to: new) }
+                }
             }
         }
         .help(token)
     }
 
-    private var color: Binding<Color> {
-        let shown = document.tokens.colorValue(of: token) ?? ThemeTokens.missing
-        return Binding { shown.color } set: { picked in
-            if let new = RGBA(picked)?.hex, new != shown.hex { document.set(token, to: new) }
-        }
-    }
+    private var shown: RGBA { document.tokens.colorValue(of: token) ?? ThemeTokens.missing }
 }

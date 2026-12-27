@@ -48,7 +48,7 @@ public enum SettingsPageReadout {
         let found = Set(model.hits.map(\.entry.id))
         for group in section.groups {
             // `SettingsPage`: a row whose `visibleWhen` does not hold is not there, nor is the strip's scene.
-            let rows = group.entries.filter { $0.isShown(values: model.values) && $0.control.layout != .strip }
+            let rows = group.entries.filter { model.isShown($0) && $0.control.layout != .strip }
             guard !rows.isEmpty else { continue }
             lines.append(Readout.line("group", quoted: [group.title]))
             for entry in rows { lines += row(entry, model, found: found.contains(entry.id), context: nil) }

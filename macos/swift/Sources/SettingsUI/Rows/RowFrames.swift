@@ -6,6 +6,8 @@ import SwiftUI
 
 @MainActor
 public enum RowFrames {
+    /// Set at launch when there is a control folder: nobody else asks, and following every row costs each draw of the page.
+    public static var isOn = false
     /// Each frame with the view that recorded it.
     private static var frames: [String: (frame: CGRect, owner: ObjectIdentifier)] = [:]
 
@@ -17,7 +19,9 @@ public enum RowFrames {
 
 extension View {
     /// Records this view's frame under `id` while it is on show (nil: not recorded).
-    func recordFrame(_ id: String?) -> some View { modifier(FrameRecorder(id: id)) }
+    @MainActor @ViewBuilder func recordFrame(_ id: String?) -> some View {
+        if RowFrames.isOn { modifier(FrameRecorder(id: id)) } else { self }
+    }
 }
 
 private struct FrameRecorder: ViewModifier {
