@@ -1,56 +1,55 @@
-// The keyboard-shortcuts sheet (`shortcut_sheet.rs`): every key by section in up to three columns, with a filter
-// that finds a row by its label or its keys ("⌘W" finds Close terminal). Esc clears the filter, then closes.
+// A floating shortcut reference. The active category narrows the core's search without hiding
+// the other categories or changing their counts.
 
 import DesignSystem
 import PaletteModel
 import SwiftUI
-import WordsModel
 
 public struct ShortcutSheetView: View {
-    public let dismiss: @MainActor () -> Void
-    /// The actions whose feature is off: the core leaves their rows out.
-    let hidden: [String]
-    /// The global show/hide key as the footer writes it ("⌃⌥Space"), when one is set.
-    let hotkey: String?
-    let startsPresented: Bool
-
+    private let hidden: [String]
+    private let hotkey: String?
+    private let dismiss: @MainActor () -> Void
     @State private var filter: String
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.tokens) private var tokens
+    @State private var category: String?
 
     public init(hidden: [String] = [], hotkey: String? = nil, dismiss: @escaping @MainActor () -> Void) {
-        self.init(hidden: hidden, hotkey: hotkey, dismiss: dismiss, startsPresented: false)
+        self.init(hidden: hidden, hotkey: hotkey, dismiss: dismiss, filter: "")
     }
 
-    init(hidden: [String], hotkey: String?, dismiss: @escaping @MainActor () -> Void, startsPresented: Bool, filter: String = "") {
+    init(hidden: [String], hotkey: String?, dismiss: @escaping @MainActor () -> Void, filter: String) {
         self.hidden = hidden
         self.hotkey = hotkey
         self.dismiss = dismiss
-        self.startsPresented = startsPresented
         _filter = State(initialValue: filter)
     }
 
     public var body: some View {
-        let found = ListedKeymap.sheet(hidden: hidden, query: filter)
-        OverlayChrome(style: .sheet, top: OverlayMetrics.sheetTop, startsPresented: startsPresented, dismiss: dismiss) { context in
-            let layout = SheetLayout(
-                window: context.size, sectionRows: found.sections.map(\.rows.count),
-                filtering: !filter.trimmingCharacters(in: .whitespaces).isEmpty)
-            VStack(spacing: 0) {
-                SheetHeader(filter: $filter) { key in
-                    guard key == .escape else { return false }
-                    if filter.isEmpty { context.close(nil) } else { filter = "" }
-                    return true
-                }
-                SheetBody(found: found, layout: layout)
-                SheetFooter(found: found, filtering: !filter.trimmingCharacters(in: .whitespaces).isEmpty, hotkey: hotkey)
+        let all = ListedKeymap.sheet(hidden: hidden, query: "")
+        let matches = filter.isEmpty ? all : ListedKeymap.sheet(hidden: hidden, query: filter)
+        let active = all.sections.first { $0.id == category }?.id
+        let sections = matches.sections.filter { active == nil || $0.id == active }
+        VStack(spacing: 0) {
+            SheetHeader(filter: $filter, onKey: handle)
+            Divider()
+            HStack(spacing: 0) {
+                ShortcutCategories(all: all, category: Binding(get: { active }, set: { category = $0 }))
+                Divider()
+                SheetBody(sections: sections)
+                    .id(category)
+                    .id(filter)
             }
-            .frame(width: layout.width)
-            .frame(maxHeight: layout.maxHeight, alignment: .top)
-            .fixedSize(horizontal: false, vertical: true)
-            .overlayCard()
-            .animation(OverlayMotion(reduceMotion: reduceMotion).resize, value: layout)
+            Divider()
+            SheetFooter(shown: sections.reduce(0) { $0 + $1.rows.count }, total: all.total, hotkey: hotkey, dismiss: dismiss)
         }
-        .accessibilityLabel(Text(Words.text("palette-sheet-title", fallback: "Keyboard shortcuts")))
+        .background(Color(nsColor: .windowBackgroundColor))
+    }
+
+    private func handle(_ key: FieldKey) -> Bool {
+        switch key {
+        case .escape where !filter.isEmpty: filter = ""
+        case .escape, .enter: dismiss()
+        default: return false
+        }
+        return true
     }
 }

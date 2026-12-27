@@ -68,14 +68,18 @@ extension CommandCatalog {
         hits: [PaletteSetting], scope: PaletteScope, query: String, recent: [String], now: Date = Date()
     ) -> [Command] {
         let typed = !query.trimmingCharacters(in: .whitespaces).isEmpty
+        // Most opens show only the suggested actions. No terminal in any window needs listing for that.
+        if scope == .all && !typed && recent.isEmpty { return self.actions(actions, for: state) }
         let searching = scope == .all || scope == .settings
-        let settings =
-            typed
-            ? (searching ? hits : [])
-            : recent.compactMap { id in id.hasPrefix("setting-") ? sources.setting(String(id.dropFirst("setting-".count))) : nil }
+        let settings: [PaletteSetting]
+        if !searching { settings = [] }
+        else if typed { settings = hits }
+        else { settings = recent.compactMap { id in id.hasPrefix("setting-") ? sources.setting(String(id.dropFirst("setting-".count))) : nil } }
         let commits = scope == .all || scope == .commits ? sources.commits() : []
+        let terminals = scope == .all || scope == .terminals || scope == .folders ? sources.terminals() : []
+        let shells = scope == .all || scope == .actions ? sources.shells() : []
         return commands(
             for: state, actions: actions, settings: settings, commits: commits,
-            terminals: sources.terminals(), shells: sources.shells(), now: now)
+            terminals: terminals, shells: shells, now: now, scope: scope)
     }
 }

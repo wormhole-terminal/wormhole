@@ -1,49 +1,98 @@
-// The sheet's columns of sections, read down then across, in the card's scrolling body; or the line that says
-// nothing matched.
-
 import DesignSystem
 import PaletteModel
 import SwiftUI
 import WordsModel
 
-struct SheetBody: View {
-    let found: FilteredShortcuts
-    let layout: SheetLayout
-    @Environment(\.tokens) private var tokens
+struct ShortcutCategories: View {
+    let all: FilteredShortcuts
+    @Binding var category: String?
 
     var body: some View {
-        if found.shown == 0 {
-            Text(Words.text("palette-sheet-none", fallback: "No shortcut matches"))
-                .font(.system(size: tokens.size(.body)))
-                .foregroundStyle(tokens.textMuted)
-                .padding(.horizontal, OverlayMetrics.sheetMargin)
-                .padding(.vertical, Space._4)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            ScrollView {
-                VStack(spacing: 0) {
-                    HStack(alignment: .top, spacing: OverlayMetrics.columnGap) {
-                        ForEach(Array(layout.runs.enumerated()), id: \.offset) { _, run in column(run) }
-                    }
-                    .padding(.top, Space._2)
-                    .padding(.bottom, Space._4)
-                }
-                .padding(.horizontal, OverlayMetrics.sheetMargin)
+        ScrollView {
+            VStack(spacing: 2) {
+                item(nil, count: all.total)
+                Divider().padding(.horizontal, Space._2).padding(.vertical, Space._1)
+                ForEach(all.sections) { section in item(section.title, count: section.rows.count) }
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(height: min(layout.bodyHeight, layout.bodyRoom))
+            .padding(.horizontal, Space._3)
+            .padding(.vertical, Space._4)
         }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(width: 236)
+        .background(Color.primary.opacity(0.035))
     }
 
-    private func column(_ run: Range<Int>) -> some View {
-        VStack(alignment: .leading, spacing: Space._4) {
-            ForEach(Array(found.sections[run].enumerated()), id: \.offset) { _, section in
-                VStack(spacing: 0) {
-                    GroupLabel(title: section.title, count: nil, inset: 0)
+    private func item(_ title: String?, count: Int) -> some View {
+        let selected = title == category
+        return Button { category = title } label: {
+            HStack(spacing: Space._3) {
+                Image(systemName: symbol(for: title))
+                    .font(.system(size: Metric.glyph))
+                    .frame(width: Metric.lead)
+                    .foregroundStyle(selected ? .white : Color.secondary)
+                    .accessibilityHidden(true)
+                Text(title ?? Words.text("palette-sheet-all", fallback: "All Shortcuts"))
+                    .font(.system(size: 13, weight: .medium))
+                    .minimumScaleFactor(0.9)
+                    .foregroundStyle(selected ? .white : Color.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(String(count))
+                    .font(.system(size: 12))
+                    .monospacedDigit()
+                    .foregroundStyle(selected ? .white : Color.secondary)
+            }
+            .lineLimit(1)
+            .padding(.leading, Space._2)
+            .padding(.trailing, Space._3)
+            .frame(height: 32)
+            .background(selected ? Color(nsColor: .selectedContentBackgroundColor) : .clear, in: RoundedRectangle(cornerRadius: 8))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    // Section names are the core keymap's identifiers. Optional sections can disappear.
+    private func symbol(for title: String?) -> String {
+        switch title {
+        case nil: "square.grid.2x2"
+        case "Windows & terminals": "macwindow"
+        case "View & panels": "sidebar.left"
+        case "Terminal": "terminal"
+        case "Find anything": "magnifyingglass"
+        case "Notes": "note.text"
+        case "App": "app"
+        default: "keyboard"
+        }
+    }
+}
+
+struct SheetBody: View {
+    let sections: [ShortcutSection]
+
+    var body: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                if sections.isEmpty {
+                    Text(Words.text("palette-sheet-none", fallback: "No shortcut matches"))
+                        .foregroundStyle(.secondary)
+                        .padding(.vertical, Space._6)
+                }
+                ForEach(sections) { section in
+                    Text(section.title)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.top, Space._4)
+                        .padding(.bottom, Space._2)
                     ForEach(section.rows) { ShortcutLine(row: $0) }
                 }
             }
+            .padding(.top, Space._1)
+            .padding(.horizontal, Space._6)
+            .padding(.bottom, Space._4)
         }
-        .frame(width: layout.columnWidth)
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

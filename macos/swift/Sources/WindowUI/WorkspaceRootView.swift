@@ -1,11 +1,10 @@
 // The window's content: sidebar | terminal | right panel over the window's blur, the optional status bar under
-// them, the two toggles floating over the title rows and the overlays over everything. The columns collapse by
+// them, the two toggles floating over the title rows. The columns collapse by
 // clip, not by removal, so their content keeps its layout while it slides and a running terminal view is never
 // rebuilt (`SlideGeometry`, `PaneFrames`). The widths live here and only in memory: hiding a column and showing
 // it again brings back the width it had.
 
 import DesignSystem
-import PaletteUI
 import PanelUI
 import SwiftUI
 import WorkspaceModel

@@ -54,6 +54,7 @@ extension AppController {
     /// A window is gone: its terminals end and the core forgets it. Not while the app quits, and not the last one
     /// (closing it ends the app, saved): then it stays as it is.
     func windowClosed(_ session: WindowSession) {
+        session.hub.commands.detach()
         guard !terminating, sessions.count > 1 else { return }
         session.saver?.cancel()
         session.hub.terminals.shutdown()

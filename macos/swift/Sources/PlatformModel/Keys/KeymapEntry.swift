@@ -57,6 +57,4 @@ public struct KeymapEntry: Sendable, Codable, Equatable, Identifiable {
     public func title(on: Bool) -> String {
         on ? title : (titleOff ?? title)
     }
-
-    func uses(_ spec: KeySpec) -> Bool { keys.contains { $0.sameKey(spec) } }
 }

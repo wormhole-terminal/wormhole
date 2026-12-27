@@ -1,7 +1,3 @@
-// One result (`style::palette_result`): edge to edge, the lead in the lead column, the title, the detail after
-// it, what sits at the right last. The selected one takes `list.selected` with its title in semibold and
-// `list.selected.text`, its detail in `list.selected.muted`; one under the pointer takes `state.hover`.
-
 import DesignSystem
 import PaletteModel
 import SwiftUI
@@ -12,15 +8,12 @@ struct ResultRow: View {
     let scope: PaletteScope
     let isSelected: Bool
     let isHovered: Bool
-    let selection: Namespace.ID
-    let motion: OverlayMotion
-    @Environment(\.tokens) private var tokens
     @Environment(\.codeFont) private var codeFont
 
     private var command: Command { result.command }
     private var detail: String? { scope == .terminals ? command.scopedDetail ?? command.detail : command.detail }
 
-    private var muted: Color { isSelected ? tokens.listSelectedMuted : tokens.textMuted }
+    private var muted: Color { isSelected ? .white.opacity(0.85) : .secondary }
     /// The agent's question, under the name, in the Terminals scope.
     private var second: String? { result.hasSecondLine(in: scope) ? command.second : nil }
 
@@ -31,7 +24,7 @@ struct ResultRow: View {
                 title
                 if let detail {
                     Text(detail)
-                        .font(command.detailIsCode ? codeFont.font(tokens.size(.caption)) : .system(size: tokens.size(.caption)))
+                        .font(command.detailIsCode ? codeFont.font(12) : .system(size: 12))
                         .foregroundStyle(muted)
                         .lineLimit(1)
                         .layoutPriority(0)
@@ -39,28 +32,24 @@ struct ResultRow: View {
                 Spacer(minLength: 0)
                 if let trailing = command.trailing {
                     Text(trailing)
-                        .font(command.trailingIsCode ? codeFont.font(tokens.size(.caption)) : .system(size: tokens.size(.caption)))
+                        .font(command.trailingIsCode ? codeFont.font(12) : .system(size: 12))
                         .foregroundStyle(muted).lineLimit(1)
                 }
                 // A setting says what ↩ does on the row that is chosen.
-                if isSelected, case .setting? = command.target { KeyCap(text: "↩") }
-                if let shortcut = command.shortcut { KeyCap(text: shortcut.glyphs) }
+                if isSelected, case .setting? = command.target { Text("↩") }
+                if let shortcut = command.shortcut { Text(shortcut.glyphs).font(.system(size: 13)).foregroundStyle(muted) }
             }
             if let second {
-                Text(second).font(.system(size: tokens.size(.caption))).foregroundStyle(muted).lineLimit(1)
+                Text(second).font(.system(size: 12)).foregroundStyle(muted).lineLimit(1)
                     .padding(.leading, Metric.lead + Space._2)
             }
         }
-        .padding(.horizontal, Space._4)
+        .padding(.horizontal, Space._3)
         .frame(height: second == nil ? Metric.paletteRowHeight : Metric.paletteRowTwoLines)
-        .foregroundStyle(isSelected ? tokens.listSelectedText : tokens.textPrimary)
-        .background {
-            if isSelected {
-                Rectangle().fill(tokens.listSelected).matchedGeometryEffect(id: "selection", in: selection)
-            } else if isHovered {
-                Rectangle().fill(tokens.stateHover)
-            }
-        }
+        .foregroundStyle(isSelected ? .white : Color.primary)
+        .background(
+            isSelected ? Color(nsColor: .selectedContentBackgroundColor) : .primary.opacity(isHovered ? 0.06 : 0),
+            in: RoundedRectangle(cornerRadius: 8))
         .marked("palette.row")
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -70,8 +59,8 @@ struct ResultRow: View {
 
     private var title: some View {
         let weight: Font.Weight = isSelected ? .semibold : command.isStrong ? .medium : .regular
-        let size = tokens.size(.body)
-        let mark = isSelected ? tokens.listSelectedText : tokens.primary
+        let size: CGFloat = 15
+        let mark: Color = isSelected ? .white : .accentColor
         return Text(MarkedText.title(command.title, ranges: result.ranges, mark: mark, size: size))
             .font(.system(size: size, weight: weight))
             .lineLimit(1)
@@ -82,7 +71,7 @@ struct ResultRow: View {
         Group {
             switch command.lead {
             case .symbol(let name):
-                Image(systemName: name).font(.system(size: Metric.glyph - 1, weight: .light)).accessibilityHidden(true)
+                Image(systemName: name).font(.system(size: Metric.titleGlyph)).foregroundStyle(muted).accessibilityHidden(true)
             case .status(let activity, let told):
                 StatusDot(StatusKind(activity, told: told))
             }

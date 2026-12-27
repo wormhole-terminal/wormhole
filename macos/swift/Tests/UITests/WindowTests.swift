@@ -95,6 +95,45 @@ import WorkspaceModel
         #expect(views.existing(1) == nil)
     }
 
+    @Test func shortcutsCloseButtonDismissesOnlyItsPanel() throws {
+        let store = WorkspaceStore(backend: MockWorkspaceBackend(items: MockWorkspace.items, selected: 8))
+        let hub = WindowHub(store: store, terminals: TerminalViews { _ in nil })
+        let owner = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 1100, height: 800), styleMask: .titled, backing: .buffered, defer: false)
+        let look = WindowLook()
+        defer { hub.commands.detach() }
+        hub.commands.attach(to: owner, look: look, background: true)
+        hub.send(.showOverlay(.shortcuts))
+        let panel = try #require(hub.commands.panel)
+        #expect(panel.isFloatingPanel)
+        #expect(panel.parent == nil)
+        #expect(panel.level == .floating)
+        #expect(panel.isOpaque && panel.isMovableByWindowBackground)
+        #expect(panel.styleMask.contains([.utilityWindow, .closable]))
+        let content = try #require(panel.contentView)
+        content.layoutSubtreeIfNeeded()
+        let title = content.convert(NSPoint(x: 200, y: panel.frame.height - 34), from: nil)
+        let dragArea = try #require(content.hitTest(title))
+        #expect(dragArea.mouseDownCanMoveWindow)
+        let original = owner.frame
+        panel.setFrameOrigin(NSPoint(x: panel.frame.minX + 30, y: panel.frame.minY + 20))
+        #expect(owner.frame == original)
+        let close = try #require(panel.standardWindowButton(.closeButton))
+        #expect(close.isEnabled && !close.isHidden)
+        close.performClick(nil)
+        #expect(hub.state.overlay == nil)
+        #expect(hub.commands.panel == nil)
+        #expect(!panel.isVisible)
+        #expect(hub.state.selected == 8)
+
+        hub.send(.showOverlay(.palette))
+        let palette = try #require(hub.commands.panel)
+        #expect(palette.parent === owner)
+        #expect(!palette.styleMask.contains(.closable))
+        #expect(!palette.isFloatingPanel)
+        #expect(!palette.isOpaque)
+        withExtendedLifetime(look) {}
+    }
+
     /// The sets have no folds (`tab_sets`): a group folded in the sidebar, which lists none of its rows, keeps its terminals
     /// for the keys that step through the groups.
     @Test func aFoldedGroupKeepsItsTerminalsInItsSet() {

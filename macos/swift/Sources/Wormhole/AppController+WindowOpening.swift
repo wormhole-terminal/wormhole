@@ -61,6 +61,7 @@ extension AppController {
             title: title, contentSize: size, minSize: windowsHost.backend.minSize, content: WorkspaceRootView(hub: hub, look: look))
         wire(controller, of: session)
         session.controller = controller
+        hub.commands.attach(to: controller.window, look: look, background: options.background)
         followWindow(session)
         if let frame, let window = controller.window { WindowFrames.place(frame, on: window) }
         // A torn-off terminal's window grows from its chip: it starts as the chip, before it is shown.

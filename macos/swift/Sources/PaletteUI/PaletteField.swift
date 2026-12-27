@@ -1,7 +1,3 @@
-// The overlays' text field. SwiftUI's `TextField` hands ↑ ↓ Tab and Esc to the focus system, so the palette's keys
-// (F-70) would never arrive; an `NSTextField` reports them as editing commands the owner can take first. It also
-// lets the placeholder, text and caret take their colours from the theme instead of the system's.
-
 import AppKit
 import SwiftUI
 
@@ -17,17 +13,24 @@ enum FieldKey: Equatable {
 struct PaletteField: NSViewRepresentable {
     @Binding var text: String
     let placeholder: String
-    let size: CGFloat
-    let textColor: Color
-    let placeholderColor: Color
-    let caretColor: Color
+    enum Style { case spotlight, filter }
+    let style: Style
     /// Returns whether the key was used.
     let onKey: (FieldKey) -> Bool
 
     func makeNSView(context: Context) -> FocusingField {
         let field = FocusingField()
-        field.isBordered = false
-        field.drawsBackground = false
+        field.controlSize = .large
+        field.sendsSearchStringImmediately = true
+        if style == .spotlight {
+            field.isBordered = false
+            field.drawsBackground = false
+            field.font = .systemFont(ofSize: 22)
+            if let cell = field.cell as? NSSearchFieldCell {
+                cell.searchButtonCell = nil
+                cell.cancelButtonCell = nil
+            }
+        }
         field.focusRingType = .none
         field.usesSingleLineMode = true
         field.cell?.isScrollable = true
@@ -40,22 +43,17 @@ struct PaletteField: NSViewRepresentable {
     func updateNSView(_ field: FocusingField, context: Context) {
         context.coordinator.parent = self
         if field.stringValue != text { field.stringValue = text }
-        field.font = .systemFont(ofSize: size)
-        field.textColor = NSColor(textColor)
-        field.caretColor = NSColor(caretColor)
-        field.placeholderAttributedString = NSAttributedString(
-            string: placeholder,
-            attributes: [.foregroundColor: NSColor(placeholderColor), .font: NSFont.systemFont(ofSize: size)])
+        if field.placeholderString != placeholder { field.placeholderString = placeholder }
         field.setAccessibilityLabel(placeholder)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: FocusingField, context: Context) -> CGSize? {
-        CGSize(width: proposal.width ?? 200, height: nsView.intrinsicContentSize.height)
+        CGSize(width: proposal.width ?? 200, height: style == .filter ? 32 : nsView.intrinsicContentSize.height)
     }
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
-    @MainActor final class Coordinator: NSObject, NSTextFieldDelegate {
+    @MainActor final class Coordinator: NSObject, NSSearchFieldDelegate {
         var parent: PaletteField
         init(_ parent: PaletteField) { self.parent = parent }
 
@@ -83,8 +81,7 @@ struct PaletteField: NSViewRepresentable {
 }
 
 /// Takes the keyboard when it joins a window, as the GPUI palette's field does when it opens.
-final class FocusingField: NSTextField {
-    var caretColor: NSColor = .labelColor
+final class FocusingField: NSSearchField {
     /// ⌘C with nothing selected in the field: the owner may take it (a setting's key); true when it did.
     var onCommandCopy: () -> Bool = { false }
     /// ⌘↩, which a field would take as a plain return.
@@ -115,11 +112,5 @@ final class FocusingField: NSTextField {
             hearCommandKeys()
         }
         DispatchQueue.main.async { [weak self] in self?.window?.makeFirstResponder(self) }
-    }
-
-    override func becomeFirstResponder() -> Bool {
-        let became = super.becomeFirstResponder()
-        (currentEditor() as? NSTextView)?.insertionPointColor = caretColor
-        return became
     }
 }

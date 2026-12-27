@@ -34,12 +34,10 @@ final class ExtraKeys {
             ?? (window.canBecomeMain && !app.sessions.isEmpty ? app.front : nil)
         else { return false }
         let keymap = Keymap.shared
-        let inMenus = Self.menuActions(keymap.layout)
-        guard let entry = keymap.entries.first(where: { $0.isLive && $0.keys.contains { $0.sameKey(spec) } }),
-            entry.scope == .app, app.router.implemented.contains(entry.id)
-        else { return false }
+        guard let entry = keymap.firstEntry(for: spec, where: { $0.isLive }), entry.scope == .app else { return false }
         // The first key of an action in a menu is that item's key equivalent: AppKit runs it, with its enabled state.
-        if inMenus.contains(entry.id), entry.keys.first?.sameKey(spec) == true { return false }
+        if keymap.menuActions.contains(entry.id), entry.keys.first?.sameKey(spec) == true { return false }
+        guard app.router.implemented.contains(entry.id) else { return false }
         // What the menus hide (its feature is off) or grey, a key does not run either.
         let state = app.menuState(for: session.hub)
         guard !state.hidden.contains(entry.id), !state.disabled.contains(entry.id) else { return false }
@@ -60,19 +58,5 @@ final class ExtraKeys {
             key.unicodeScalars.first.map({ !(0xF700...0xF8FF).contains($0.value) }) == true
         else { return nil }
         return KeySpec(mods, key)
-    }
-
-    /// Every action some menu of the layout holds.
-    private static func menuActions(_ layout: [MenuLayout]) -> Set<ActionID> {
-        func ids(_ slots: [MenuLayout.Slot]) -> [ActionID] {
-            slots.flatMap { slot -> [ActionID] in
-                switch slot {
-                case .action(let id): [id]
-                case .submenu(_, let slots): ids(slots)
-                default: []
-                }
-            }
-        }
-        return Set(layout.flatMap { ids($0.slots) })
     }
 }

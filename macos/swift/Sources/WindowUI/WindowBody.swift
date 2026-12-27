@@ -1,9 +1,8 @@
-// The body of the window at one width: the columns by `PaneFrames`, the status bar, the floating toggles and
-// the overlay. The slides are driven from here: a change of what the person wants animates its column, a change
+// The body of the window at one width: the columns by `PaneFrames`, the status bar, the floating toggles.
+// The slides are driven from here: a change of what the person wants animates its column, a change
 // the window's width forces (the panel hidden for room) is a cut, as in the GPUI app.
 
 import DesignSystem
-import PaletteUI
 import PanesUI
 import SwiftUI
 import WorkspaceModel
@@ -65,7 +64,6 @@ struct WindowBody: View {
             // The status bar fades in and out (Reduce Motion cuts); the terminal resizes once, when it is gone.
             .animation(animates ? Motion.fade : nil, value: look.statusBar)
             .onAppear { hub.cancelColumnDrag = { cancelDrag() } }
-            .overlay { overlay }
             .overlay(alignment: .topLeading) {
                 if let drag { ResizeReadout(text: drag.readout, pointer: drag.pointer, pointerY: drag.pointerY) }
             }
@@ -136,15 +134,6 @@ struct WindowBody: View {
         if let edge = frames.panelEdge {
             if frames.ruleWidth > 0 { colours.divider.frame(width: frames.ruleWidth).offset(x: edge - frames.ruleWidth) }
             handle(.panel, at: edge, gap: gap, window: window, fit: fit)
-        }
-    }
-
-    @ViewBuilder private var overlay: some View {
-        switch state.overlay {
-        case .palette: PaletteView(state: state, send: send, sources: hub.actions.palette) { send(.showOverlay(nil)) }
-        case .shortcuts:
-            ShortcutSheetView(hidden: hub.actions.palette.hiddenActions(), hotkey: hub.actions.palette.hotkey()) { send(.showOverlay(nil)) }
-        case nil: EmptyView()
         }
     }
 

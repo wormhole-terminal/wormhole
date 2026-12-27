@@ -37,9 +37,6 @@ public final class WindowFocus {
     @ObservationIgnored weak var holder: FocusHolderView?
     @ObservationIgnored private var observers: [any NSObjectProtocol] = []
     @ObservationIgnored private var monitor: Any?
-    /// What had the keyboard before the first overlay (the palette, the shortcut sheet) opened.
-    @ObservationIgnored private weak var beforeOverlay: NSResponder?
-
     init(hub: WindowHub) { self.hub = hub }
 
     // MARK: where the keys are
@@ -156,23 +153,6 @@ public final class WindowFocus {
         request()
     }
 
-    // MARK: overlays
-
-    /// An overlay opens or closes (`window/overlay.rs` `end_overlay`): the first one to open remembers who had the keyboard.
-    func overlayChanging(to open: Bool) {
-        if open, hub.state.overlay == nil { beforeOverlay = holder?.window?.firstResponder }
-    }
-
-    /// The last overlay closed (`close_overlay`): the keyboard returns to what had it, or to the terminal on screen when
-    /// that is gone (a terminal closed meanwhile) or was nothing that takes keys.
-    func overlayClosed() {
-        guard hub.state.overlay == nil, let window = holder?.window else { return }
-        let back = beforeOverlay as? NSView
-        beforeOverlay = nil
-        if let back, back.window === window, back !== window.contentView, window.makeFirstResponder(back) { return }
-        focusTerminal()
-    }
-
     /// The selected terminal changed while a terminal had the keys (a split's new pane, a pane focused by its key): the
     /// keys go with it. Nothing else moved them: a split made by ⌘D left them in the pane it was made from, so what was
     /// typed next went to the terminal that was not selected. Keys in a list or a field stay where they are.
@@ -201,7 +181,7 @@ public final class WindowFocus {
     @discardableResult
     func escape() -> Bool {
         if hub.cancelColumnDrag?() == true || hub.drag.cancel() { return true }
-        if hub.state.overlay != nil || holder?.window?.firstResponder is NSText { return false }
+        if holder?.window?.firstResponder is NSText { return false }
         let area = current()
         let find = hub.selectedOverlay?.find
         let detail = hub.panel.cover != nil || find?.isOpen == true
@@ -248,11 +228,6 @@ public final class WindowFocus {
         guard event.window === window else { return false }
         keyboardDriven = event.type == .keyDown
         let bare = event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting(.function).isEmpty
-        // Esc closes the shortcut sheet whatever has the keyboard (`shortcut_sheet.rs`); its filter's own Esc clears first.
-        if event.type == .keyDown, event.keyCode == Key.escape, bare, hub.state.overlay == .shortcuts, !(window.firstResponder is NSText) {
-            hub.send(.showOverlay(nil))
-            return true
-        }
         // Also when nothing has the keys (the window is its own first responder): a diff or a file opened over the terminal
         // takes the terminal's view out, and Esc must still close it (the GPUI app's ladder is the window's, whatever has focus).
         return event.type == .keyDown && event.keyCode == Key.escape && bare

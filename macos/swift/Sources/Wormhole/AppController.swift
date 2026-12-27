@@ -129,7 +129,8 @@ final class AppController: NSObject, NSApplicationDelegate {
     /// The window commands act on: the key one, else the one that was in front last, else the first.
     var front: WindowSession {
         if let n = commandWindow, sessions.indices.contains(n - 1) { return sessions[n - 1] }
-        return sessions.first { $0.window?.isKeyWindow == true } ?? sessions.first { $0 === lastFront } ?? sessions[0]
+        return sessions.first { $0.window?.isKeyWindow == true || $0.hub.commands.panel?.isKeyWindow == true }
+            ?? sessions.first { $0 === lastFront } ?? sessions[0]
     }
     var hub: WindowHub { front.hub }
     /// What the right panel reads through.

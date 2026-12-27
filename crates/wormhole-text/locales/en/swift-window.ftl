@@ -193,7 +193,7 @@ palette-actions-hint-for-actions = for actions
 
 ## The keyboard shortcut sheet
 
-palette-sheet-title = Keyboard shortcuts
+palette-sheet-title = Keyboard Shortcuts
 palette-sheet-filter = Filter shortcuts
 palette-sheet-none = No shortcut matches
 
@@ -333,3 +333,15 @@ settings-window-preview-density-dense = Dense
 
 # The + of a group head. { $group } is the group's name.
 sidebar-new-in-group = New terminal in { $group }
+
+# Appearance controls whose saved value is temporarily overridden.
+settings-window-dividers-unavailable = Turn off One background and Liquid Glass to choose whether columns have dividers.
+settings-window-opacity-required = Lower the background opacity below 100% to see this effect.
+settings-window-effects-paused = Reduce Transparency or Increase Contrast is keeping windows opaque.
+
+# Native shortcut browser.
+palette-sheet-all = All Shortcuts
+# { $shown } is the number matching the category and query, { $total } the number across all categories.
+palette-sheet-count = { $shown } of { $total } shortcuts
+palette-sheet-hint = Search by name or key combination
+palette-sheet-done = Done

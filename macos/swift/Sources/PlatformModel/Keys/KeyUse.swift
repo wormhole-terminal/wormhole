@@ -24,7 +24,7 @@ public enum KeyUse: Equatable, Sendable, CustomStringConvertible {
 extension Keymap {
     /// Who already has `spec`, if anyone. F-keys are free but F6 / ⇧F6; ⌘ keys never reach the shell.
     public func uses(_ spec: KeySpec) -> KeyUse? {
-        if let entry = entries.first(where: { $0.uses(spec) }), let own = entry.keys.first(where: { $0.sameKey(spec) }) {
+        if let entry = action(for: spec, scope: .app), let own = entry.keys.first(where: { $0.sameKey(spec) }) {
             return .action(id: entry.id, name: entry.displayName, key: own)
         }
         if let system = systemKeys.first(where: { $0.spec.sameKey(spec) }) { return .system(system.what) }

@@ -1,45 +1,40 @@
-// The sheet's footer (`shortcut_sheet.rs`): with a filter, how many rows it found of how many and what it matches;
-// without one, the key that shows or hides Wormhole from any app (or where to set it) and where else the shortcuts
-// are. A hairline over it.
-
 import DesignSystem
-import PaletteModel
 import SwiftUI
 import WordsModel
 
 struct SheetFooter: View {
-    let found: FilteredShortcuts
-    let filtering: Bool
-    /// The global hotkey as set, in Apple's notation.
+    let shown: Int
+    let total: Int
     let hotkey: String?
-    @Environment(\.tokens) private var tokens
+    let dismiss: () -> Void
 
     var body: some View {
         HStack(spacing: Space._2) {
-            if filtering {
-                Text(
-                    Words.text(
-                        "palette-sheet-filtering",
-                        ["shown": .whole(found.shown), "total": .whole(found.total), "key": .text(found.exampleKey)],
-                        fallback: "\(found.shown) of \(found.total) · matches labels and keys (“\(found.exampleKey)” finds Close terminal)"))
-            } else {
-                Image(systemName: "globe").accessibilityHidden(true)
+            Group {
+                Text(Words.text(
+                    "palette-sheet-count", ["shown": .whole(shown), "total": .whole(total)],
+                    fallback: "\(shown) of \(total) shortcuts"))
+                    .monospacedDigit()
+                Text("·").accessibilityHidden(true)
+                Text(Words.text("palette-sheet-hint", fallback: "Search by name or key combination"))
                 if let hotkey {
-                    Text(Words.text("palette-sheet-hotkey", fallback: "Show or hide Wormhole from any app"))
-                    KeyCap(text: hotkey)
-                    Text(Words.text("palette-sheet-hotkey-where", fallback: "set in Settings › Hotkey")).foregroundStyle(tokens.textFaint)
-                } else {
-                    Text(Words.text("palette-sheet-hotkey-unset", fallback: "A key that shows or hides Wormhole from any app is set in Settings › Hotkey"))
+                    Label(hotkey, systemImage: "globe")
+                        .help(Words.text("palette-sheet-hotkey", fallback: "Show or hide Wormhole from any app"))
                 }
-                Spacer(minLength: 0)
-                Text(Words.text("palette-sheet-also", fallback: "Also in Help › Keyboard Shortcuts and the palette"))
             }
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            Spacer(minLength: 0)
+            Button(action: dismiss) {
+                Text(Words.text("palette-sheet-done", fallback: "Done")).frame(minWidth: 64)
+            }
+            .buttonStyle(.borderedProminent)
+            .keyboardShortcut(.defaultAction)
+            .controlSize(.large)
         }
-        .font(.system(size: tokens.size(.caption)))
-        .foregroundStyle(tokens.textMuted)
-        .lineLimit(1)
-        .padding(.horizontal, OverlayMetrics.sheetMargin)
-        .frame(height: OverlayMetrics.sheetFooterHeight)
-        .overlay(alignment: .top) { Rule(color: tokens.border, width: tokens.metrics.borderWidth) }
+        .padding(.leading, Space._4 + Space._1)
+        .padding(.trailing, Space._4)
+        .frame(height: 56)
     }
 }

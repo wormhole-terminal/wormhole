@@ -7,23 +7,19 @@ import SwiftUI
 struct GroupLabel: View {
     let title: String
     let count: Int?
-    /// The label's side inset: a palette's, or none where a column of the sheet gives it room.
-    var inset: CGFloat = Space._4
-    @Environment(\.tokens) private var tokens
-
     var body: some View {
         HStack(alignment: .lastTextBaseline, spacing: Space._2) {
             Text(title)
-                .font(.system(size: tokens.size(.caption), weight: .semibold))
-                .foregroundStyle(tokens.textMuted)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.secondary)
             if let count {
                 Text(String(count))
-                    .font(.system(size: tokens.size(.caption), weight: .medium))
+                    .font(.system(size: 12, weight: .medium))
                     .monospacedDigit()
-                    .foregroundStyle(tokens.textFaint)
+                    .foregroundStyle(.tertiary)
             }
         }
-        .padding(.horizontal, inset)
+        .padding(.horizontal, Space._3)
         .padding(.bottom, Space._1)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         .frame(height: Metric.row)

@@ -25,6 +25,8 @@ import WorkspaceModel
                 tokens.surfacePanel.frame(width: 260)
             }
             overlay
+                .frame(width: name.hasPrefix("sheet") ? 838 : 666, height: name.hasPrefix("sheet") ? 614 : 454)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
         }
         .frame(width: Self.size.width, height: Self.size.height)
         .environment(\.tokens, tokens)
@@ -55,11 +57,11 @@ import WorkspaceModel
         ListedKeymap.install(CoreKeymapLists())
         let sources = PaletteSources(actions: { ListedKeymap.actions(ActionFacts()) })
         for theme in ["wormhole.dark", "wormhole.light"] {
-            try write(ShortcutSheetView(hidden: [], hotkey: "⌃⌥Space", dismiss: {}, startsPresented: true), named: "sheet", theme: theme)
-            try write(ShortcutSheetView(hidden: [], hotkey: nil, dismiss: {}, startsPresented: true, filter: "⌘"), named: "sheet-filtered", theme: theme)
+            try write(ShortcutSheetView(hidden: [], hotkey: "⌃⌥Space", dismiss: {}), named: "sheet", theme: theme)
+            try write(ShortcutSheetView(hidden: [], hotkey: nil, dismiss: {}, filter: "⌘"), named: "sheet-filtered", theme: theme)
             for (name, query) in [("palette", ""), ("palette-actions", ">"), ("palette-query", "split")] {
                 try write(
-                    PaletteView(state: state, send: { _ in }, sources: sources, dismiss: {}, startsPresented: true, query: query),
+                    PaletteView(state: state, send: { _ in }, sources: sources, dismiss: {}, query: query),
                     named: name, theme: theme)
             }
         }

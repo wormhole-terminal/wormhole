@@ -97,16 +97,15 @@ public final class WindowHub {
         panel.keep(terminals: Set(all.map(\.id)), folders: Set(all.compactMap(\.readPath)))
     }
 
+    public let commands = CommandPanels()
     public var state: WorkspaceState { store.state }
     /// The tab Usage was opened from: Usage returns to it when its agent leaves (`returns_to_previous`).
     @ObservationIgnored var tabBeforeUsage: WorkspaceModel.PanelTab?
 
     public func send(_ action: WorkspaceAction) {
-        // Before the overlay's field takes the keyboard, and after it is gone: the keyboard goes back where it was.
-        if case .showOverlay(let next) = action {
-            focus.overlayChanging(to: next != nil)
-            defer { if next == nil { focus.overlayClosed() } }
+        if case .showOverlay = action {
             _ = store.send(action)
+            commands.present(state.overlay, for: self)
             return
         }
         guard case .showPanelTab(let tab) = action else {

@@ -7,11 +7,12 @@ import SwiftUI
 import WorkspaceModel
 
 extension PaletteView {
-    func handle(_ key: FieldKey, rows: [PaletteRow], selection: String?, context: OverlayContext) -> Bool {
-        let selected = rows.compactMap(\.result).first { $0.id == selection }?.command
+    func handle(_ key: FieldKey, rows: [PaletteRow]) -> Bool {
+        let selection = PaletteSelection.current(chosen: chosen, in: rows)
+        let selected = rows.first { $0.id == selection }?.result?.command
         switch key {
         case .escape:
-            if !text.isEmpty { text = "" } else if scope != .all { setScope(.all) } else { context.close(nil) }
+            if !text.isEmpty { text = "" } else if scope != .all { setScope(.all) } else { dismiss() }
         case .backspaceWhenEmpty:
             guard scope != .all else { return false }
             setScope(.all)
@@ -19,16 +20,17 @@ extension PaletteView {
         case .down: chosen = PaletteSelection.step(1, from: chosen, in: rows)
         case .tab(let forward): setScope(scope.step(forward: forward))
         case .enter:
-            if let selected { run(selected, context: context) }
+            if let selected { run(selected) }
         case .commandCopy:
             guard let selected, case .setting(let id)? = selected.target else { return false }
             sources.copySettingKey(id)
         case .commandEnter:
             guard let selected else { return false }
-            openInNewWindow(selected, context: context)
+            openInNewWindow(selected)
         case .commandDelete:
             guard let selected, selected.group == .terminals, case .terminal(let id)? = selected.target else { return false }
-            context.close { sources.closeTerminal(id) }
+            dismiss()
+            sources.closeTerminal(id)
         }
         return true
     }
@@ -57,23 +59,22 @@ extension PaletteView {
 
     /// ⌘↩: a new window where the result is. A setting, an action and a shell are not places:
     /// they run as ↩ does (core `run_in_new_window`).
-    func openInNewWindow(_ command: Command, context: OverlayContext) {
+    func openInNewWindow(_ command: Command) {
         switch command.target {
         case .terminal?, .folder?, .commit?:
             RecentStore.shared.remember(command)
-            context.close { sources.openInNewWindow(command.target!) }
-        default: run(command, context: context)
+            dismiss()
+            if let target = command.target { sources.openInNewWindow(target) }
+        default: run(command)
         }
     }
 
-    /// Carries a result out. An action that opens an overlay waits for this one to be gone, or its own
-    /// dismissal would close it again.
-    func run(_ command: Command, context: OverlayContext) {
+    /// Dismiss first so an action can present another panel or change the frontmost window.
+    func run(_ command: Command) {
         RecentStore.shared.remember(command)
-        if let id = command.appAction { return context.close { sources.perform(id) } }
-        if let target = command.target { return context.close { sources.reveal(target) } }
-        guard let action = command.action else { return context.close(nil) }
-        send(action)
-        context.close(nil)
+        dismiss()
+        if let id = command.appAction { sources.perform(id) }
+        else if let target = command.target { sources.reveal(target) }
+        else if let action = command.action { send(action) }
     }
 }

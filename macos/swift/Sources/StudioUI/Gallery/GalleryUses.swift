@@ -146,8 +146,6 @@ enum GalleryUses {
             "status.warning", "text.primary",
         ]),
         TokenUse(id: "palette.row", label: "palette result", area: .ambient, tokens: [
-            "list.selected", "list.selected.muted", "list.selected.text", "primary", "state.hover", "text.muted",
-            "text.primary",
         ]),
         TokenUse(id: "readout", label: "resize readout", area: .ambient, tokens: [
             "metrics.radius", "metrics.radius_chip", "tooltip.background", "tooltip.text",

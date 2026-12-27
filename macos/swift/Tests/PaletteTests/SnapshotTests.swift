@@ -34,6 +34,8 @@ import WorkspaceModel
                 tokens.surfacePanel.frame(width: 260)
             }
             overlay
+                .frame(width: name.hasPrefix("sheet") ? 838 : 666, height: name.hasPrefix("sheet") ? 614 : 454)
+                .clipShape(RoundedRectangle(cornerRadius: 16))
         }
         .frame(width: Self.size.width, height: Self.size.height)
         .environment(\.tokens, tokens)
@@ -66,7 +68,7 @@ import WorkspaceModel
     }
 
     private func palette(_ query: String, chosen: String? = nil, hovered: String? = nil) -> PaletteView {
-        PaletteView(state: state, send: { _ in }, sources: PaletteSources(actions: { SampleLists().actions(ActionFacts()) }), dismiss: {}, startsPresented: true, query: query, chosen: chosen, hovered: hovered)
+        PaletteView(state: state, send: { _ in }, sources: PaletteSources(actions: { SampleLists().actions(ActionFacts()) }), dismiss: {}, query: query, chosen: chosen, hovered: hovered)
     }
 
     @Test func paletteImages() throws {
@@ -85,11 +87,11 @@ import WorkspaceModel
     @Test func sheetImages() throws {
         SampleLists.install()
         for theme in Self.themes {
-            try write(ShortcutSheetView(hidden: [], hotkey: nil, dismiss: {}, startsPresented: true), named: "sheet", theme: theme)
+            try write(ShortcutSheetView(hidden: [], hotkey: nil, dismiss: {}), named: "sheet", theme: theme)
         }
         for theme in ["wormhole.dark", "wormhole.light"] {
-            try write(ShortcutSheetView(hidden: [], hotkey: nil, dismiss: {}, startsPresented: true), named: "sheet", theme: theme, contrast: true)
-            try write(ShortcutSheetView(hidden: [], hotkey: nil, dismiss: {}, startsPresented: true, filter: "⌘"), named: "sheet-filtered", theme: theme)
+            try write(ShortcutSheetView(hidden: [], hotkey: nil, dismiss: {}), named: "sheet", theme: theme, contrast: true)
+            try write(ShortcutSheetView(hidden: [], hotkey: nil, dismiss: {}, filter: "⌘"), named: "sheet-filtered", theme: theme)
         }
     }
 }

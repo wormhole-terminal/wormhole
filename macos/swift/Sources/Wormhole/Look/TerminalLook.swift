@@ -108,7 +108,7 @@ final class TerminalLook {
         if flags.contains(.option) { mods.insert(.option) }
         let spec = KeySpec(mods, name.lowercased())
         // Any row, whatever its scope (`action_for(key, App)`: App overlaps every scope).
-        return Keymap.shared.entries.contains { $0.keys.contains { $0.sameKey(spec) } }
+        return Keymap.shared.action(for: spec, scope: .app) != nil
     }
 
     /// The action the table gives a key in the Terminal or Edit scope (`keymap::terminal_action`).
@@ -119,7 +119,7 @@ final class TerminalLook {
         if flags.contains(.control) { mods.insert(.control) }
         if flags.contains(.option) { mods.insert(.option) }
         let spec = KeySpec(mods, name.lowercased())
-        return Keymap.shared.entries.first { ($0.scope == .terminal || $0.scope == .edit) && $0.isLive && $0.keys.contains { $0.sameKey(spec) } }?.id.rawValue
+        return Keymap.shared.firstEntry(for: spec) { ($0.scope == .terminal || $0.scope == .edit) && $0.isLive }?.id.rawValue
     }
 
     /// A terminal that was just made.

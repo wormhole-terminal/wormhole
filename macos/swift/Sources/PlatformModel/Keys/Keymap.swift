@@ -12,7 +12,10 @@ public struct Keymap: Sendable {
     public let systemKeys: [(spec: KeySpec, what: String)]
     /// The menu bar's layout: which actions each menu holds.
     public let layout: [MenuLayout]
+    /// AppKit handles the first key of each action in the menu bar, including its submenus.
+    public let menuActions: Set<ActionID>
     private let byID: [ActionID: Int]
+    private let byKey: [KeySpec: [Int]]
 
     private struct File: Decodable {
         struct SystemKey: Decodable { var glyphs: String; var what: String }
@@ -26,14 +29,33 @@ public struct Keymap: Sendable {
         self.systemKeys = systemKeys
         self.layout = layout
         byID = Dictionary(entries.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var index: [KeySpec: [Int]] = [:]
+        for (row, entry) in entries.enumerated() {
+            for key in entry.keys { index[key.canonical, default: []].append(row) }
+        }
+        byKey = index
+        menuActions = Self.actions(in: layout)
     }
 
     public init(json: Data) throws {
         let file = try JSONDecoder().decode(File.self, from: json)
-        entries = file.entries
-        layout = file.layout
-        systemKeys = file.systemKeys.compactMap { key in KeySpec(glyphs: key.glyphs).map { ($0, key.what) } }
-        byID = Dictionary(file.entries.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let systemKeys = file.systemKeys.compactMap { key in KeySpec(glyphs: key.glyphs).map { ($0, key.what) } }
+        self.init(entries: file.entries, systemKeys: systemKeys, layout: file.layout)
+    }
+
+    private static func actions(in layout: [MenuLayout]) -> Set<ActionID> {
+        var result: Set<ActionID> = []
+        func collect(_ slots: [MenuLayout.Slot]) {
+            for slot in slots {
+                switch slot {
+                case .action(let id): result.insert(id)
+                case .submenu(_, let children): collect(children)
+                default: break
+                }
+            }
+        }
+        for menu in layout { collect(menu.slots) }
+        return result
     }
 
     private static let installed = Mutex<Keymap?>(nil)
@@ -64,6 +86,13 @@ public struct Keymap: Sendable {
 
     /// The action `spec` runs where `scope` applies, live or not.
     public func action(for spec: KeySpec, scope: KeyScope) -> KeymapEntry? {
-        entries.first { $0.scope.overlaps(scope) && $0.uses(spec) }
+        firstEntry(for: spec) { $0.scope.overlaps(scope) }
+    }
+
+    /// The same key can belong to a list and a terminal. Preserve table order among those rows.
+    public func firstEntry(for spec: KeySpec, where accepts: (KeymapEntry) -> Bool) -> KeymapEntry? {
+        guard let rows = byKey[spec.canonical] else { return nil }
+        for row in rows where accepts(entries[row]) { return entries[row] }
+        return nil
     }
 }

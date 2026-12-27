@@ -62,6 +62,21 @@ import Testing
         #expect(keymap.action(for: try spec("⇧⌘]"), scope: .app)?.id == "nextTerminal")
     }
 
+    @Test func indexedKeysKeepTableOrderAcrossScopesAndAlternateSpellings() throws {
+        let scopes: [KeyScope] = [.app, .edit, .terminal, .list, .studio]
+        for key in keymap.entries.flatMap(\.keys) + [try spec("⌘}"), try spec("⌘+"), try spec("⇧⌘Space")] {
+            let matches = keymap.entries.filter { entry in entry.keys.contains { $0.sameKey(key) } }
+            for scope in scopes {
+                let expected = matches.first { $0.scope.overlaps(scope) }
+                #expect(keymap.action(for: key, scope: scope) == expected)
+            }
+            let live = keymap.firstEntry(for: key) { $0.isLive }
+            #expect(live == matches.first { $0.isLive })
+        }
+        #expect(keymap.menuActions.contains("newTerminal"))
+        #expect(!keymap.menuActions.contains(.group(3)))
+    }
+
     @Test func theTextGrammar() throws {
         #expect(try KeySpec(parsing: " Command+Shift+R ") == KeySpec([.command, .shift], "r"))
         #expect(try KeySpec(parsing: "cmd--") == KeySpec(.command, "-"))
@@ -118,6 +133,10 @@ import Testing
         let mine = try #require(try? KeySpec(parsing: "ctrl-alt-w"))
         let changed = base.replacingKeys(of: .goToWaiting, with: [mine])
         #expect(changed.key(.goToWaiting) == mine)
+        #expect(changed.action(for: mine, scope: .app)?.id == .goToWaiting)
+        let old = try #require(base.key(.goToWaiting))
+        #expect(changed.action(for: old, scope: .app)?.id != .goToWaiting)
+        #expect(changed.menuActions == base.menuActions)
         #expect(base.key(.goToWaiting) != mine, "the table it came from is not touched")
         #expect(changed.entries.count == base.entries.count)
         #expect(base.replacingKeys(of: .goToWaiting, with: []).key(.goToWaiting) == nil, "an empty setting leaves it without a key")

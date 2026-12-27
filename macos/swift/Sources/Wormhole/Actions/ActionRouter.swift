@@ -24,9 +24,14 @@ final class ActionRouter {
     }
 
     /// What the menus may enable: the table, and what AppKit answers itself (hide, minimise, the editing keys).
-    var implemented: Set<ActionID> { Set(table.keys).union(StandardActions.ids).union(Self.viewed) }
+    private(set) lazy var implemented = Set(table.keys).union(StandardActions.ids).union(Self.viewed)
 
     func run(_ id: ActionID) {
+        // A close key in the palette or shortcut browser must leave the terminal behind it alone.
+        if id == "closeTerminal" || id == "closeWindow", app.hub.commands.hasKeyboard {
+            app.hub.send(.showOverlay(nil))
+            return
+        }
         if let handler = table[id] { handler() }
     }
 

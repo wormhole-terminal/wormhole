@@ -170,7 +170,7 @@ pub const PALETTE_HINT_SCOPE: Key = Key::new(2177);
 pub const PALETTE_ACTIONS_HINT_TYPE: Key = Key::new(2179);
 /// "for actions"
 pub const PALETTE_ACTIONS_HINT_FOR_ACTIONS: Key = Key::new(2180);
-/// "Keyboard shortcuts"
+/// "Keyboard Shortcuts"
 pub const PALETTE_SHEET_TITLE: Key = Key::new(2181);
 /// "Filter shortcuts"
 pub const PALETTE_SHEET_FILTER: Key = Key::new(2182);
@@ -254,6 +254,18 @@ pub const SETTINGS_WINDOW_PREVIEW_DENSITY_REGULAR: Key = Key::new(2245);
 pub const SETTINGS_WINDOW_PREVIEW_DENSITY_COMPACT: Key = Key::new(2246);
 /// "Dense"
 pub const SETTINGS_WINDOW_PREVIEW_DENSITY_DENSE: Key = Key::new(2247);
+/// "Turn off One background and Liquid Glass to choose whether columns have dividers."
+pub const SETTINGS_WINDOW_DIVIDERS_UNAVAILABLE: Key = Key::new(2249);
+/// "Lower the background opacity below 100% to see this effect."
+pub const SETTINGS_WINDOW_OPACITY_REQUIRED: Key = Key::new(2250);
+/// "Reduce Transparency or Increase Contrast is keeping windows opaque."
+pub const SETTINGS_WINDOW_EFFECTS_PAUSED: Key = Key::new(2251);
+/// "All Shortcuts"
+pub const PALETTE_SHEET_ALL: Key = Key::new(2252);
+/// "Search by name or key combination"
+pub const PALETTE_SHEET_HINT: Key = Key::new(2254);
+/// "Done"
+pub const PALETTE_SHEET_DONE: Key = Key::new(2255);
 
 /// ```text
 /// Edit group { $group }
@@ -569,4 +581,11 @@ pub fn settings_window_preview_label(scene: &str) -> String {
 /// ```
 pub fn sidebar_new_in_group(group: &str) -> String {
     crate::active::message(2248, &[("group", Arg::Str(group))])
+}
+
+/// ```text
+/// { $shown } of { $total } shortcuts
+/// ```
+pub fn palette_sheet_count(shown: &str, total: &str) -> String {
+    crate::active::message(2253, &[("shown", Arg::Str(shown)), ("total", Arg::Str(total))])
 }

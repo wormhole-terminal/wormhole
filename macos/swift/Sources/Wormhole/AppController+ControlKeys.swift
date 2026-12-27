@@ -31,7 +31,7 @@ extension AppController {
     }
 
     /// The window the keys go to: the one `pointer-window <title>` named (Settings, the Studio), else the workspace's in front.
-    private var keyTarget: NSWindow? { drivenWindow ?? window }
+    private var keyTarget: NSWindow? { drivenWindow ?? (hub.commands.hasKeyboard ? hub.commands.panel : window) }
 
     /// Carbon's key codes of the ANSI letters, digits and punctuation, by position.
     private static let ansiKeys = Array("asdfhgzxcv\u{0}bqweryt123465=97-80]ou[ip\u{0}lj'k;\\,/nm.")
@@ -73,7 +73,7 @@ extension AppController {
         // An action the window's menus leave out (its feature is off: `FeatureMask::hidden_actions`)
         // has no item to answer the key: it goes the keyboard's way too, and is whoever's it is there (nobody's, for ⌥⌘S
         // with Notes off).
-        if !fieldCopy, window === self.window, let id = menuAction(for: name, flags), !ActionRouter.viewed.contains(id),
+        if !fieldCopy, window === self.window || window === hub.commands.panel, let id = menuAction(for: name, flags), !ActionRouter.viewed.contains(id),
             !menuState(for: hub).hidden.contains(id)
         {
             // An action nothing in the table runs is AppKit's own (Edit ▸ Paste, Undo…): the menu would send it up the responder chain.
@@ -122,7 +122,7 @@ extension AppController {
                     // Esc goes the window's way first: SwiftUI's `onKeyPress(.escape)` on a field (a row's rename, the find bar)
                     // hears the key there, never in the key binding. The binding (`cancelOperation:`) is applied after it only
                     // while the field still has the keys (Esc did not end it), as it was before for every field.
-                    if code == 53 {
+                    if code == 53, window !== hub.commands.panel {
                         route(event, to: window)
                         if window.firstResponder === editor { editor.interpretKeyEvents([event]) }
                         return
@@ -156,6 +156,6 @@ extension AppController {
         if flags.contains(.option) { mods.insert(.option) }
         let spec = KeySpec(mods, name == "esc" ? "escape" : name)
         guard mods.contains(.command) || spec.isFunctionKey || mods.isSuperset(of: [.control, .option]) else { return nil }
-        return Keymap.shared.entries.first { $0.keys.contains { $0.sameKey(spec) } }?.id
+        return Keymap.shared.action(for: spec, scope: .app)?.id
     }
 }

@@ -41,9 +41,17 @@ public enum CommandCatalog {
     public static func commands(
         for state: WorkspaceState, actions: ActionList = ActionList(), settings: [PaletteSetting] = [],
         commits: [PaletteCommit] = [], terminals: [PaletteTerminal] = [],
-        shells: [PaletteShell] = [], now: Date = Date()
+        shells: [PaletteShell] = [], now: Date = Date(), scope: PaletteScope = .all
     ) -> [Command] {
+        switch scope {
+        case .actions: return self.actions(actions, for: state) + shells.map(command)
+        case .settings: return settings.map(command)
+        case .commits: return commits.map(command)
+        case .all, .terminals, .folders: break
+        }
         let listed = terminals.isEmpty ? state.all.enumerated().map { PaletteTerminal($1, number: $0 < 9 ? $0 + 1 : nil) } : terminals
+        if scope == .terminals { return self.terminals(listed, now: now) }
+        if scope == .folders { return folders(of: listed) }
         // The Actions group in core's order: the table's, then the shells'.
         return self.actions(actions, for: state) + shells.map(command)
             + settings.map(command) + commits.map(command) + self.terminals(listed, now: now)

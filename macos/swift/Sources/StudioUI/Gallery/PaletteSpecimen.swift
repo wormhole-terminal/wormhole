@@ -1,7 +1,3 @@
-// The command palette and the shortcut sheet, on their scrim (`gallery/ambient.rs`). Both take the keyboard the moment
-// they appear (a palette is a modal question), so the page holds them back until asked: showing them here must not take
-// the focus from the field being typed in.
-
 import DesignSystem
 import PaletteUI
 import SwiftUI
@@ -31,7 +27,7 @@ struct PaletteSpecimen: View {
 }
 
 private extension View {
-    /// A window-sized stage for an overlay that fills what it is given.
+    /// Show the panel contents inline in the gallery.
     var stage: some View {
         frame(height: 480).clipShape(RoundedRectangle(cornerRadius: 10)).transition(.opacity)
     }

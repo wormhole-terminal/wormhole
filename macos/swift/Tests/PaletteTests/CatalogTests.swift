@@ -4,6 +4,20 @@ import WorkspaceModel
 @testable import PaletteModel
 
 @Suite struct CatalogTests {
+    @Test @MainActor func suggestionsAndUnrelatedScopesSkipTerminalDiscovery() {
+        let sources = PaletteSources(terminals: {
+            Issue.record("Opening suggestions or searching an unrelated scope enumerated terminals")
+            return []
+        })
+        let list = SampleLists().actions(ActionFacts())
+        for scope in [PaletteScope.all, .actions, .settings, .commits] {
+            let commands = CommandCatalog.commands(
+                for: sample(), sources: sources, actions: list, hits: [], scope: scope, query: "", recent: [])
+            #expect(commands.allSatisfy { $0.group == (scope.group ?? .actions) })
+            if scope == .all || scope == .actions { #expect(!commands.isEmpty) }
+        }
+    }
+
     private func command(_ id: String, _ state: WorkspaceState = sample()) -> Command? {
         CommandCatalog.commands(for: state).first { $0.id == id }
     }

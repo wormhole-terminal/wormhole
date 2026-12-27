@@ -9,19 +9,23 @@ import WordsModel
 struct PaletteFooterView: View {
     let hints: [KeyHint]
     let trailing: PaletteFooter.Trailing
-    @Environment(\.tokens) private var tokens
 
     var body: some View {
         HStack(spacing: Space._4) {
-            ForEach(hints, id: \.keys) { KeyHintView(keys: $0.keys, label: $0.label) }
+            ForEach(hints, id: \.keys) { hint in
+                HStack(spacing: Space._1) {
+                    Text(hint.keys == "tab" ? "⇥" : hint.keys)
+                    Text(hint.label)
+                }
+            }
             Spacer(minLength: 0)
             trailingText
         }
-        .font(.system(size: tokens.size(.caption)))
-        .foregroundStyle(tokens.textMuted)
+        .font(.system(size: 12))
+        .foregroundStyle(.secondary)
         .padding(.horizontal, Space._4)
-        .frame(height: Metric.paletteRowHeight)
-        .overlay(alignment: .top) { Rule(color: tokens.border, width: tokens.metrics.borderWidth) }
+        .frame(height: 40)
+        .lineLimit(1)
     }
 
     @ViewBuilder private var trailingText: some View {
@@ -31,7 +35,7 @@ struct PaletteFooterView: View {
         case .actionsHint:
             HStack(spacing: Space._1) {
                 Text(Words.text("palette-actions-hint-type", fallback: "Type"))
-                Text(">").font(.system(size: tokens.size(.caption), design: .monospaced)).foregroundStyle(tokens.textPrimary)
+                Text(">").font(.system(size: 12, design: .monospaced)).foregroundStyle(.primary)
                 Text(Words.text("palette-actions-hint-for-actions", fallback: "for actions"))
             }
         case .none: EmptyView()
