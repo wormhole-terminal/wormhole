@@ -39,7 +39,6 @@ struct PageScaffold<Action: View, Content: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollIndicators(.automatic)
-            .background(tokens.surfaceWindow)
             .task(id: revealed) {
                 guard let revealed else { return }
                 // Under Reduce Motion the page jumps to the row, as GPUI's `scroll_to_item` does.

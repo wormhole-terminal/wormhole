@@ -305,6 +305,22 @@ mod theme_files {
         SettingsHandle::open_at(&DataRoot::new(data), &ProfileId::default_profile(), Arc::new(Quiet))
     }
 
+    #[test]
+    fn importing_a_light_theme_follows_the_picker_mode() {
+        crate::isolate_for_tests();
+        let scratch = tempfile::tempdir().expect("scratch dir");
+        let file = scratch.path().join("Day.json");
+        super::write_file(&file, r##"{"name":"Day","extends":"Wormhole Light"}"##);
+        for (mode, light) in [("system", true), ("light", true), ("dark", false)] {
+            let data = tempfile::tempdir().expect("data dir");
+            let handle = handle(data.path());
+            handle.set("theme_mode".into(), format!("\"{mode}\"")).expect("mode");
+            handle.import_theme(file.to_string_lossy().into_owned()).expect("imported");
+            let plan = handle.theme_trash_plan("Day".into()).expect("a user theme");
+            assert_eq!((plan.dark, plan.light), (!light, light), "{mode}");
+        }
+    }
+
     /// An imported theme is among the profile's themes and picked; moving it to the Trash is planned with the pick
     /// that names it, which goes back to the default first and comes back when the move fails.
     #[test]

@@ -1,7 +1,7 @@
 // The two side columns' own surfaces: the sidebar's (its title row over the list) and the right panel's (its
 // tab bar over the tab). Each paints its translucent surface at the window's opacity over the blur, as at rest
-// and while it slides, so the one choice cannot drift between them. On Liquid Glass the sidebar paints none:
-// the system's glass lies behind it, its cards float on it.
+// and while it slides, so the one choice cannot drift between them. Liquid Glass sits on the cards, over the same
+// column tint, so the opacity slider still controls the space around them.
 
 import DesignSystem
 import SwiftUI
@@ -27,7 +27,7 @@ struct SidebarColumn: View {
                 never: { hub.neverAgentsTip() }, keep: { hub.keepAgentsTip() })
         }
         .environment(\.columnMargins, look.margins)
-        .background { if !look.glassOn { look.columnSurface(colours.sidebar, colours) } }
+        .background(look.columnSurface(colours.sidebar, colours))
     }
 }
 

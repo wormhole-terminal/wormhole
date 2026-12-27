@@ -15,8 +15,14 @@ import WorkspaceModel
 @MainActor @Observable
 public final class WindowLook {
     /// The surfaces' opacity over the blur, 0.3...1.0 (`opacity`, 0.8 by default).
-    public var opacity: CGFloat = 0.8
-    public var blur = true
+    public var opacity: CGFloat {
+        get { themes.settings.look.opacity }
+        set { if opacity != newValue { themes.settings.look.opacity = newValue } }
+    }
+    public var blur: Bool {
+        get { themes.settings.look.blur }
+        set { if blur != newValue { themes.settings.look.blur = newValue } }
+    }
     /// Liquid Glass under the sidebar and the panel (macOS 26 and later), off by default as in the GPUI app.
     public var liquidGlass = false
     /// The sidebar, the terminal's column, the right panel and the status bar painted with one colour, with no lines between them
@@ -87,9 +93,6 @@ public final class WindowLook {
     public var backdropSummary: String {
         "surfaces opacity=\(effectiveOpacity) blur_behind=\(blurShown) cards_glass=\(glassOn) one_fill=\(oneBackground) system_opaque=\(systemOpaque)"  // text: the control folder's output
     }
-
-    /// `colour` at the window's opacity: every surface paints translucent over the blur.
-    func surface(_ colour: Color) -> Color { colour.opacity(effectiveOpacity) }
 
     public static let macHasGlass: Bool = NSClassFromString("NSGlassEffectView") != nil // text: AppKit class name
 

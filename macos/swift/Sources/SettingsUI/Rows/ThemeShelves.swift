@@ -4,6 +4,7 @@
 // control folder's `theme-cards` reads the same.
 
 import DesignSystem
+import Foundation
 import SettingsModel
 import WordsModel
 
@@ -17,40 +18,85 @@ struct ThemeCardEntry: Identifiable {
     var newer: Int?
     /// What `hidden_themes` holds for it (core's `ThemeEntry::value`): a built-in's name, a file's path.
     var hideValue: String { path ?? value }
-    var id: String { value }
-    func isPicked(_ picked: String?) -> Bool { picked == value || (path != nil && picked == path) }
+    var id: String { path.map { $0 + "#" + value } ?? theme.id }
+
+    func matchesPick(_ pick: String) -> Bool {
+        path == pick || value == pick || theme.id == pick || theme.name.caseInsensitiveCompare(pick) == .orderedSame
+    }
+
+    var isPicked = false
 
     /// What the card's menu holds (`theme_picker/card.rs:84` `card_menu`): Hide theme unless the card is the pick, which
     /// keeps its place, and Move to Trash… for a theme with a file. The right-click menu and VoiceOver's actions are both
     /// made from it.
     enum MenuEntry: Hashable { case hide, trash }
 
-    func menu(picked: String?) -> [MenuEntry] { (isPicked(picked) ? [] : [.hide]) + (path == nil ? [] : [.trash]) }
+    var menu: [MenuEntry] { (isPicked ? [] : [.hide]) + (path == nil ? [] : [.trash]) }
 }
 
 @MainActor
 struct ThemeShelves {
-    let model: SettingsModel
-    let filter: String
-
-    /// How many cards a shelf shows until "Show all".
     nonisolated static let collapsed = 4
+    let hidden: [String]
+    let shelves: [ThemeAppearance]
+    private let count: Int
+    private let listed: [ThemeAppearance: [ThemeCardEntry]]
+    private let known: [ThemeCardEntry]
 
-    var hidden: [String] { model.value("hidden_themes").array?.compactMap(\.string) ?? [] }
+    private static let builtIns = ThemeLibrary.bundled.themes.map { ThemeCardEntry(theme: $0, value: $0.name) }
 
-    /// One shelf under Dark or Light, two under Match system (`shelves`).
-    var shelves: [ThemeAppearance] {
+    /// Build a single snapshot for the filter count, visible cards, keyboard navigation and VoiceOver.
+    init(model: SettingsModel, filter: String) {
+        let hidden = model.value("hidden_themes").array?.compactMap(\.string) ?? []
+        self.hidden = hidden
         switch model.value("theme_mode").string {
-        case "dark": [.dark]
-        case "light": [.light]
-        default: [.dark, .light]
+        case "dark": shelves = [.dark]
+        case "light": shelves = [.light]
+        default: shelves = [.dark, .light]
         }
+        let store = ThemeStore.shared
+        let kinds = shelves
+        let picks = Dictionary(uniqueKeysWithValues: kinds.map { kind in
+            let raw = model.value(Self.key(kind)).string?.trimmingCharacters(in: .whitespaces) ?? ""
+            return (kind, raw.hasPrefix("~/") ? (raw as NSString).expandingTildeInPath : raw)
+        })
+        let yours = store.userThemes.compactMap { summary -> ThemeCardEntry? in
+            guard let kind = summary.appearance else { return nil }
+            // In a fixed mode an import can be the pick even when its own appearance differs.
+            guard kinds.contains(kind) || !hidden.isEmpty || picks.values.contains(where: {
+                $0 == summary.path || $0 == summary.id || summary.name.caseInsensitiveCompare($0) == .orderedSame
+            }), let theme = store.userTheme(summary) else { return nil }
+            return ThemeCardEntry(theme: theme, value: summary.id, path: summary.path, newer: summary.newer)
+        }
+        known = Self.builtIns + yours
+        var count = 0
+        var listed: [ThemeAppearance: [ThemeCardEntry]] = [:]
+        for kind in shelves {
+            let pick = picks[kind] ?? ""
+            // A path may hold several variants. Only the first matching card is the pick.
+            let selected = yours.first { $0.matchesPick(pick) } ?? Self.builtIns.first { $0.matchesPick(pick) }
+            var cards: [ThemeCardEntry] = []
+            for var card in known {
+                card.isPicked = card.id == selected?.id
+                guard card.theme.appearance == kind || (card.isPicked && kinds.count == 1) else { continue }
+                if !hidden.isEmpty, !card.isPicked,
+                    model.host.themeHidden(card.hideValue) ?? hidden.contains(where: card.matchesPick) { continue }
+                count += 1
+                guard filter.isEmpty || card.theme.name.localizedCaseInsensitiveContains(filter)
+                    || card.theme.family?.name.localizedCaseInsensitiveContains(filter) == true else { continue }
+                if card.isPicked { cards.insert(card, at: 0) } else { cards.append(card) }
+            }
+            listed[kind] = cards
+        }
+        self.listed = listed
+        self.count = count
     }
+
+    func cards(appearance: ThemeAppearance) -> [ThemeCardEntry] { listed[appearance] ?? [] }
 
     /// "Filter 60 themes": how many there are to filter, the hidden ones apart.
     var filterPlaceholder: String {
-        let count = shelves.flatMap { cards(appearance: $0, filtered: false) }.count
-        return count == 0
+        count == 0
             ? Words.text("settings-appearance-filter-themes", fallback: "Filter themes")
             : Words.text("settings-appearance-filter-themes-count", ["count": .whole(count)], fallback: "Filter \(count) theme\(count == 1 ? "" : "s")")
     }
@@ -58,49 +104,25 @@ struct ThemeShelves {
     /// The setting a shelf's pick is written to.
     static func key(_ appearance: ThemeAppearance) -> String { appearance == .dark ? "theme" : "theme_light" }
 
-    /// What a card's band says (`theme_picker` `labels`): the family's name when the family has one version of the card's
-    /// kind (its shelf then holds only that one), else the version's own name ("Soltari Dim").
-    func label(_ theme: Theme) -> String {
-        guard let family = theme.family else { return theme.name }
-        let ofKind = ThemeLibrary.bundled.themes.filter { $0.family?.name == family.name && $0.appearance == theme.appearance }
-        return ofKind.count == 1 ? family.name : theme.name
-    }
-
-    /// The filter box looks in a card's own name and its family's.
-    func matches(_ theme: Theme) -> Bool {
-        filter.isEmpty || theme.name.localizedCaseInsensitiveContains(filter) || theme.family?.name.localizedCaseInsensitiveContains(filter) == true
-    }
-
-    /// Whether the picker leaves the card out: core's rule over its value, by name where there is no core.
-    func isHidden(_ card: ThemeCardEntry) -> Bool {
-        model.host.themeHidden(card.hideValue) ?? hidden.contains { $0.localizedCaseInsensitiveCompare(card.theme.name) == .orderedSame }
-    }
-
-    /// The cards of one kind, the pick first: the built-in themes then the person's own (`catalog_in`), without the hidden
-    /// ones unless one is a pick, and narrowed by the filter box.
-    func cards(appearance: ThemeAppearance, filtered: Bool = true) -> [ThemeCardEntry] {
-        let picked = model.value(Self.key(appearance)).string
-        let store = ThemeStore.shared
-        let yours = store.userThemes.filter { $0.appearance == appearance }.compactMap { summary in
-            store.userTheme(summary).map { ThemeCardEntry(theme: $0, value: summary.id, path: summary.path, newer: summary.newer) }
-        }
-        return (ThemeLibrary.bundled.themes.map { ThemeCardEntry(theme: $0, value: $0.name) } + yours).filter {
-            $0.theme.appearance == appearance && (!filtered || matches($0.theme)) && ($0.isPicked(picked) || !isHidden($0))
-        }.sorted { ($0.isPicked(picked) ? 0 : 1) < ($1.isPicked(picked) ? 0 : 1) }
-    }
-
-    /// Dark or Light beside a hidden theme's name, from the card it is (none for a name no theme has any more).
-    func kind(ofHidden value: String) -> (name: String, kind: String?) {
-        for appearance in ThemeAppearance.allCases {
-            let known = ThemeLibrary.bundled.themes.map { ThemeCardEntry(theme: $0, value: $0.name) }
-                + ThemeStore.shared.userThemes.filter { $0.appearance == appearance }.compactMap { summary in
-                    ThemeStore.shared.userTheme(summary).map { ThemeCardEntry(theme: $0, value: summary.id, path: summary.path) }
-                }
-            if let card = known.first(where: { $0.theme.appearance == appearance && ($0.hideValue == value || $0.theme.name.localizedCaseInsensitiveCompare(value) == .orderedSame) }) {
-                let kind = appearance == .dark ? Words.text("settings-appearance-dark", fallback: "Dark") : Words.text("settings-appearance-light", fallback: "Light")
-                return (label(card.theme), kind)
+    /// Shorten a family name only when there is one version of its kind.
+    private static let labels: [String: String] = {
+        let groups = Dictionary(grouping: builtIns, by: { $0.theme.family?.name })
+        var labels: [String: String] = [:]
+        for (family, cards) in groups {
+            guard let family else { continue }
+            for group in Dictionary(grouping: cards, by: { $0.theme.appearance }).values where group.count == 1 {
+                labels[group[0].theme.id] = family
             }
         }
-        return (value, nil)
+        return labels
+    }()
+
+    func label(_ theme: Theme) -> String { Self.labels[theme.id] ?? theme.name }
+
+    func kind(ofHidden value: String) -> (name: String, kind: String?) {
+        guard let card = known.first(where: { $0.matchesPick(value) }) else { return (value, nil) }
+        let kind = card.theme.appearance == .dark
+            ? Words.text("settings-appearance-dark", fallback: "Dark") : Words.text("settings-appearance-light", fallback: "Light")
+        return (label(card.theme), kind)
     }
 }

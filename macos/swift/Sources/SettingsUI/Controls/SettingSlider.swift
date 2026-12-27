@@ -21,7 +21,10 @@ struct SettingSlider: View {
     var body: some View {
         HStack(spacing: Space._3) {
             // The ticks form of the system slider has no step: the value is snapped to the schema's step here.
-            Slider(value: Binding(get: { value }, set: { onChange(spec.min + (($0 - spec.min) / spec.step).rounded() * spec.step) }), in: spec.min...spec.max) {
+            Slider(value: Binding(get: { value }, set: { raw in
+                let snapped = spec.min + ((raw - spec.min) / spec.step).rounded() * spec.step
+                if abs(snapped - value) > spec.step / 2 { onChange(snapped) }
+            }), in: spec.min...spec.max) {
                 Text(label)
             } ticks: {
                 SliderTickContentForEach(spec.ticks, id: \.self) { tick in

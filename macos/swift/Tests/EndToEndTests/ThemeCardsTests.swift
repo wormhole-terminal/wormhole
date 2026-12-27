@@ -35,6 +35,19 @@ extension EndToEnd {
         }
     }
 
+    @Test("a saved slug stays selected even when the theme was hidden by name")
+    @MainActor func themeCardSlug() async throws {
+        try await Instance.with { app in
+            await app.send(["set theme_mode=\"dark\"", "set theme=\"nord\"", "set hidden_themes=[\"Nord\"]"])
+            let cards = Readout(await app.until("theme-cards") { Readout($0).first("hidden") != nil })
+            app.expect(cards.all("card").filter { $0.has("picked") }.map(\.label) == ["Nord"], cards.text)
+            app.expect(cards.all("card").first?.label == "Nord", cards.text)
+            await app.send(["set theme=\"Wormhole Light\""])
+            let fixed = Readout(await app.until("theme-cards") { Readout($0).first("card")?["value"] == "Wormhole Light" })
+            app.expect(fixed.first("card")?.has("picked") == true, fixed.text)
+        }
+    }
+
     @Test("a theme file made by a newer Wormhole wears its mark (869)")
     @MainActor func themeCardNewerMark() async throws {
         try await Instance.with { app in

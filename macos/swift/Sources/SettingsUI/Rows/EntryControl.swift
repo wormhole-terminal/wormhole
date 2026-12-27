@@ -16,6 +16,7 @@ struct EntryControl: View {
         switch entry.control {
         case .toggle:
             SettingToggle(label: entry.label, isOn: model.value(key).bool ?? false) { model.set(key, .bool($0)) }
+                .disabled(RowCaptions.inactiveReason(entry, model) != nil)
         case .segmented(let options, let fallback, _):
             OptionPicker(options: options, selected: current(fallback), label: entry.label, segmented: true) { model.set(key, $0) }
         case .select(let options, let fallback):
@@ -37,6 +38,7 @@ struct EntryControl: View {
                     SettingToggle(label: item.label, isOn: model.value(item.key).bool ?? false, isCheckbox: true) { model.set(item.key, .bool($0)) }
                 }
             }
+            .disabled(RowCaptions.inactiveReason(entry, model) != nil)
         case .font(let slot): FontControl(model: model, entry: entry, slot: slot)
         case .partsList(let parts): PartsList(model: model, key: key, parts: parts)
         case .recorder:

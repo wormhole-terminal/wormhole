@@ -114,6 +114,8 @@ extension EndToEnd {
             app.expect(page.under("row", "primary-color").first { $0.kind == "caption" }?.label.hasPrefix("Pick a colour below") == true, "asks for a pick:\n\(page.text)")
             await app.send(["set primary_color=\"#ff8800\""])
             let yours = Readout(await app.until("settings-page") { Readout($0).under("row", "primary-color").contains { $0.kind == "caption" && $0.label.hasPrefix("Yours") } })
+            let swatches = yours.under("row", "primary-color").first { $0.kind == "swatches" }
+            app.expect(swatches?["chosen"] == "#ff8800" && swatches?.words.contains("#ff8800") == true, yours.text)
             app.expect(yours.under("row", "primary-color").first { $0.kind == "caption" }?.label.contains("#ff8800") == true, "Yours · #ff8800:\n\(yours.text)")
         }
     }

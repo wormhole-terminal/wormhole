@@ -23,10 +23,10 @@ struct TerminalColumn: View {
 
     var body: some View {
         let cover = hub.panel.cover
-        let paneCards = look.splitGaps && hub.state.panes.isSplit && cover == nil
+        let column = look.columnSurface(colours.terminal, colours)
         VStack(spacing: 0) {
             PanesUI.TitleSlot {
-                CentreTitle(hub: hub)
+                CentreTitle(hub: hub, selected: hub.state.selectedTerminal, title: hub.state.title)
             } coverTitle: {
                 PanelCoverTitle.carries(cover) ? PanelCoverTitle(controller: hub.panel) : nil
             }
@@ -40,43 +40,59 @@ struct TerminalColumn: View {
             .environment(\.titleTinted, hub.state.selectedGroupHead.map { $0.color != nil || $0.customColor != nil } ?? false)
             .overlay { TitleTintLine(group: hub.state.selectedGroupHead) }
             .background(WindowDragArea())
+            .background(column)
 
             TerminalStage {
                 TerminalPanes(hub: hub)
             } cover: {
                 cover == nil ? nil : PanelCoverView(controller: hub.panel).environment(\.fileIcons, PanelBody.icons)
             }
-            // At the window's opacity, as the terminal's own background is (GPUI paints the pane translucent over the blur).
-            // A split with gaps is its panes' own cards (`PaneFrame`): the gaps between them show the column's fill, as
-            // the gaps between the window's other cards do, and not a card lying behind them.
-            .background { if !paneCards { look.surface(colours.terminalSurface) } }
-            .environment(\.paneBacking, look.surface(colours.terminalSurface))
+            // Metal paints the grid's background, including colours set by a terminal program. A second
+            // translucent layer here would turn 50% opacity into 75%. Covers paint their own surface.
+            .background { if cover == nil && !look.isTranslucent { colours.terminalSurface } }
+            .environment(\.paneBacking, column)
             .overlay { NoticeChipHost(center: hub.notices) }
             .clipShape(RoundedRectangle(cornerRadius: Metric.cardRadius))
             // Named for inspect mode, so a measurement of the window has the card the title row and the columns stand around.
             .inspectSite("terminal.card")
             .padding([.horizontal, .bottom], Chrome.surfaceInset)
+            .background {
+                TerminalMargin().fill(column, style: FillStyle(eoFill: true))
+            }
         }
-        .background(look.columnSurface(colours.terminal, colours))
+    }
+}
+
+/// Only the margins and rounded corners around the grid take the column colour.
+struct TerminalMargin: Shape {
+    func path(in rect: CGRect) -> Path {
+        let inset = Chrome.surfaceInset
+        let card = CGRect(x: rect.minX + inset, y: rect.minY, width: rect.width - 2 * inset, height: rect.height - inset)
+        var path = Path(rect)
+        if !card.isEmpty { path.addPath(RoundedRectangle(cornerRadius: Metric.cardRadius).path(in: card)) }
+        return path
     }
 }
 
 /// The selected terminal's breadcrumb and the buttons at the row's other end.
 private struct CentreTitle: View {
     let hub: WindowHub
+    // Keep the expensive breadcrumb layout independent of other terminals changing their names.
+    let selected: TerminalSummary?
+    let title: TitleState?
     @Environment(WindowLook.self) private var look
     /// How long the terminal has been in its state, as the core says it; read again when the words would read differently.
     @State private var aged: (since: UInt64, waited: Waited)?
 
     var body: some View {
-        if let terminal = hub.state.selectedTerminal {
+        if let terminal = selected {
             let first = terminal.since.flatMap { hub.store.waited(since: $0) }
             let waited = aged.flatMap { $0.since == terminal.since ? $0.waited : nil } ?? first
             let facts = TitleFactsMaker.facts(
                 for: terminal, row: hub.titleRow, statusBarOn: look.statusBar, gauge: hub.gauges.gauge(for: terminal),
-                extras: hub.state.title, waited: waited)
+                extras: title, waited: waited)
             TitleRowView(
-                facts: facts, arrangement: hub.state.title.map { TitleArrangement($0, facts: facts) }, fitting: hub.rowFitting,
+                facts: facts, arrangement: title.map { TitleArrangement($0, facts: facts) }, fitting: hub.rowFitting,
                 actions: hub.titleActions(for: terminal, appearance: look.sidebar), backend: hub.openIn, icon: SystemOpenIn.icon)
                 .modifier(TitleFileDrop { hub.terminals.existing(terminal.id)?.insertDropped($0) })
                 .task(id: waited) {

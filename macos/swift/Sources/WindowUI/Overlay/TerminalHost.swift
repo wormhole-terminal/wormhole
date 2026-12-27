@@ -36,10 +36,10 @@ struct TerminalHost: NSViewRepresentable {
         // has the new view: it would take that view along, and its removal would leave the pane empty.
         guard isCurrent() else { return }
         guard let wanted = views.view(for: id) else { return host.show(nil) }
+        // The first drawable is presented as the view joins its window, so it needs the opacity first.
+        wanted.backgroundOpacity = Double(opacity)
         host.show(wanted, takesKeys: { views.takesKeys() })
         wanted.onPress = pressed
-        // The pane is painted at the window's opacity, as every surface is (`WindowLook.surface`).
-        wanted.backgroundOpacity = Double(opacity)
     }
 
     static func dismantleNSView(_ host: Container, coordinator: ()) { host.show(nil) }

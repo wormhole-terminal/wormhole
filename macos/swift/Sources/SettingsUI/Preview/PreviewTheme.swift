@@ -1,5 +1,5 @@
-// The tokens a scene draws with: the theme the settings pick for the appearance in force, not the settings
-// window's own (they differ for a moment while a pick is applied, and always in the theme cards).
+// Prefer the live tokens, including the accent, branch, opacity and accessibility adjustments.
+// A model still waiting for its pick to apply can preview a bundled theme immediately.
 
 import DesignSystem
 import SettingsModel
@@ -11,7 +11,8 @@ enum PreviewTheme {
         let mode = ThemeMode(rawValue: model.value("theme_mode").string ?? "") ?? .system
         let dark = mode.appearance(system: store.systemAppearance) == .dark
         let name = model.value(dark ? "theme" : "theme_light").string
-        let theme = store.library.themes.first { $0.name == name } ?? store.theme
+        guard let theme = store.library.themes.first(where: { $0.name == name || $0.id == name }),
+            theme.id != store.theme.id, store.preview == nil else { return store.tokens }
         return theme.tokens(increaseContrast: store.increaseContrast)
     }
 

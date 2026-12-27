@@ -57,6 +57,19 @@ final class ThemeLookTests: XCTestCase {
         }
     }
 
+    func testCardResolvesOnceUntilTheFolderIsReloaded() throws {
+        let store = store()
+        let resolver = DumpResolver()
+        store.resolver = resolver
+        store.themesDirectory = URL(fileURLWithPath: "/themes")
+        let mine = try XCTUnwrap(store.userThemes.first)
+        for _ in 0..<5 { XCTAssertNotNil(store.userTheme(mine)) }
+        XCTAssertEqual(resolver.requests.count, 1)
+        store.reloadThemes()
+        XCTAssertNotNil(store.userTheme(mine))
+        XCTAssertEqual(resolver.requests.count, 2)
+    }
+
     func testAUserThemeAndPicksGoThroughTheResolver() throws {
         let store = store()
         let resolver = DumpResolver()

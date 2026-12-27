@@ -1,6 +1,6 @@
 // The strip at the top of a page that has a scene (`render_preview_strip`): a quiet head (the label and the
 // scene's name), then one flat rounded stage with the scene centred on it, and under it a caption where the
-// picture needs one. The same height on every page. Scenes draw only themselves.
+// picture needs one. Appearance uses the width for the window itself so its picker stays in reach.
 
 import DesignSystem
 import SettingsModel
@@ -12,6 +12,18 @@ struct PreviewStrip: View {
     @Environment(\.tokens) private var tokens
 
     var body: some View {
+        Group {
+            if scene == .window {
+                sceneView.help(scene.caption ?? scene.spoken)
+            } else {
+                stage
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(scene.spoken)
+    }
+
+    private var stage: some View {
         VStack(alignment: .leading, spacing: Space._2) {
             HStack(spacing: Space._2) {
                 Text(SettingsText.preview).textRole(.label).foregroundStyle(tokens.textMuted)
@@ -32,8 +44,6 @@ struct PreviewStrip: View {
                     .lineLimit(1).padding(.horizontal, Space._4)
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(scene.spoken)
     }
 
     @ViewBuilder private var sceneView: some View {

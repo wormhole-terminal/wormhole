@@ -25,10 +25,10 @@ impl Config {
     /// Copy a theme file into the themes dir and select it. A different file
     /// already there under the same name is kept: the copy gets a new name.
     pub fn import_theme(&mut self, source: &Path) -> Result<(), String> {
-        load_theme_path(&self.themes, source)?;
+        let appearance = load_theme_path(&self.themes, source)?.appearance;
         let target = import_into(&self.themes, source)?;
         let value = target.to_string_lossy().into_owned();
-        self.update(|s| s.theme = value);
+        self.update(|s| super::picks::set_pick(s, value, appearance));
         Ok(())
     }
 

@@ -15,16 +15,16 @@ public final class ThemeStore {
 
     public let library: ThemeLibrary
     public var settings: ThemeSettings {
-        didSet {
-            refresh()
-        }
+        didSet { if settings != oldValue { refresh() } }
     }
     /// macOS's appearance, Increase Contrast and Reduce Transparency: followed live unless `follows` was false.
-    public var systemAppearance: ThemeAppearance = .dark { didSet { refresh() } }
-    public var increaseContrast = false { didSet { refresh() } }
+    public var systemAppearance: ThemeAppearance = .dark {
+        didSet { if systemAppearance != oldValue && settings.mode == .system { refresh() } }
+    }
+    public var increaseContrast = false { didSet { if increaseContrast != oldValue { refresh() } } }
     /// Every window opaque, as in the GPUI app: no surface lets the desktop through and the text stands as the
     /// opaque rules made it.
-    public var reduceTransparency = false { didSet { refresh() } }
+    public var reduceTransparency = false { didSet { if reduceTransparency != oldValue { refresh() } } }
     /// Reduce Motion: the chrome's animations hold still or fade (`\.reduceMotion`, set at each window's root by `.themed()`).
     public var reduceMotion = false
     /// The Animate icons setting, for every window's icons (`\.iconAnimations`, set by Settings).
@@ -61,6 +61,9 @@ public final class ThemeStore {
 
     /// Where the person's picks are written (the settings, core's rule); `nil` holds them here only.
     @ObservationIgnored public var picks: (any ThemePicking)?
+    // Replacing the cache invalidates cards even when an edited file still has the same summary.
+    // Filling it on demand during a render must not publish changes.
+    var cardCache = ThemeCardCache()
     @ObservationIgnored var filesStamp: String?
     @ObservationIgnored private let look: SystemLook?
 

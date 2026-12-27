@@ -24,7 +24,6 @@ public enum ThemeCardsReadout {
                 pairs: [("mode", model.value("theme_mode").string ?? "system"), ("filter", filter), ("placeholder", listing.filterPlaceholder)])
         ]
         for appearance in listing.shelves {
-            let picked = model.value(ThemeShelves.key(appearance)).string
             let cards = listing.cards(appearance: appearance)
             let heading = appearance == .dark
                 ? Words.text("settings-appearance-in-dark-mode", fallback: "In Dark Mode") : Words.text("settings-appearance-in-light-mode", fallback: "In Light Mode")
@@ -36,7 +35,7 @@ public enum ThemeCardsReadout {
                 var pairs = [("value", card.value)]
                 if let newer = card.newer { pairs.append(("newer", String(newer))) }
                 if let path = card.path { pairs.append(("file", path)) }
-                lines.append(Readout.under("card", quoted: [listing.label(card.theme)], pairs: pairs, flags: [Readout.flag("picked", card.isPicked(picked))]))
+                lines.append(Readout.under("card", quoted: [listing.label(card.theme)], pairs: pairs, flags: [Readout.flag("picked", card.isPicked)]))
             }
         }
         // `ThemeCards`: the line under the shelves while a filter leaves every shelf empty.

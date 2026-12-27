@@ -3,13 +3,12 @@
 
 import Foundation
 
+@MainActor final class ThemeCardCache {
+    var themes: [String: Theme?] = [:]
+}
+
 extension ThemeStore {
     func refresh() {
-        if let preview {
-            // The draft is judged by the resolver already, in the contrast it was asked for, and shows opaque.
-            (theme, tokens, problem) = (preview, preview.tokens(increaseContrast: increaseContrast), nil)
-            return
-        }
         let reference = appearance == .dark ? settings.darkTheme : settings.lightTheme
         let opaque = reduceTransparency || increaseContrast
         let look = opaque ? WindowLook(opacity: 1, blur: false) : settings.look
@@ -19,7 +18,8 @@ extension ThemeStore {
         var shown: (theme: Theme, tokens: ThemeTokens)?
         var problem: String?
 
-        if bundled == nil || customised || !(opaque || atDefaultLook) {
+        // Studio supplies the draft palette. It still uses the window's opacity, borders and font.
+        if preview == nil, bundled == nil || customised || !(opaque || atDefaultLook) {
             if let resolver {
                 do {
                     let request = ThemeRequest(
@@ -36,7 +36,7 @@ extension ThemeStore {
         }
         // The dump: exact for a bundled theme at its default look. Without the resolver a pick, or an opacity
         // other than the default, shows as opaque text over the translucent surfaces.
-        let base = shown?.theme ?? bundled ?? library.theme(id: library.defaultDark) ?? library.themes[0]
+        let base = preview ?? shown?.theme ?? bundled ?? library.theme(id: library.defaultDark) ?? library.themes[0]
         let resolved = shown?.tokens ?? base.tokens(increaseContrast: increaseContrast)
         let seen = opaque ? nil : (shown != nil || atDefaultLook ? resolved.translucent : nil)
         let windowed = resolved.windowed(opacity: look.opacity, text: seen)
@@ -47,11 +47,14 @@ extension ThemeStore {
 
     /// A user theme in its own colours at the default look, for a card of the theme picker; nil when it does not resolve.
     public func userTheme(_ summary: ThemeSummary) -> Theme? {
+        if let cached = cardCache.themes[summary.id] { return cached }
         guard let resolver else { return nil }
         let request = ThemeRequest(
             theme: summary.id, themesDirectory: themesDirectory, primary: "", branch: "", increaseContrast: false,
             look: library.defaultLook)
-        return (try? ResolvedTheme(json: resolver.resolve(request)))?.theme
+        let theme = (try? ResolvedTheme(json: resolver.resolve(request)))?.theme
+        cardCache.themes.updateValue(theme, forKey: summary.id)
+        return theme
     }
 
     /// Reads the themes folder again: a theme was saved or trashed there.
@@ -67,6 +70,7 @@ extension ThemeStore {
     }
 
     func reloadUserThemes() {
+        cardCache = ThemeCardCache()
         if let resolver, let directory = themesDirectory {
             filesStamp = resolver.filesStamp(in: directory, picks: [settings.darkTheme, settings.lightTheme])
             userThemes = (try? JSONDecoder().decode([ThemeSummary].self, from: resolver.userThemes(in: directory))) ?? []

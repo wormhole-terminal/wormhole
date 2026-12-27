@@ -15,7 +15,9 @@ struct PanelCard<Content: View>: View {
         let sides = margins.sides(own: PanelMetrics.cardMargin, in: .panel)
         VStack(spacing: 0) { content }
             .padding(PanelMetrics.cardPad)
-            .background(tokens.card, in: shape)
+            .background {
+                if glass { shape.fill(.clear).glassEffect(.regular, in: shape) } else { shape.fill(tokens.card) }
+            }
             // As the sidebar's cards: a card is its fill, and keeps its hairline on Liquid Glass only.
             .overlay { if glass { shape.strokeBorder(tokens.cardEdge, lineWidth: tokens.metrics.borderWidth) } }
             .marked("panel.card")

@@ -14,22 +14,25 @@ struct PaneFrame<Header: View, Content: View>: View {
     @ViewBuilder let header: () -> Header
     @ViewBuilder let content: () -> Content
     @Environment(\.tokens) private var tokens
-    @Environment(\.paneBacking) private var backing
+
+    /// Dimming fades the Metal background along with the text. Replace just the missing alpha
+    /// so moving focus never changes how much of the desktop shows through a pane.
+    private var dimBacking: Double {
+        guard !focused else { return 0 }
+        let alpha = tokens.rgba(named: "surface.window")?.alpha ?? 1
+        let dimmed = alpha * PaneMetrics.dim
+        return (alpha - dimmed) / (1 - dimmed)
+    }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: gaps ? Metric.cardRadius : 0, style: .continuous)
         VStack(spacing: 0) {
-            header()
+            header().background(tokens.surfaceWindow)
             // The grid's own padding is the pane's inset: its text stands under the header's tile.
             content()
                 .opacity(focused ? 1 : PaneMetrics.dim)
+                .background(tokens.terminal.background.color.opacity(dimBacking))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .background {
-            if gaps {
-                shape.fill(backing)
-                shape.fill(tokens.surfaceWindow)
-            }
         }
         .clipShape(shape)
         .overlay {
@@ -41,11 +44,4 @@ struct PaneFrame<Header: View, Content: View>: View {
         .opacity(lifted ? PaneMetrics.dragLift : 1)
         .motion(Motion.selection, value: focused)
     }
-}
-
-extension EnvironmentValues {
-    /// What a pane that is its own card paints under its fill: the terminal card's surface at the window's opacity. That
-    /// card lay behind the whole split and showed in the gaps; now each pane carries its own piece of it, so a pane looks
-    /// as it did and a gap shows the window's ground.
-    @Entry public var paneBacking: Color = .clear
 }

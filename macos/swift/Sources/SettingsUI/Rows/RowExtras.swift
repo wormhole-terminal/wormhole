@@ -52,9 +52,11 @@ private struct OpaqueNote: View {
 /// Below 95 % without the blur the desktop shows sharp behind the text: a warning with the button that turns blur on.
 private struct BlurWarning: View {
     let model: SettingsModel
+    @Environment(\.reduceTransparency) private var reduceTransparency
+    @Environment(\.increaseContrast) private var increaseContrast
 
     var body: some View {
-        if model.host.blurIsUnsafe(opacity: model.value("opacity").number ?? 1, blur: model.value("blur").bool ?? true) {
+        if !reduceTransparency && !increaseContrast && model.host.blurIsUnsafe(opacity: model.value("opacity").number ?? 1, blur: model.value("blur").bool ?? true) {
             Banner(
                 kind: .warning,
                 text: Words.text("settings-appearance-blur-off-warning", fallback: "Without blur the desktop shows sharp behind the text: below 95 % opacity it may not read.")
@@ -90,7 +92,7 @@ private struct GlassNote: View {
     let palette = ThemeStore.shared.theme.tokens().terminal.ansi
     var colors: [String] = []
     for hex in order.compactMap({ palette.indices.contains($0) ? palette[$0].hexOpaque : nil }) + (chosen.map { [$0] } ?? []) {
-        if hex != skip, !colors.contains(hex) { colors.append(hex) }
+        if hex != skip || hex == chosen, !colors.contains(hex) { colors.append(hex) }
     }
     return colors
 }
@@ -108,19 +110,17 @@ private struct PrimarySwatches: View {
         let usesTheme = model.value("theme_primary").bool ?? true
         if !usesTheme {
             let raw = (model.value("primary_color").string ?? "").trimmingCharacters(in: .whitespaces).lowercased()
-            let chosen = Color(hex: raw) == nil ? nil : raw
+            let chosen = Color.accentHex(raw)
             let themePrimary = ThemeStore.shared.theme.tokens().rgba(named: "primary")?.hexOpaque
             SwatchRow(colors: offeredSwatches(ansi: [2, 5, 1, 3, 6, 4], skip: themePrimary, chosen: chosen), chosen: chosen) {
-                model.set("primary_color", .string($0))
-                model.set("theme_primary", .bool(false))
+                if $0 != chosen { model.set("primary_color", .string($0)) }
             }
             .padding(.vertical, Space._1)
         }
     }
 }
 
-/// Branch colour: Custom: the theme's ANSI colours, the one picked, and a well for any other. A pick is written with
-/// the choice of Custom, as `Settings::choose_branch_color` does.
+/// The theme's ANSI colours, the current custom branch colour and a well for any other.
 private struct BranchSwatches: View {
     let model: SettingsModel
     let entry: SettingsSchema.Entry
@@ -128,11 +128,11 @@ private struct BranchSwatches: View {
     var body: some View {
         if model.value("branch_color").string == "custom" {
             let text = (model.value("branch_color_custom").string ?? "").trimmingCharacters(in: .whitespaces).lowercased()
-            let chosen = Color(hex: text) == nil ? nil : text
+            let chosen = Color.accentHex(text)
             SwatchRow(colors: offeredSwatches(ansi: [5, 1, 3, 2, 6, 4], skip: nil, chosen: chosen), chosen: chosen, pick: pick) {
                 ColorPicker(
                     entry.label,
-                    selection: Binding(get: { Color(hex: chosen ?? "") ?? .accentColor }, set: { pick($0.hexString) }),
+                    selection: Binding(get: { Color(hex: chosen ?? "") ?? ThemeStore.shared.tokens.gitBranch }, set: { pick($0.hexString) }),
                     supportsOpacity: false
                 )
                 .labelsHidden()
@@ -142,8 +142,7 @@ private struct BranchSwatches: View {
     }
 
     private func pick(_ hex: String) {
-        model.set("branch_color_custom", .string(hex))
-        model.set("branch_color", .string("custom"))
+        if model.value("branch_color_custom").string != hex { model.set("branch_color_custom", .string(hex)) }
     }
 }
 
@@ -170,6 +169,7 @@ struct SwatchRow<Extra: View>: View {
                         }
                 }
                 .buttonStyle(.plain)
+                .help(hex)
                 .accessibilityLabel(hex)
                 .accessibilityAddTraits(hex == chosen ? .isSelected : [])
             }

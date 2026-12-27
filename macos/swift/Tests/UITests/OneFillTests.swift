@@ -22,15 +22,24 @@ import WorkspaceModel
 
     @Test func withItOnEveryColumnPaintsTheOneFillAndOffEachItsOwn() {
         let look = look()
+        look.opacity = 0.5
         let colours = ChromeColours(tokens: look.themes.tokens)
+        #expect(look.themes.tokens.rgba(named: "sidebar.background")?.alpha == 0.5)
         for own in [colours.sidebar, colours.panel, colours.terminal] {
-            #expect(look.columnSurface(own, colours) == look.surface(colours.oneFill))
+            #expect(look.columnSurface(own, colours) == colours.oneFill)
         }
         look.oneBackground = false
-        #expect(look.columnSurface(colours.sidebar, colours) == look.surface(colours.sidebar))
-        #expect(look.columnSurface(colours.panel, colours) == look.surface(colours.panel))
-        #expect(look.columnSurface(colours.terminal, colours) == look.surface(colours.terminal))
+        #expect(look.columnSurface(colours.sidebar, colours) == colours.sidebar)
+        #expect(look.columnSurface(colours.panel, colours) == colours.panel)
+        #expect(look.columnSurface(colours.terminal, colours) == colours.terminal)
         #expect(look.backdropSummary.contains("one_fill=false"))
+    }
+
+    @Test func columnFillStopsAtTheMetalGrid() {
+        let path = TerminalMargin().path(in: CGRect(x: 0, y: 0, width: 720, height: 480))
+        #expect(path.contains(CGPoint(x: 4, y: 200), eoFill: true))
+        #expect(path.contains(CGPoint(x: 360, y: 476), eoFill: true))
+        #expect(!path.contains(CGPoint(x: 360, y: 200), eoFill: true))
     }
 
     @Test func withItOnNoLineIsDrawnWhateverColumnDividersSays() {

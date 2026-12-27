@@ -19,6 +19,20 @@ final class DocumentTests: XCTestCase {
         XCTAssertEqual(fixtures.store.preview?.name, "Nord Custom", "every window previews the draft")
     }
 
+    func testPreviewKeepsWindowSettingsWithoutChangingTheDraft() throws {
+        let doc = try fixtures.opening("Nord")
+        let store = fixtures.store
+        let draft = doc.tokens
+        store.settings.look.opacity = 0.5
+        store.showsBorders = false
+        XCTAssertEqual(store.tokens.rgba(named: "surface.window")?.alpha, 0.5)
+        XCTAssertEqual(store.tokens.rgba(named: "border")?.alpha, 0)
+        XCTAssertEqual(doc.tokens, draft)
+        store.reduceTransparency = true
+        XCTAssertEqual(store.tokens.rgba(named: "surface.window")?.alpha, 1)
+        XCTAssertFalse(doc.isDirty)
+    }
+
     func testAnEditIsPreviewedAndUndone() throws {
         let doc = try fixtures.opening("Nord")
         XCTAssertTrue(doc.set("primary", to: "#ff6600"))

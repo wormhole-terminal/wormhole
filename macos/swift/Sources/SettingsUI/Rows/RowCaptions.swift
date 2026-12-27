@@ -9,6 +9,7 @@ import WordsModel
 enum RowCaptions {
     @MainActor static func text(_ entry: SettingsSchema.Entry, _ model: SettingsModel) -> String? {
         switch entry.id {
+        case "blur", "translucent", "column-dividers": inactiveReason(entry, model)
         case "primary-color": primary(entry, model)
         case "branch-color": branch(model)
         case "terminal-font": terminalFont(model)
@@ -16,6 +17,26 @@ enum RowCaptions {
         case "open-in": gone(model, key: "open_in", options: model.host.options(for: .openIn), words: Words.text("settings-terminal-not-installed-the-title-row-opens", fallback: "Not installed: the title row opens it in another app"))
         case "default-shell": gone(model, key: "default_shell", options: model.host.options(for: .shells), words: Words.text("settings-terminal-not-found-the-login-shell-runs", fallback: "Not found: the login shell runs instead"))
         default: nil
+        }
+    }
+
+    /// Explain why a control cannot affect the window. Keep the saved choice intact.
+    @MainActor static func inactiveReason(_ entry: SettingsSchema.Entry, _ model: SettingsModel) -> String? {
+        let store = ThemeStore.shared
+        guard ["column-dividers", "blur", "translucent"].contains(entry.id) else { return nil }
+        let opaque = store.reduceTransparency || store.increaseContrast
+        switch entry.id {
+        case "column-dividers":
+            let glass = !opaque && model.value("liquid_glass").bool == true
+            guard glass || (model.value("one_background").bool ?? true) else { return nil }
+            return Words.text("settings-window-dividers-unavailable", fallback: "Turn off One background and Liquid Glass to choose whether columns have dividers.")
+        case "blur", "translucent":
+            if opaque {
+                return Words.text("settings-window-effects-paused", fallback: "Reduce Transparency or Increase Contrast is keeping windows opaque.")
+            }
+            guard (model.value("opacity").number ?? 0.8) >= 1 else { return nil }
+            return Words.text("settings-window-opacity-required", fallback: "Lower the background opacity below 100% to see this effect.")
+        default: return nil
         }
     }
 

@@ -27,6 +27,7 @@ public struct PaneArea<Content: View>: View {
     /// Bumped when an opening's time is up, so the body draws the layout as it is.
     @State private var settled = 0
     @Environment(\.reduceMotion) private var reduceMotion
+    @Environment(\.paneBacking) private var backing
 
     public init(
         panes: PanesState, gaps: Bool, session: PaneDragSession, sidebarDrag: TerminalDragPointer? = nil,
@@ -48,6 +49,20 @@ public struct PaneArea<Content: View>: View {
                     actions.splitMotion.map { ($0.frame(of: now.opening, elapsed: timeline.date.timeIntervalSince(now.began)), now) }
                 }
                 ZStack(alignment: .topLeading) {
+                    if gaps && panes.isSplit && panes.zoomed == nil {
+                        // Only the space between panes takes the column colour. Painting under the Metal
+                        // layers as well would change their opacity when a split opens.
+                        Path { path in
+                            path.addRect(CGRect(origin: .zero, size: size))
+                            for pane in panes.unzoomed {
+                                let placement = placement(of: pane, size: size, moment: moment)
+                                let frame = placement.visibleFrame
+                                if !frame.isEmpty { path.addPath(RoundedRectangle(cornerRadius: Metric.cardRadius).path(in: frame)) }
+                            }
+                        }
+                        .fill(backing, style: FillStyle(eoFill: true))
+                        .allowsHitTesting(false)
+                    }
                     ForEach(panes.unzoomed, id: \.id) { pane in
                         frame(pane.id, at: placement(of: pane, size: size, moment: moment), size: size)
                     }
@@ -87,6 +102,11 @@ public struct PaneArea<Content: View>: View {
     private struct Placement {
         var box: PaneRect
         var clip: PaneRect
+
+        var visibleFrame: CGRect {
+            let frame = CGRect(x: box.x, y: box.y, width: box.w, height: box.h)
+            return frame.intersection(CGRect(x: clip.x, y: clip.y, width: clip.w, height: clip.h))
+        }
 
         init(_ rect: PaneRect) { (box, clip) = (rect, rect) }
         init(box: PaneRect, clip: PaneRect) { (self.box, self.clip) = (box, clip) }
@@ -159,4 +179,9 @@ private extension View {
             .clipped()
             .offset(x: clip.x, y: clip.y)
     }
+}
+
+extension EnvironmentValues {
+    /// The column colour in the gaps between split panes.
+    @Entry public var paneBacking: Color = .clear
 }

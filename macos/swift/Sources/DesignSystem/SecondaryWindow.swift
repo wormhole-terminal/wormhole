@@ -43,7 +43,7 @@ private struct SecondaryBackdrop: ViewModifier {
                 ZStack {
                     // Opaque under the surfaces unless the desktop is meant to show.
                     if !seesThrough { store.tokens.terminal.background.color }
-                    if seesThrough && look.blur { SecondaryBlur() }
+                    if seesThrough && look.blur { SecondaryBlur(dark: store.appearance == .dark) }
                 }
                 .ignoresSafeArea()
                 .accessibilityHidden(true)
@@ -54,6 +54,8 @@ private struct SecondaryBackdrop: ViewModifier {
 
 /// The blur behind a see-through window; its appearance follows the theme, not macOS, as the main window's does.
 private struct SecondaryBlur: NSViewRepresentable {
+    let dark: Bool
+
     func makeNSView(context: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
         view.material = .hudWindow
@@ -62,7 +64,9 @@ private struct SecondaryBlur: NSViewRepresentable {
         return view
     }
 
-    func updateNSView(_ view: NSVisualEffectView, context: Context) {}
+    func updateNSView(_ view: NSVisualEffectView, context: Context) {
+        view.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+    }
 }
 
 /// Takes the window's own fill away while the desktop shows through it, and gives it back when the window is opaque.
@@ -70,7 +74,7 @@ private struct WindowOpacity: NSViewRepresentable {
     let opaque: Bool
 
     final class Probe: NSView {
-        var wantsOpaque = true { didSet { apply() } }
+        var wantsOpaque = true { didSet { if wantsOpaque != oldValue { apply() } } }
 
         override func viewDidMoveToWindow() { apply() }
 

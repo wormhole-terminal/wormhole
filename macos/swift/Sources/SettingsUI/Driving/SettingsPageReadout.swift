@@ -124,6 +124,7 @@ public enum SettingsPageReadout {
     private static func isOff(_ entry: SettingsSchema.Entry, _ model: SettingsModel) -> Bool {
         switch entry.control {
         case .slider: entry.id == "opacity" && opaque
+        case .toggle, .checkboxes: RowCaptions.inactiveReason(entry, model) != nil
         case .action(.resetTips, _, _): model.host.dismissedTips == 0
         case .action(.makeDefaultTerminal, _, _): model.host.isDefaultTerminal() != false
         default: false
@@ -138,19 +139,19 @@ public enum SettingsPageReadout {
                 ? Words.text("settings-appearance-opaque-reduce-transparency", fallback: "Reduce Transparency is on in System Settings, so every window is opaque. Your opacity applies again when it's off.")
                 : Words.text("settings-appearance-opaque-increase-contrast", fallback: "Increase Contrast is on in System Settings, so every window is opaque. Your opacity applies again when it's off.")
             return [Readout.under("note", ["info"], quoted: [words])]
-        case "blur" where model.host.blurIsUnsafe(opacity: model.value("opacity").number ?? 1, blur: model.value("blur").bool ?? true):
+        case "blur" where !opaque && model.host.blurIsUnsafe(opacity: model.value("opacity").number ?? 1, blur: model.value("blur").bool ?? true):
             let words = Words.text("settings-appearance-blur-off-warning", fallback: "Without blur the desktop shows sharp behind the text: below 95 % opacity it may not read.")
             return [Readout.under("note", ["warning"], quoted: [words], pairs: [("button", Words.text("settings-appearance-turn-on-blur", fallback: "Turn on blur"))])]
         case "liquid-glass" where (model.value("liquid_glass").bool ?? false) && opaque:
             return [Readout.under("note", ["info"], quoted: [Words.text("settings-appearance-glass-held-by-accessibility", fallback: "Reduce Transparency or Increase Contrast is on in System Settings, so every surface stays painted. The glass returns when it's off.")])]
         case "primary-color" where !(model.value("theme_primary").bool ?? true):
             let raw = (model.value("primary_color").string ?? "").trimmingCharacters(in: .whitespaces).lowercased()
-            let chosen = Color(hex: raw) == nil ? nil : raw
+            let chosen = Color.accentHex(raw)
             let skip = ThemeStore.shared.theme.tokens().rgba(named: "primary")?.hexOpaque
             return [swatches(offeredSwatches(ansi: [2, 5, 1, 3, 6, 4], skip: skip, chosen: chosen), chosen)]
         case "branch-color" where model.value("branch_color").string == "custom":
             let text = (model.value("branch_color_custom").string ?? "").trimmingCharacters(in: .whitespaces).lowercased()
-            let chosen = Color(hex: text) == nil ? nil : text
+            let chosen = Color.accentHex(text)
             return [swatches(offeredSwatches(ansi: [5, 1, 3, 2, 6, 4], skip: nil, chosen: chosen), chosen, well: true)]
         default: return []
         }

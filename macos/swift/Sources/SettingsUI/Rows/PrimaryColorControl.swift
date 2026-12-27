@@ -14,7 +14,7 @@ struct PrimaryColorControl: View {
                 ColorPicker(
                     entry.label,
                     selection: Binding(
-                        get: { Color(hex: model.value(entry.keys[1]).string ?? "") ?? .accentColor },
+                        get: { Color(hex: model.value(entry.keys[1]).string ?? "") ?? ThemeStore.shared.tokens.primary },
                         set: { model.set(entry.keys[1], .string($0.hexString)) }),
                     supportsOpacity: false
                 )

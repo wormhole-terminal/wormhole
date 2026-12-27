@@ -24,6 +24,7 @@ enum ThemeStoreFixtures {
     final class Log: Sendable {
         private let requests = Mutex<[ThemeRequest]>([])
         func add(_ request: ThemeRequest) { requests.withLock { $0.append(request) } }
+        var count: Int { requests.withLock { $0.count } }
         var last: ThemeRequest? { requests.withLock { $0.last } }
     }
 }

@@ -1,6 +1,5 @@
-// Appearance's scene (`stage.rs`): the window in miniature with the theme, the status bar and the font as they
-// are now: a sidebar with a terminal row, a title row, and a terminal with sample output in the theme's ANSI
-// colours. Drawn from the picked theme's own tokens, so a pick is visible before it is applied.
+// The live window in miniature. Its tokens already include the user's accents and contrast adjustments.
+// The backdrop belongs to the real window. Only the card can draw glass in this preview.
 
 import DesignSystem
 import SettingsModel
@@ -9,64 +8,102 @@ import WordsModel
 
 struct WindowScene: View {
     let model: SettingsModel
-    private static let size = CGSize(width: 420, height: 196)
-    private static let sidebarWidth: CGFloat = 140
+    @Environment(\.tokens) private var t
+    @Environment(\.increaseContrast) private var contrast
+    @Environment(\.reduceTransparency) private var opaque
 
     var body: some View {
-        let t = PreviewTheme.tokens(model)
-        let family = model.value("font_family").string ?? "Menlo" // text: a font's name
-        let mono = PreviewFont.mono(family, size: 11)
+        let one = model.value("one_background").bool ?? true
+        let glass = model.value("liquid_glass").bool == true && !opaque && !contrast
+        let divider = !glass && (one ? contrast : model.value("column_dividers").bool ?? true)
         let shape = RoundedRectangle(cornerRadius: t.metrics.radiusLg)
         HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: Space._2) {
-                HStack(spacing: Space._1 + 1) { ForEach(0..<3, id: \.self) { _ in Circle().fill(t.textFaint).frame(width: 8, height: 8) } }
-                    .padding(.bottom, Space._1)
-                HStack { Text(Words.text("sidebar-list", fallback: "Terminals")).font(.system(size: 12, weight: .bold)); Spacer(); Image(systemName: "plus").font(.system(size: 10)) }
+            sidebar(glass: glass)
+                .frame(width: 160)
+                .background(t.sidebarBackground)
+            if divider { t.divider.frame(width: t.metrics.dividerWidth) }
+            VStack(spacing: Space._2) {
                 HStack(spacing: Space._2) {
-                    AgentTile(tokens: t, size: Metric.tile - 8)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("Sidebar cards").font(.system(size: 11, weight: .semibold)).lineLimit(1).foregroundStyle(t.sidebarRowSelectedText) // text: sample terminal
-                        Text(Words.text("settings-menu-bar-preview-working", fallback: "Working")).font(.system(size: 10)).foregroundStyle(t.sidebarRowSelectedMuted)
-                    }
-                }
-                .padding(Space._1 + 2).frame(maxWidth: .infinity, alignment: .leading)
-                .background(t.sidebarRowSelected, in: RoundedRectangle(cornerRadius: Radius.row))
-                Spacer(minLength: 0)
-            }
-            .foregroundStyle(t.textPrimary)
-            .padding(Space._2).frame(width: Self.sidebarWidth).frame(maxHeight: .infinity, alignment: .top)
-            .background(t.sidebarBackground)
-            VStack(spacing: 0) {
-                HStack(spacing: Space._2) {
-                    Label("main", systemImage: "arrow.triangle.branch").font(.system(size: 10))
-                        .foregroundStyle(t.gitBranch).padding(.horizontal, Space._1 + 2)
-                        .background(t.gitBranchBackground, in: RoundedRectangle(cornerRadius: t.metrics.radiusChip))
-                    AgentTile(tokens: t, size: 14)
-                    Text("Sidebar cards").font(.system(size: 11, weight: .medium)).foregroundStyle(t.textPrimary) // text: sample terminal
-                    Spacer()
-                }
-                .padding(.horizontal, Space._2).frame(height: Metric.titleRow - 8).background(t.titlebarBackground)
-                VStack(alignment: .leading, spacing: 3) {
-                    line(mono, [("wormhole", t.terminal.ansi[4]), (" on ", t.terminal.foreground), ("main", t.terminal.ansi[2])]) // text: sample terminal output
-                    line(mono, [("$ ", t.terminal.ansi[8]), ("claude", t.terminal.foreground)])
-                    line(mono, [("● ", t.terminal.ansi[2]), ("Read rows.rs", t.terminal.foreground)]) // text: sample terminal output
-                    line(mono, [("✻ ", t.terminal.ansi[3]), ("Working…", t.terminal.ansi[3])]) // text: sample terminal output
+                    Image(systemName: ThemeStore.shared.appearance == .dark ? "moon.fill" : "sun.max.fill")
+                        .foregroundStyle(t.primary)
+                    Text(ThemeStore.shared.theme.name).font(.system(size: 12, weight: .semibold)).lineLimit(1)
                     Spacer(minLength: 0)
+                    Label("main", systemImage: "arrow.triangle.branch")
+                        .font(.system(size: 11, weight: .medium)).foregroundStyle(t.gitBranch)
+                        .padding(.horizontal, Space._2).padding(.vertical, 2)
+                        .background(t.gitBranchBackground, in: Capsule())
                 }
-                .padding(Space._2).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background(t.terminal.background.color)
-                if model.value("status_bar").bool ?? false {
-                    HStack { Text("~/Projects/wormhole").font(.system(size: 10)); Spacer(); Text(Words.text("window-status-working", ["count": .whole(1)], fallback: "1 working")).font(.system(size: 10)) }
-                        .foregroundStyle(t.textMuted).padding(.horizontal, Space._2).frame(height: 18).background(t.surfacePanel)
+                .padding(.horizontal, Space._1)
+                terminal
+                if model.value("status_bar").bool == true {
+                    HStack {
+                        Text("~/Projects/wormhole")
+                        Spacer()
+                        Text(Words.text("window-status-working", ["count": .whole(1)], fallback: "1 working"))
+                    }
+                    .font(.system(size: 10)).foregroundStyle(t.textMuted).padding(.horizontal, Space._1)
                 }
             }
+            .padding(Space._2)
+            .background(one ? t.sidebarBackground : t.surfaceWindow)
         }
-        .frame(width: Self.size.width, height: Self.size.height)
+        .foregroundStyle(t.textPrimary)
+        .frame(height: 124)
         .clipShape(shape)
         .overlay(shape.strokeBorder(t.border, lineWidth: t.metrics.borderWidth))
+        .contrastOutline(shape, \.cardEdge)
     }
 
-    private func line(_ font: Font, _ parts: [(String, RGBA)]) -> some View {
-        parts.reduce(Text("")) { $0 + Text($1.0).foregroundColor($1.1.color) }.font(font)
+    private func sidebar(glass: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.row)
+        return VStack(alignment: .leading, spacing: Space._2) {
+            HStack(spacing: Space._1) {
+                ForEach(0..<3, id: \.self) { _ in Circle().fill(t.textFaint).frame(width: 8, height: 8) }
+                Spacer()
+                Image(systemName: "plus").font(.system(size: 10))
+            }
+            .frame(height: 17).padding(.horizontal, Space._1)
+            HStack(spacing: Space._2) {
+                AgentTile(tokens: t, size: Metric.tile - 8)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("wormhole").font(.system(size: 12, weight: .semibold)).foregroundStyle(t.sidebarRowSelectedText) // text: sample terminal
+                    Text(Words.text("settings-menu-bar-preview-working", fallback: "Working")).font(.system(size: 10)).foregroundStyle(t.sidebarRowSelectedMuted)
+                }
+            }
+            .padding(Space._2).frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                if glass { shape.fill(.clear).glassEffect(.regular, in: shape) }
+                shape.fill(t.sidebarRowSelected)
+            }
+            Label("zsh", systemImage: "terminal").font(.system(size: 11)).foregroundStyle(t.textMuted) // text: sample terminal
+                .padding(.horizontal, Space._2)
+            Spacer(minLength: 0)
+        }
+        .padding(Space._2)
+    }
+
+    private var terminal: some View {
+        let palette = t.terminal
+        let family = model.value("font_family").string ?? "Menlo" // text: a font's name
+        let alpha = opaque || contrast ? 1 : ThemeStore.shared.settings.look.opacity
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 0) {
+                Text("❯ ").foregroundStyle(palette.ansi[2].color)
+                Text("swift ").foregroundStyle(palette.ansi[4].color) // text: sample terminal output
+                Text("build").foregroundStyle(palette.foreground.color) // text: sample terminal output
+            }
+            HStack(spacing: 0) {
+                Text("[3/3] ").foregroundStyle(palette.ansi[6].color)
+                Text("Linking Wormhole").foregroundStyle(palette.foreground.color) // text: sample terminal output
+            }
+            HStack(spacing: 0) {
+                Text("❯ ").foregroundStyle(palette.ansi[2].color)
+                Rectangle().fill(palette.cursor.color).frame(width: 7, height: 13)
+            }
+        }
+        .font(PreviewFont.mono(family, size: 12)).lineLimit(1)
+        .padding(.horizontal, Space._3)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(palette.background.color.opacity(alpha), in: RoundedRectangle(cornerRadius: Radius.row))
     }
 }

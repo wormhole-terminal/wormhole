@@ -31,6 +31,37 @@ final class ThemeFilesFFITests: XCTestCase {
         return store
     }
 
+    func testThemeSettingsApplyTheLookAndAccentsTogether() throws {
+        let store = store()
+        ThemeSync.apply([
+            "theme": .string("nord"), "theme_mode": .string("dark"),
+            "primary_color": .string("#ff5900"), "theme_primary": .bool(false),
+            "branch_color": .string("primary"), "blur": .bool(false), "opacity": .number(0.51)
+        ], to: store)
+        XCTAssertEqual(store.settings.look, DesignSystem.WindowLook(opacity: 0.51, blur: false))
+        XCTAssertEqual(store.secondary.opacity, 0.51)
+        XCTAssertFalse(store.secondary.blur)
+        XCTAssertEqual(store.tokens.rgba(named: "primary")?.hex, "#ff5900")
+        for key in ["surface.window", "sidebar.background", "surface.panel"] {
+            XCTAssertEqual(try XCTUnwrap(store.tokens.rgba(named: key)).alpha, 0.51, accuracy: 0.001)
+        }
+        store.increaseContrast = true
+        XCTAssertEqual(store.tokens.rgba(named: "surface.window")?.alpha, 1)
+        store.increaseContrast = false
+        XCTAssertEqual(try XCTUnwrap(store.tokens.rgba(named: "surface.window")).alpha, 0.51, accuracy: 0.001)
+    }
+
+    func testEditingOnlyTheColourRefreshesTheCard() throws {
+        let store = store()
+        let mine = try XCTUnwrap(store.userThemes.first)
+        XCTAssertEqual(store.userTheme(mine)?.tokens().rgba(named: "primary")?.hex, "#ff6600")
+        let edited = ##"{"name":"Mine","extends":"Nord","ui":{"primary":"#00ff88"}}"##
+        try edited.write(to: folder.appendingPathComponent("Mine.json"), atomically: true, encoding: .utf8)
+        store.refreshIfThemeFilesChanged()
+        XCTAssertEqual(store.userThemes.first, mine)
+        XCTAssertEqual(store.userTheme(mine)?.tokens().rgba(named: "primary")?.hex, "#00ff88")
+    }
+
     private func environment() -> StudioEnvironment {
         StudioEnvironment(
             resolver: FfiThemeResolver(), folder: FfiThemeFolder(directory: folder), knowledge: GalleryKnowledge(),

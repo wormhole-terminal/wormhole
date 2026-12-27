@@ -41,7 +41,7 @@ struct SettingsPage: View {
             Banner(kind: banner.kind, text: banner.text) {
                 ActionButton(title: SettingsText.open, symbol: nil, frameId: "banner.open") { model.host.perform(.openConfig) }
             }
-        case .unreadable, .records: Banner(kind: banner.kind, text: banner.text)
+        case .studio, .unreadable, .records: Banner(kind: banner.kind, text: banner.text)
         }
     }
 }

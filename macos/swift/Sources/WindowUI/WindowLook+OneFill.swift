@@ -8,7 +8,8 @@ import SwiftUI
 
 extension WindowLook {
     /// What a column paints behind itself at the window's opacity: its own colour from the theme, or the one fill's.
-    func columnSurface(_ own: Color, _ colours: ChromeColours) -> Color { surface(oneBackground ? colours.oneFill : own) }
+    /// ThemeStore already applied opacity to all three column tokens.
+    func columnSurface(_ own: Color, _ colours: ChromeColours) -> Color { oneBackground ? colours.oneFill : own }
 
     /// How far the cards stand from the window's edges and from each other: with the one fill, one distance for every column and
     /// the tab strip (`Chrome.surfaceInset`, which is also the terminal card's own); off, each column keeps its own.

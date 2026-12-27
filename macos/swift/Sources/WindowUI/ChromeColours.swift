@@ -1,7 +1,7 @@
 // The colours and shape the chrome draws from, named as the GPUI app's `UiColors` names them and each read
 // from the token `settings/ui_colors.rs` reads for it (the comment says which). Built from the tokens in the
 // environment, so a theme change (or Increase Contrast, which picks another set of tokens) re-colours the
-// window with no view touched. The surfaces are the window's own and get its opacity (`WindowLook.surface`).
+// window with no view touched. The column surfaces already carry the window's opacity.
 
 import DesignSystem
 import SwiftUI

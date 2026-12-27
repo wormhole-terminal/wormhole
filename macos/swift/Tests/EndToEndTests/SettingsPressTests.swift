@@ -28,12 +28,26 @@ extension EndToEnd {
         }
     }
 
+    @Test("Import theme in Light mode changes the light pick and leaves the dark pick alone")
+    @MainActor func settingsThemeLightImport() async throws {
+        try await Instance.with { app in
+            let file = app.scratch.root.appendingPathComponent("Day.json")
+            try Data(#"{"name":"Day","extends":"Wormhole Light"}"#.utf8).write(to: file)
+            await app.send(["set theme=\"Nord\"", "set theme_mode=\"light\"", "settings-section appearance", "panel-pick \(file.path)"])
+            _ = await Self.press(app, "import-theme")
+            let listed = Readout(await app.until("theme-cards") { Readout($0).all("card").contains { $0.label == "Day" } })
+            app.expect(listed.all("card").first { $0.label == "Day" }?.has("picked") == true, listed.text)
+            app.expect(await app.setting("theme"), contains: "\"Nord\"")
+        }
+    }
+
     @Test("Appearance → Theme Studio opens the Studio; Import theme picks the file; Move to Trash puts it in the data folder's trash (133, 134)")
     @MainActor func settingsThemeButtons() async throws {
         try await Instance.with { app in
             await app.send(["settings-section appearance"])
             _ = await Self.press(app, "open-studio")
             await app.until("studio-select") { !$0.hasPrefix("error") }
+            await app.until("settings-page") { Readout($0).all("banner").contains { $0.label.contains("Closing Theme Studio") } }
 
             let file = app.scratch.root.appendingPathComponent("Imported.json")
             try Data(##"{"name": "Imported", "extends": "Nord", "ui": {"primary": "#ff6600"}}"##.utf8).write(to: file)
