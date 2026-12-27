@@ -48,7 +48,7 @@ struct TextTotals: Equatable {
 
 /// The few contexts most recently used. A text zoom passes through a handful of quarter-point sizes and comes
 /// back to some of them (a second press, ⌘0); a settings change back to a previous font finds its context with
-/// the glyphs already rasterised. The textures are 8 MB a context, so the cache is short.
+/// the glyphs already rasterised. The textures can reach 8 MB a context, so the cache is short.
 final class TextContexts {
     private struct Key: Hashable {
         var settings: TerminalFontSettings

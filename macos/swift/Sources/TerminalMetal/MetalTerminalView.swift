@@ -25,6 +25,8 @@ public final class MetalTerminalView: NSView {
     /// Rows were rebuilt by a frame (output, a scroll): what is drawn from the terminal's state beside the grid (block
     /// marks, the minimap, find's ticks) may be read again.
     public var onContentChanged: (() -> Void)?
+    /// The engine refreshes its snapshot even when no cells need repainting (e.g. a command finished).
+    public private(set) var snapshotRevision = 0
     /// A program set the clipboard (OSC 52): the host may say so.
     public var onProgramCopy: ((String) -> Void)?
     /// A program asks to read the clipboard (the name of the program in front, if known): the host asks the person and
@@ -97,7 +99,15 @@ public final class MetalTerminalView: NSView {
     let resizeGate = ResizeGate()
     var resizeItem: DispatchWorkItem?
     /// The grid the program was last told (`syncSurface`).
-    public private(set) var gridSize = GridSize(cols: 0, rows: 0) { didSet { if gridSize != oldValue { onGridChange?() } } }
+    public private(set) var gridSize = GridSize(cols: 0, rows: 0) {
+        didSet {
+            guard gridSize != oldValue else { return }
+            onWindowGeometryChange?()
+            onGridChange?()
+        }
+    }
+    /// Window reports for the terminal engine. Set before the first attachment.
+    public var onWindowGeometryChange: (() -> Void)?
     /// Told when the grid the program has changed (the status bar's size reads it).
     public var onGridChange: (() -> Void)?
     private let wake = WakeRelay()
@@ -182,8 +192,8 @@ public final class MetalTerminalView: NSView {
 
     public override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        if window == nil {
-            invalidateLink()
+        if link != nil { invalidateLink() }
+        guard let window else {
             source.setOnScreen(false)
             // What waited for a tick that no longer comes is heard from the run loop, not from inside this move.
             DispatchQueue.main.async { [weak self] in MainActor.assumeIsolated { self?.hearUnticked() } }
@@ -206,9 +216,13 @@ public final class MetalTerminalView: NSView {
         }
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(accessibilityOptionsChanged), name: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil)
-        renderer.setFocused(window?.isKeyWindow ?? false)
+        renderer.setFocused(window.isKeyWindow)
+        if onWindowGeometryChange != nil { observeGeometry(of: window) }
+        let previousGrid = gridSize
         syncSurface()
         startSourceIfNeeded()
+        // A tab may have missed window moves while detached, even when it still fits the same grid.
+        if gridSize == previousGrid { onWindowGeometryChange?() }
         requestRedraw()
     }
 
@@ -227,6 +241,9 @@ public final class MetalTerminalView: NSView {
                     }
                 }
             }
+            // A translucent pane has no SwiftUI fill behind the grid. Present its first drawable with
+            // this layout, as on resize, even when a background window's display link has yet to tick.
+            if backgroundOpacity < 1, window != nil { drawFrame(transaction: true) }
         } catch {
             FileHandle.standardError.write(Data("source failed to start: \(error)\n".utf8))  // text: a diagnostic written to stderr
         }
@@ -420,6 +437,7 @@ public final class MetalTerminalView: NSView {
         let a0 = AllocationCounter.allocations
         let t0 = MonotonicClock.now()
         let data = source.frame()
+        snapshotRevision &+= 1
         let t1 = MonotonicClock.now()
         let a1 = AllocationCounter.allocations
         var rebuilt = 0

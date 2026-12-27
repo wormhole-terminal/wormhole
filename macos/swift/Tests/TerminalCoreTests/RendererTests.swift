@@ -27,6 +27,29 @@ import TerminalCore
 
     private func blankRows() -> [[PackedCell]] { Array(repeating: Array(repeating: PackedCell(), count: size.cols), count: size.rows) }
 
+    @Test func terminalsReuseOnlyPipelinesAndAllocateGlyphTexturesOnDemand() throws {
+        let first = try renderer(), second = try renderer()
+        #expect(first.pipelines === second.pipelines)
+        #expect(first.scene.atlas !== second.scene.atlas)
+        #expect(first.images.textures !== second.images.textures)
+        try first.apply(frame: frame(blankRows()))
+        #expect(first.scene.atlas.maskTexture == nil)
+        #expect(first.scene.atlas.colorTexture == nil)
+
+        var rows = blankRows()
+        rows[0][0] = PackedCell(scalar: 0x57)
+        try first.apply(frame: frame(rows))
+        _ = first.renderToImage()
+        #expect(first.scene.atlas.maskTexture != nil)
+        #expect(first.scene.atlas.colorTexture == nil)
+        #expect(second.scene.atlas.maskTexture == nil)
+
+        let color = Raster(width: 1, height: 1, left: 0, top: 0, isColor: true, pixels: [0, 0, 255, 255])
+        #expect(second.scene.atlas.add(color, key: 1) != nil)
+        #expect(second.scene.atlas.colorTexture != nil)
+        #expect(second.scene.atlas.maskTexture == nil)
+    }
+
     @Test func aBackgroundRunIsItsColourAndTheRestIsTheDefault() throws {
         let renderer = try renderer()
         var rows = blankRows()

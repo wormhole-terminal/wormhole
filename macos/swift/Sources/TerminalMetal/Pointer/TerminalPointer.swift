@@ -104,8 +104,10 @@ extension MetalTerminalView {
         let point = location(event)
         pointer.lastPoint = point
         revealScrollerNear(point)
-        onPointerRow?(cellGrid.contains(point) ? cellGrid.hit(point)?.row : nil)
-        guard let hit = cellGrid.hit(point), cellGrid.contains(point) else { return }
+        let grid = cellGrid
+        let hit = grid.contains(point) ? grid.hit(point) : nil
+        onPointerRow?(hit?.row)
+        guard let hit else { return }
         updateLink(under: hit, command: event.modifierFlags.contains(.command))
         updateReveal(under: hit, alt: event.modifierFlags.contains(.option))
         _ = send(.none, .motion, hit, event)

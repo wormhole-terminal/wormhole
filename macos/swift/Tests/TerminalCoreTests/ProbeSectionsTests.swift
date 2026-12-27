@@ -52,6 +52,33 @@ import Testing
         #expect(throws: FrameError.truncated) { try read(frame(flags: 8, words([1, 0, 0, 1, 0, 1]))) }
     }
 
+    @MainActor @Test func onlyRowsStillCarryingRuleSpansEnablePointerReveals() throws {
+        let renderer = try MetalRenderer(configuration: RendererConfiguration())
+        func change(_ row: Int, marked: Bool, rows: Int = 2) throws {
+            let header = FrameHeader(cols: 4, rows: rows, changedRows: 1, isFull: false, cursor: nil)
+            var writer = FrameWriter(header: header, rowCapacity: 1)
+            Array(repeating: PackedCell(), count: 4).withUnsafeBufferPointer {
+                writer.appendRow(index: row, size: .single, cells: $0)
+            }
+            var data = writer.bytes
+            if marked {
+                data.append(words([1, UInt32(row), 0, 1, 0, 1, 2, 0]))
+                data.withUnsafeMutableBytes { $0.storeBytes(of: UInt32(8).littleEndian, toByteOffset: 20, as: UInt32.self) }
+            }
+            _ = try renderer.apply(frame: data)
+        }
+        try change(0, marked: true)
+        try change(0, marked: true)
+        try change(1, marked: true)
+        try change(0, marked: false)
+        #expect(renderer.scene.hasRuleSpans)
+        try change(1, marked: false)
+        #expect(!renderer.scene.hasRuleSpans)
+        try change(1, marked: true)
+        try change(0, marked: false, rows: 1)
+        #expect(!renderer.scene.hasRuleSpans)
+    }
+
     @Test func aMaskReplacesTheTextAndATonePaintsItUnlessTheSelectionStandsOver() {
         var cells = "key sk-abcdef".unicodeScalars.map { PackedCell(scalar: $0.value) }
         var marks = RowMarks()

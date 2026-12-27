@@ -5,6 +5,20 @@
 import AppKit
 
 extension MetalTerminalView {
+    /// Follow only the window hosting this pane. Detaching removes these with the key-window observers.
+    func observeGeometry(of window: NSWindow) {
+        let names: [Notification.Name] = [
+            NSWindow.didMoveNotification, NSWindow.didResizeNotification, NSWindow.didMiniaturizeNotification,
+            NSWindow.didDeminiaturizeNotification, NSWindow.didEnterFullScreenNotification,
+            NSWindow.didExitFullScreenNotification, NSWindow.didChangeScreenNotification,
+        ]
+        for name in names {
+            NotificationCenter.default.addObserver(self, selector: #selector(geometryChanged), name: name, object: window)
+        }
+    }
+
+    @objc private func geometryChanged(_ note: Notification) { onWindowGeometryChange?() }
+
     /// The view has the keyboard while its window is key and it is the first responder: one pane of a split, not all of them.
     var hasFocus: Bool { window?.isKeyWindow == true && window?.firstResponder === self }
 

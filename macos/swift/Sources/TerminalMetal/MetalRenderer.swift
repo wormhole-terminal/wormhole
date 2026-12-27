@@ -101,8 +101,7 @@ public final class MetalRenderer {
     let images: ImageLayer
     private let contexts: TextContexts
     private let queue: MTLCommandQueue
-    private let solidPipeline: MTLRenderPipelineState
-    private let glyphPipeline: MTLRenderPipelineState
+    let pipelines: TerminalPipelines
     private var slots: [Slot]
     private var nextSlot = 0
     private let inflight = DispatchSemaphore(value: 3)
@@ -131,26 +130,9 @@ public final class MetalRenderer {
         contexts = TextContexts(device: device)
         scene = TerminalScene(
             text: contexts.context(for: configuration.fonts, scale: configuration.scale), palette: configuration.palette)
-        images = try ImageLayer(device: device)
+        pipelines = try TerminalPipelines.shared(on: device)
+        images = ImageLayer(pipeline: pipelines.image)
 
-        let library: MTLLibrary
-        do { library = try device.makeLibrary(source: Shaders.source, options: nil) } catch { throw RendererError.pipeline("\(error)") }
-        func pipeline(_ vertex: String, _ fragment: String) throws -> MTLRenderPipelineState {
-            let descriptor = MTLRenderPipelineDescriptor()
-            descriptor.vertexFunction = library.makeFunction(name: vertex)
-            descriptor.fragmentFunction = library.makeFunction(name: fragment)
-            let attachment = descriptor.colorAttachments[0]!
-            attachment.pixelFormat = .bgra8Unorm
-            // Premultiplied alpha: the fragment returns colour already multiplied by coverage.
-            attachment.isBlendingEnabled = true
-            attachment.sourceRGBBlendFactor = .one
-            attachment.sourceAlphaBlendFactor = .one
-            attachment.destinationRGBBlendFactor = .oneMinusSourceAlpha
-            attachment.destinationAlphaBlendFactor = .oneMinusSourceAlpha
-            do { return try device.makeRenderPipelineState(descriptor: descriptor) } catch { throw RendererError.pipeline("\(error)") }
-        }
-        solidPipeline = try pipeline("solid_vertex", "solid_fragment")
-        glyphPipeline = try pipeline("glyph_vertex", "glyph_fragment")
         slots = (0..<3).map { _ in
             Slot(
                 solids: device.makeBuffer(length: 64 * 1024, options: [.storageModeShared, .cpuCacheModeWriteCombined])!,
@@ -403,7 +385,7 @@ public final class MetalRenderer {
             cellWidth: cellPixels.width, cellHeight: cellPixels.height, scale: scale, width: gridPixels.width, height: gridPixels.height)
         let extent = SIMD2(Float(size.width), Float(size.height))
         images.encode(.belowBackgrounds, into: encoder, size: extent, surface: surface)
-        encoder.setRenderPipelineState(solidPipeline)
+        encoder.setRenderPipelineState(pipelines.solid)
         encoder.setVertexBuffer(slot.solids, offset: 0, index: 0)
         if counts.backgrounds > 0 {
             // The edge cells' colour runs on into the padding: this draw's viewport is the whole pane, the grid shifted by
@@ -425,14 +407,16 @@ public final class MetalRenderer {
         }
         images.encode(.belowText, into: encoder, size: extent, surface: surface)
         if counts.glyphs > 0 {
-            encoder.setRenderPipelineState(glyphPipeline)
+            encoder.setRenderPipelineState(pipelines.glyph)
             encoder.setVertexBuffer(slot.glyphs, offset: 0, index: 0)
-            encoder.setFragmentTexture(scene.atlas.maskTexture, index: 0)
-            encoder.setFragmentTexture(scene.atlas.colorTexture, index: 1)
+            // Metal needs both slots bound. The shader only samples a slot for glyphs of that kind.
+            let atlas = scene.atlas
+            encoder.setFragmentTexture(atlas.maskTexture ?? atlas.colorTexture, index: 0)
+            encoder.setFragmentTexture(atlas.colorTexture ?? atlas.maskTexture, index: 1)
             encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: counts.glyphs)
         }
         if counts.decorations > 0 {
-            encoder.setRenderPipelineState(solidPipeline)
+            encoder.setRenderPipelineState(pipelines.solid)
             encoder.setVertexBuffer(slot.solids, offset: counts.backgrounds * MemoryLayout<SolidInstance>.stride, index: 0)
             encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: counts.decorations)
         }

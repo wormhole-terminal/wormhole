@@ -35,6 +35,23 @@ import Testing
         #expect(minimap.snapshot(fits: 10).lines.isEmpty)
     }
 
+    @Test func hoverAndGutterShareOneBlockLookupPerSnapshot() {
+        @MainActor final class View {
+            var reads = 0
+            var snapshot = 1
+        }
+        let view = View()
+        let source = CoreBlocks(terminal: { view.reads += 1; return nil }, snapshot: { view.snapshot }, palette: { [] })
+        let blocks = BlockController(source: source, say: { _ in })
+        #expect(blocks.spans.isEmpty)
+        for row in 0..<1800 { blocks.hover(row: row % 24) }
+        #expect(view.reads == 1)
+        view.snapshot += 1
+        blocks.hover(row: 0)
+        #expect(blocks.spans.isEmpty)
+        #expect(view.reads == 2)
+    }
+
     @Test func aViewMovedAwayFromTheLastJumpForgetsIt() {
         let blocks = MockBlocks()
         let controller = BlockController(source: blocks, say: { _ in })

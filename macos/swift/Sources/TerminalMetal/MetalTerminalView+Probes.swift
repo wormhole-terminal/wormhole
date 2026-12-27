@@ -23,7 +23,7 @@ extension MetalTerminalView {
     /// The pointer is over `hit` (nil: it left), with Option as `alt`: a span a rule shortened or redacted shows its text
     /// while the pointer is over it, when its rule lets it. Nothing is asked while no rule marks anything.
     func updateReveal(under hit: CellHit?, alt: Bool) {
-        guard let probes = source.probes, renderer.scene.hasRuleSpans || revealing else { return }
+        guard renderer.scene.hasRuleSpans || revealing, let probes = source.probes else { return }
         // The span that shows changed: Rust sends every row of the next frame, so a frame is wanted.
         guard probes.setReveal(row: hit?.row, column: hit?.column, alt: alt) else { return }
         revealing = hit != nil

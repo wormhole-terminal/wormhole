@@ -23,7 +23,6 @@
         /// Views whose program asked for a size the window has not followed yet: the engine already has it, and the
         /// window's would undo that.
         private static var pending: Set<ObjectIdentifier> = []
-        private static var watching = false
         /// The size a program's last resize asked of the window, until the layout shows it or a second passes: the next
         /// operation, which a program sends at once, is about that size (`size_asked`). With the grid it was asked at.
         /// And what was around the text then: the window has its new frame at once, the pane its new size a layout later.
@@ -37,8 +36,7 @@
             source.onWindowOp { op in
                 Task { @MainActor in if let view = target.view { carry(op, for: view, raises: raises) } }
             }
-            view.onGridChange = { [weak view] in if let view { share(view) } }
-            watchWindows()
+            view.onWindowGeometryChange = { [weak view] in if let view { share(view) } }
         }
 
         /// Tell the engine of `view`'s terminal where its window is (skipped while a size it asked for is pending).
@@ -151,32 +149,6 @@
             return PaneSizeRecord(
                 cellWidth: grid.cellWidth, cellHeight: grid.cellHeight, cols: UInt32(cols), rows: UInt32(rows),
                 frameWidth: around.width, frameHeight: around.height)
-        }
-
-        /// A window that moves, changes size, goes to the Dock or full screen tells its terminals.
-        private static func watchWindows() {
-            guard !watching else { return }
-            watching = true
-            let names: [Notification.Name] = [
-                NSWindow.didMoveNotification, NSWindow.didResizeNotification, NSWindow.didMiniaturizeNotification,
-                NSWindow.didDeminiaturizeNotification, NSWindow.didEnterFullScreenNotification,
-                NSWindow.didExitFullScreenNotification, NSWindow.didChangeScreenNotification,
-            ]
-            for name in names {
-                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { note in
-                    let window = note.object as? NSWindow
-                    MainActor.assumeIsolated { shareAll(in: window) }
-                }
-            }
-        }
-
-        /// Every terminal view under `window`'s content.
-        private static func shareAll(in window: NSWindow?) {
-            guard let content = window?.contentView else { return }
-            var stack = [content]
-            while let view = stack.popLast() {
-                if let terminal = view as? MetalTerminalView { share(terminal) } else { stack.append(contentsOf: view.subviews) }
-            }
         }
     }
 #endif

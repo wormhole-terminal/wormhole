@@ -24,21 +24,9 @@ final class ImageLayer {
     private(set) var displayOffset = 0
     private var missing: Set<UInt32> = []
 
-    init(device: MTLDevice, pixelFormat: MTLPixelFormat = .bgra8Unorm) throws {
-        textures = ImageTextures(device: device)
-        let library: MTLLibrary
-        do { library = try device.makeLibrary(source: ImageShaders.source, options: nil) } catch { throw RendererError.pipeline("\(error)") }
-        let descriptor = MTLRenderPipelineDescriptor()
-        descriptor.vertexFunction = library.makeFunction(name: "image_vertex")
-        descriptor.fragmentFunction = library.makeFunction(name: "image_fragment")
-        let attachment = descriptor.colorAttachments[0]!
-        attachment.pixelFormat = pixelFormat
-        attachment.isBlendingEnabled = true
-        attachment.sourceRGBBlendFactor = .one
-        attachment.sourceAlphaBlendFactor = .one
-        attachment.destinationRGBBlendFactor = .oneMinusSourceAlpha
-        attachment.destinationAlphaBlendFactor = .oneMinusSourceAlpha
-        do { pipeline = try device.makeRenderPipelineState(descriptor: descriptor) } catch { throw RendererError.pipeline("\(error)") }
+    init(pipeline: MTLRenderPipelineState) {
+        self.pipeline = pipeline
+        textures = ImageTextures(device: pipeline.device)
     }
 
     /// Take what a frame says about the pictures. Returns whether anything to draw may have changed.

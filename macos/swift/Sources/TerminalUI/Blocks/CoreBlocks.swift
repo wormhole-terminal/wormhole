@@ -9,13 +9,26 @@ import TerminalCore
 @MainActor
 public final class CoreBlocks: CommandBlocks {
     private let terminal: @MainActor () -> (any TerminalBlocks)?
+    private let snapshot: @MainActor () -> Int?
+    private var cached: (revision: Int, spans: [BlockSpan])?
     private let palette: @MainActor () -> [UInt32]
 
-    public init(terminal: @escaping @MainActor () -> (any TerminalBlocks)?, palette: @escaping @MainActor () -> [UInt32]) {
-        (self.terminal, self.palette) = (terminal, palette)
+    public init(
+        terminal: @escaping @MainActor () -> (any TerminalBlocks)?,
+        snapshot: @escaping @MainActor () -> Int? = { nil },
+        palette: @escaping @MainActor () -> [UInt32]
+    ) {
+        (self.terminal, self.snapshot, self.palette) = (terminal, snapshot, palette)
     }
 
-    public var spans: [BlockSpan] { terminal()?.blockSpans() ?? [] }
+    /// Drawing the gutter and moving the mouse across it use the same viewport until the next snapshot.
+    public var spans: [BlockSpan] {
+        let revision = snapshot()
+        if let revision, let cached, cached.revision == revision { return cached.spans }
+        let spans = terminal()?.blockSpans() ?? []
+        if let revision { cached = (revision, spans) }
+        return spans
+    }
     public var displayOffset: Int { terminal()?.displayOffset ?? 0 }
     public var shellAtPrompt: Bool { terminal()?.shellAtPrompt ?? false }
     public var bottommostLine: Int { terminal()?.bottommostLine ?? 0 }

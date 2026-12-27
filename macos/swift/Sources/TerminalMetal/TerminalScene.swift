@@ -36,8 +36,9 @@ final class TerminalScene {
     private var extras: [[Int: CellExtra]?] = []
     /// The marker of each row that is a fold's (nil: an ordinary row), from the last frame that named the row.
     private(set) var markers: [FoldMarker?] = []
-    /// Some row carries a rule's span: the pointer's moves are worth asking Rust about.
-    var hasRuleSpans: Bool { marks.contains { $0.decor?.spans.isEmpty == false } }
+    /// Count marked rows as they change so a pointer move never has to scan the entire grid.
+    private var ruleRows = 0
+    var hasRuleSpans: Bool { ruleRows > 0 }
     /// How each row is drawn, from the last frame that named it.
     private(set) var sizes: [LineSize] = []
     private var dirty: [Bool] = []
@@ -98,7 +99,10 @@ final class TerminalScene {
             for row in named {
                 extras[row] = sections.extras[row]
                 markers[row] = sections.markers[row]
-                marks[row].decor = sections.decor[row]
+                let decor = sections.decor[row]
+                if marks[row].decor?.spans.isEmpty == false { ruleRows -= 1 }
+                if decor?.spans.isEmpty == false { ruleRows += 1 }
+                marks[row].decor = decor
             }
             setCursor(header.cursor)
         }
@@ -116,6 +120,7 @@ final class TerminalScene {
         extras = Array(repeating: nil, count: rows)
         markers = Array(repeating: nil, count: rows)
         marks = Array(repeating: .none, count: rows)
+        ruleRows = 0
         dirty = Array(repeating: true, count: rows)
         cursor = nil
     }

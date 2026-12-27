@@ -49,6 +49,7 @@ final class TerminalOverlay {
         let blocks = BlockController(
             source: CoreBlocks(
                 terminal: { [weak view] in view?.source.scrollback },
+                snapshot: { [weak view] in view?.snapshotRevision },
                 palette: { [weak view] in view?.renderer.palette.slots.map(Self.rgb) ?? [] }),
             // A notice a terminal's own action makes is said in that terminal's bar (`say_in_bar`), not the selected one's.
             say: { notice in

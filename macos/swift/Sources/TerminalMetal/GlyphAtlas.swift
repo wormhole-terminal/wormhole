@@ -26,8 +26,10 @@ final class GlyphAtlas {
     static let maskSize = 2048
     static let colorSize = 1024
 
-    let maskTexture: MTLTexture
-    let colorTexture: MTLTexture
+    // Each full texture reserves 4 MiB. Most shells only need the mask, and a blank pane needs neither.
+    private let device: MTLDevice
+    private(set) var maskTexture: MTLTexture?
+    private(set) var colorTexture: MTLTexture?
     private(set) var entries: ContiguousArray<AtlasEntry> = []
     private var index: [UInt64: Int32] = [:]
     private var mask = ShelfPacker(size: GlyphAtlas.maskSize)
@@ -38,15 +40,18 @@ final class GlyphAtlas {
     /// Glyphs rasterised so far (a counting guard for the tests and the measuring mode).
     private(set) var rasterised = 0
 
-    init(device: MTLDevice) {
-        func texture(_ format: MTLPixelFormat, _ size: Int) -> MTLTexture {
-            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: size, height: size, mipmapped: false)
-            descriptor.storageMode = .shared
-            descriptor.usage = .shaderRead
-            return device.makeTexture(descriptor: descriptor)!
-        }
-        maskTexture = texture(.r8Unorm, Self.maskSize)
-        colorTexture = texture(.bgra8Unorm, Self.colorSize)
+    init(device: MTLDevice) { self.device = device }
+
+    private func texture(color: Bool) -> MTLTexture {
+        if let texture = color ? colorTexture : maskTexture { return texture }
+        let size = color ? Self.colorSize : Self.maskSize
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: color ? .bgra8Unorm : .r8Unorm, width: size, height: size, mipmapped: false)
+        descriptor.storageMode = .shared
+        descriptor.usage = .shaderRead
+        let texture = device.makeTexture(descriptor: descriptor)!
+        if color { colorTexture = texture } else { maskTexture = texture }
+        return texture
     }
 
     /// The entry for `key`, or `nil` if it was never added.
@@ -69,7 +74,7 @@ final class GlyphAtlas {
             entry.y = UInt16(origin.y)
             let region = MTLRegionMake2D(origin.x, origin.y, raster.width, raster.height)
             raster.pixels.withUnsafeBytes { bytes in
-                (raster.isColor ? colorTexture : maskTexture).replace(
+                texture(color: raster.isColor).replace(
                     region: region, mipmapLevel: 0, withBytes: bytes.baseAddress!,
                     bytesPerRow: raster.width * (raster.isColor ? 4 : 1))
             }
