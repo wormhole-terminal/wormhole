@@ -1,8 +1,11 @@
 // An in-memory backend and host for previews and tests: the schema's defaults, writes that stick as given.
 
+import FontPickerModel
+
 @MainActor
 public final class MockSettingsBackend: SettingsBackend {
     public private(set) var values: [String: JSONValue]
+    public var fontFolder = FontFolderState() { didSet { observers.values.forEach { $0() } } }
     private let defaults: [String: JSONValue]
     private var observers: [Int: @MainActor () -> Void] = [:]
     private var next = 0
@@ -56,7 +59,6 @@ public final class MockSettingsHost: SettingsHost {
             [("", "Login shell"), ("/bin/zsh", "zsh"), ("/opt/homebrew/bin/fish", "fish")].map {
                 SettingOption(value: .string($0.0), label: $0.1)
             }
-        case .iconThemes: [SettingOption(value: "Wormhole Icons", label: "Wormhole Icons")]
         }
     }
 

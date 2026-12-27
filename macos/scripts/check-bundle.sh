@@ -101,9 +101,6 @@ state="$(send state)"
 grep -q 'terminals=1' <<<"$state" || die "the app has no terminal: $state"
 grep -q 'Quit ' <<<"$(send menus)" || die "the keymap is not loaded: no menus"
 if grep -q '^error' <<<"$(send 'theme dracula')"; then die "the themes are not loaded"; fi
-# The icon's file is the copy's own (the app writes a path without its /private).
-icon="$(send 'file-icon main.rs')"
-[[ "$icon" == *"${scratch#/private}/$APP_NAME.app/Contents/Resources/"*.svg* ]] || die "the file icons are not the copy's resources: $icon"
 # The intro's shaders: found in the copy, compiled where there is a Metal device, and played where they compiled.
 support="$(send intro-support)"
 shaders="$(grep '^shaders ' <<<"$support" || true)"

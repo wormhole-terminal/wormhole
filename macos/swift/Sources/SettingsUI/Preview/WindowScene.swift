@@ -15,13 +15,11 @@ struct WindowScene: View {
     var body: some View {
         let one = model.value("one_background").bool ?? true
         let glass = model.value("liquid_glass").bool == true && !opaque && !contrast
-        let divider = !glass && (one ? contrast : model.value("column_dividers").bool ?? true)
         let shape = RoundedRectangle(cornerRadius: t.metrics.radiusLg)
         HStack(spacing: 0) {
             sidebar(glass: glass)
                 .frame(width: 160)
                 .background(t.sidebarBackground)
-            if divider { t.divider.frame(width: t.metrics.dividerWidth) }
             VStack(spacing: Space._2) {
                 HStack(spacing: Space._2) {
                     Image(systemName: ThemeStore.shared.appearance == .dark ? "moon.fill" : "sun.max.fill")

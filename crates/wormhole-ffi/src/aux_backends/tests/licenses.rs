@@ -25,7 +25,7 @@ fn the_list_is_this_librarys_own() {
     let has = |name: &str| list.packages.iter().any(|p| p.name == name);
     assert!(has("uniffi"), "the bridge's own dependency tree is listed");
     assert!(!has("gpui"), "the 1.x app's is not");
-    assert!(has("Catppuccin VSCode Icons"), "the file icon theme is listed");
+    assert!(has("Lucide"), "the interface's icons are listed");
     assert!(has("JetBrains Mono"), "the bundled font is listed");
     assert!(!has("wormhole-core"), "this repository's own crates are not third-party software");
 }

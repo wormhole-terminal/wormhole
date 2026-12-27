@@ -34,14 +34,12 @@ struct PaneFrames: Equatable {
     /// The sidebar's and panel's clips, from their window edges.
     let sidebarVisible: CGFloat
     let panelVisible: CGFloat
-    /// Where each column's edge lies, when the column is in the layout and at rest: its hairline and resize
-    /// handle go there. The hairline of the panel lies on the terminal's side of the edge, so it starts one
-    /// rule width before it.
+    /// Where each column's edge lies, when the column is in the layout and at rest: its resize
+    /// handle goes there.
     let sidebarEdge: CGFloat?
     let panelEdge: CGFloat?
-    let ruleWidth: CGFloat
 
-    init(window: CGFloat, sidebar: Column, panel: Column, facts: WindowFacts, margins: ColumnMargins = .own, ruleWidth: CGFloat) {
+    init(window: CGFloat, sidebar: Column, panel: Column, facts: WindowFacts, margins: ColumnMargins = .own) {
         let slot = max(window - sidebar.inLayout - panel.inLayout, PaneLayout.terminalMin)
         contentWidth = slot
         slotX = sidebar.inLayout
@@ -56,6 +54,5 @@ struct PaneFrames: Equatable {
         // Only a column that is in and at rest has an edge: a sliding one paints its own surface over the blur.
         sidebarEdge = sidebar.inFlow && !sidebar.sliding && sidebar.width > 0 ? sidebar.width : nil
         panelEdge = panel.inFlow && !panel.sliding && panel.width > 0 ? window - panel.width : nil
-        self.ruleWidth = ruleWidth
     }
 }

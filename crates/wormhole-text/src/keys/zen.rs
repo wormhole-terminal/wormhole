@@ -6,12 +6,12 @@
 use crate::key::Key;
 
 /// "Zen mode on"
-pub const ZEN_ON: Key = Key::new(2358);
+pub const ZEN_ON: Key = Key::new(2362);
 /// "Zen mode off"
-pub const ZEN_OFF: Key = Key::new(2359);
+pub const ZEN_OFF: Key = Key::new(2363);
 /// "Zen mode is on, so the window shows less than these settings say. They keep your own values and apply again when you leave it."
-pub const ZEN_SETTINGS_NOTE: Key = Key::new(2360);
+pub const ZEN_SETTINGS_NOTE: Key = Key::new(2364);
 /// "Leave Zen mode"
-pub const ZEN_SETTINGS_LEAVE: Key = Key::new(2361);
+pub const ZEN_SETTINGS_LEAVE: Key = Key::new(2365);
 /// "Zen mode hides the right panel · Click to leave Zen mode"
-pub const ZEN_PANEL_HIDDEN: Key = Key::new(2362);
+pub const ZEN_PANEL_HIDDEN: Key = Key::new(2366);

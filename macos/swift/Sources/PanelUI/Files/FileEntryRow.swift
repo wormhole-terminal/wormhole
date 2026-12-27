@@ -1,6 +1,5 @@
-// One row of the tree (`row.rs`): the lead column with the chevron and the icon, the name in body text, a selected row in
-// the primary's tint. A folder's icon and a file's come from the icon theme in force; a link has the link mark in place of
-// its kind's icon. A note (an empty folder, "N more") is a muted line under the folder it is about. A file's name is the
+// One row of the tree (`row.rs`): a folder's chevron in the lead column, the name in body text, a selected row in
+// the primary's tint. A link has the link mark after its name. A note (an empty folder, "N more") is a muted line under the folder it is about. A file's name is the
 // one thing the tab writes: Rename… turns it into a field.
 
 import DesignSystem
@@ -19,8 +18,7 @@ struct FileEntryRow: View {
     private var selected: Bool { store.selected == row.path }
     private var muted: Color { selected ? tokens.sidebarRowSelectedMuted : tokens.textMuted }
 
-    /// A folder's chevron starts the step; a file's icon sits under the icon of the folders beside it so their names line
-    /// up, and a note is under the names.
+    /// A folder's chevron starts the step; a file starts under the names of the folders beside it, and a note does too.
     private func indent(extra: Int) -> CGFloat { PanelMetrics.inset + CGFloat(row.depth + extra) * Metric.indent }
 
     @ViewBuilder private var entry: some View {
@@ -40,20 +38,12 @@ struct FileEntryRow: View {
     private var content: some View {
         HStack(spacing: PanelMetrics.gap) {
             if case let .folder(open) = row.kind { Disclosure(collapsed: !open) }
-            icon
             if store.renaming == row.path { RenameField(store: store, row: row) } else { name }
+            if case .link = row.kind { PanelIcon("link", size: 12).foregroundStyle(muted) }
             Spacer(minLength: 0)
         }
         .padding(.leading, indent(extra: row.isFolder ? 0 : 1)).padding(.trailing, PanelMetrics.inset)
         .frame(minHeight: Metric.row)
-    }
-
-    @ViewBuilder private var icon: some View {
-        switch row.kind {
-        case let .folder(open): FileIcon(kind: .folder(row.label, open: open), tint: muted)
-        case .link: FileIcon(kind: .link, tint: muted)
-        default: FileIcon(kind: .file(row.label), tint: muted)
-        }
     }
 
     private var name: some View {
@@ -72,7 +62,7 @@ struct FileEntryRow: View {
     /// A muted line about a folder: it is being read, empty, can't be read, or has more than is listed.
     private var note: some View {
         Text(words).font(tokens.font(.caption)).foregroundStyle(tokens.textMuted)
-            .padding(.leading, indent(extra: 2)).padding(.trailing, PanelMetrics.inset)
+            .padding(.leading, indent(extra: 1)).padding(.trailing, PanelMetrics.inset)
             .frame(maxWidth: .infinity, minHeight: Metric.row, alignment: .leading)
     }
 

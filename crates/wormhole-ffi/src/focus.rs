@@ -182,7 +182,6 @@ pub struct PresetShown {
     pub title_row: Vec<String>,
     pub status_bar: bool,
     pub minimap: bool,
-    pub column_dividers: bool,
     /// Whether the right panel starts open: a window's own state, not a setting.
     pub panel_open: bool,
 }
@@ -205,7 +204,6 @@ pub fn window_preset(preset: WindowPreset) -> PresetShown {
         title_row,
         status_bar: shown.status_bar,
         minimap: shown.minimap,
-        column_dividers: shown.column_dividers,
         panel_open: shown.panel_open,
     }
 }
@@ -293,7 +291,7 @@ mod tests {
     fn zen_shows_the_name_and_the_splits_and_no_panel() {
         let zen = window_preset(WindowPreset::Zen);
         assert_eq!(zen.title_row, ["terminal", "space", "splits"]);
-        assert!(!zen.status_bar && !zen.minimap && !zen.column_dividers && !zen.panel_open);
+        assert!(!zen.status_bar && !zen.minimap && !zen.panel_open);
         assert!(window_preset(WindowPreset::Everything).status_bar);
     }
 }

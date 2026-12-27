@@ -102,7 +102,8 @@ enum GalleryUses {
             "chip.tint", "metrics.radius_chip", "text.muted",
         ]),
         TokenUse(id: "settings.nav", label: "settings nav", area: .settings, tokens: [
-            "status.warning",
+            "metrics.border_width", "metrics.radius_sm", "primary", "status.danger", "status.success",
+            "status.warning", "text.muted", "text.primary", "tile.background", "tile.edge",
         ]),
         TokenUse(id: "setting.row", label: "setting row", area: .settings, tokens: [
             "find.match", "status.success.text", "text.faint", "text.muted", "text.primary",

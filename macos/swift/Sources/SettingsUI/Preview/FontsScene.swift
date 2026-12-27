@@ -20,9 +20,11 @@ struct FontsScene: View {
         let size = model.fontPreview?.size ?? Self.sizeOf(slot, model)
         // The terminal's own line height; the other slots are set at 1.4 (as GPUI's specimen is).
         let height = slot == "terminal" ? model.value("line_height").number ?? 1.3 : 1.4
+        // A name draws in its own face only once its file is registered: the folder is read so that a change of it draws this again.
+        let _ = model.fontFolder
         let font = FontFace.font(
             family, size: size, ligatures: model.value("font_ligatures").bool ?? true, monospacedFallback: true)
-        VStack(alignment: .leading, spacing: Space._2) {
+        VStack(alignment: .leading, spacing: Space._3) {
             Picker("", selection: $slot) {
                 Text(Words.text("settings-appearance-group-terminal", fallback: "Terminal")).tag("terminal")
                 Text(Words.text("settings-appearance-group-code", fallback: "Code")).tag("code")
@@ -40,8 +42,10 @@ struct FontsScene: View {
             }
             .font(font)
             .padding(Space._4)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(t.terminal.background.color, in: RoundedRectangle(cornerRadius: t.metrics.radius))
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .frame(height: SettingsMetric.specimenHeight, alignment: .topLeading)
+            .background(t.terminal.background.color)
+            .clipShape(RoundedRectangle(cornerRadius: t.metrics.radius))
             Text(Self.facts(family: family, size: size, theme: PreviewTheme.name(model), slot: slot, model: model)).textRole(.caption)
                 .foregroundStyle(tokens.textMuted).lineLimit(1).truncationMode(.tail)
         }

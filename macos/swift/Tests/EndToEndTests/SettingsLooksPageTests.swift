@@ -58,7 +58,7 @@ extension EndToEnd {
             /// What the instance recorded instead of opening it, without the difference between /tmp and /private/tmp.
             @MainActor func opened() async -> String { (await app.reply("launches")).replacingOccurrences(of: "/private/tmp", with: "/tmp") }
             app.expect(!(await opened()).contains("open "), "nothing was opened yet")
-            for (row, place) in [("open-config", "\(data)/config.json"), ("open-data", data), ("open-logs", "\(data)/logs"), ("icon-themes-folder", "\(data)/icon-themes")] {
+            for (row, place) in [("open-config", "\(data)/config.json"), ("open-data", data), ("open-logs", "\(data)/logs")] {
                 // Clicked again when the click missed: a page still scrolling to the row moves the button from under it (the
                 // driver's aim, `settledRow`), and a click that lands is recorded at once.
                 var said = ""

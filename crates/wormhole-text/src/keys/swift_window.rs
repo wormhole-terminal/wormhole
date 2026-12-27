@@ -7,334 +7,332 @@ use crate::key::Key;
 use crate::args::Arg;
 
 /// "Terminals"
-pub const SIDEBAR_LIST: Key = Key::new(2082);
+pub const SIDEBAR_LIST: Key = Key::new(2085);
 /// "No terminals"
-pub const SIDEBAR_GROUP_EMPTY: Key = Key::new(2083);
+pub const SIDEBAR_GROUP_EMPTY: Key = Key::new(2086);
 /// "Folds or opens the group"
-pub const SIDEBAR_GROUP_HEAD_HINT: Key = Key::new(2084);
+pub const SIDEBAR_GROUP_HEAD_HINT: Key = Key::new(2087);
 /// "In a split with terminals in other folders"
-pub const SIDEBAR_MARK_SPLIT_FOLDERS: Key = Key::new(2085);
+pub const SIDEBAR_MARK_SPLIT_FOLDERS: Key = Key::new(2088);
 /// "Close terminal"
-pub const SIDEBAR_CLOSE_TERMINAL: Key = Key::new(2086);
+pub const SIDEBAR_CLOSE_TERMINAL: Key = Key::new(2089);
 /// "Name"
-pub const SIDEBAR_RENAME_FIELD: Key = Key::new(2087);
+pub const SIDEBAR_RENAME_FIELD: Key = Key::new(2090);
 /// "Edit group"
-pub const SIDEBAR_GROUP_EDIT_ACTION: Key = Key::new(2088);
+pub const SIDEBAR_GROUP_EDIT_ACTION: Key = Key::new(2091);
 /// "Hidden from agents"
-pub const SIDEBAR_HIDDEN_FROM_AGENTS: Key = Key::new(2092);
+pub const SIDEBAR_HIDDEN_FROM_AGENTS: Key = Key::new(2095);
 /// "Programs that control Wormhole can't see it"
-pub const SIDEBAR_HIDDEN_FROM_AGENTS_DETAIL: Key = Key::new(2093);
+pub const SIDEBAR_HIDDEN_FROM_AGENTS_DETAIL: Key = Key::new(2096);
 /// "No coding agents yet"
-pub const TIP_NO_AGENTS_TITLE: Key = Key::new(2095);
+pub const TIP_NO_AGENTS_TITLE: Key = Key::new(2098);
 /// "Rows show the running command instead. Status glyphs still mark a busy terminal."
-pub const TIP_NO_AGENTS_BODY: Key = Key::new(2096);
+pub const TIP_NO_AGENTS_BODY: Key = Key::new(2099);
 /// "Coding agents settings"
-pub const TIP_NO_AGENTS_SETTINGS: Key = Key::new(2097);
+pub const TIP_NO_AGENTS_SETTINGS: Key = Key::new(2100);
 /// "Close tip"
-pub const TIP_CLOSE: Key = Key::new(2098);
+pub const TIP_CLOSE: Key = Key::new(2101);
 /// "Tip closed"
-pub const TIP_CLOSED: Key = Key::new(2099);
+pub const TIP_CLOSED: Key = Key::new(2102);
 /// "Don't show again"
-pub const TIP_NEVER: Key = Key::new(2100);
+pub const TIP_NEVER: Key = Key::new(2103);
 /// "Keep the tip for next time"
-pub const TIP_KEEP: Key = Key::new(2101);
+pub const TIP_KEEP: Key = Key::new(2104);
 /// "Rename"
-pub const SIDEBAR_RENAME_ACTION: Key = Key::new(2102);
+pub const SIDEBAR_RENAME_ACTION: Key = Key::new(2105);
 /// "Pin"
-pub const SIDEBAR_PIN: Key = Key::new(2103);
+pub const SIDEBAR_PIN: Key = Key::new(2106);
 /// "Unpin"
-pub const SIDEBAR_UNPIN: Key = Key::new(2104);
+pub const SIDEBAR_UNPIN: Key = Key::new(2107);
 /// "Group name"
-pub const SIDEBAR_POPOVER_GROUP_NAME: Key = Key::new(2105);
+pub const SIDEBAR_POPOVER_GROUP_NAME: Key = Key::new(2108);
 /// "Other colour"
-pub const SIDEBAR_POPOVER_COLOUR_OTHER: Key = Key::new(2106);
+pub const SIDEBAR_POPOVER_COLOUR_OTHER: Key = Key::new(2109);
 /// "Rename…"
-pub const SIDEBAR_MENU_RENAME: Key = Key::new(2107);
+pub const SIDEBAR_MENU_RENAME: Key = Key::new(2110);
 /// "Add terminal to new group"
-pub const SIDEBAR_MENU_ADD_TO_NEW_GROUP: Key = Key::new(2108);
+pub const SIDEBAR_MENU_ADD_TO_NEW_GROUP: Key = Key::new(2111);
 /// "Add terminal to group"
-pub const SIDEBAR_MENU_ADD_TO_GROUP: Key = Key::new(2109);
+pub const SIDEBAR_MENU_ADD_TO_GROUP: Key = Key::new(2112);
 /// "Remove from group"
-pub const SIDEBAR_MENU_REMOVE_FROM_GROUP: Key = Key::new(2110);
+pub const SIDEBAR_MENU_REMOVE_FROM_GROUP: Key = Key::new(2113);
 /// "Split right"
-pub const SIDEBAR_MENU_SPLIT_RIGHT: Key = Key::new(2111);
+pub const SIDEBAR_MENU_SPLIT_RIGHT: Key = Key::new(2114);
 /// "Remove from split"
-pub const SIDEBAR_MENU_REMOVE_FROM_SPLIT: Key = Key::new(2112);
+pub const SIDEBAR_MENU_REMOVE_FROM_SPLIT: Key = Key::new(2115);
 /// "Pin to top"
-pub const SIDEBAR_MENU_PIN_TOP: Key = Key::new(2113);
+pub const SIDEBAR_MENU_PIN_TOP: Key = Key::new(2116);
 /// "Don't keep this terminal's text"
-pub const SIDEBAR_MENU_FORGET_TEXT: Key = Key::new(2114);
+pub const SIDEBAR_MENU_FORGET_TEXT: Key = Key::new(2117);
 /// "Hide from Agents"
-pub const SIDEBAR_MENU_HIDE_FROM_AGENTS: Key = Key::new(2115);
+pub const SIDEBAR_MENU_HIDE_FROM_AGENTS: Key = Key::new(2118);
 /// "Show beside…"
-pub const SIDEBAR_MENU_SHOW_BESIDE: Key = Key::new(2116);
+pub const SIDEBAR_MENU_SHOW_BESIDE: Key = Key::new(2119);
 /// "Other colour…"
-pub const SIDEBAR_MENU_GROUP_COLOUR_OTHER: Key = Key::new(2117);
+pub const SIDEBAR_MENU_GROUP_COLOUR_OTHER: Key = Key::new(2120);
 /// "No colour"
-pub const SIDEBAR_MENU_GROUP_COLOUR_NONE: Key = Key::new(2118);
+pub const SIDEBAR_MENU_GROUP_COLOUR_NONE: Key = Key::new(2121);
 /// "New terminal in group"
-pub const SIDEBAR_MENU_GROUP_NEW_TERMINAL: Key = Key::new(2119);
+pub const SIDEBAR_MENU_GROUP_NEW_TERMINAL: Key = Key::new(2122);
 /// "Ungroup"
-pub const SIDEBAR_MENU_GROUP_UNGROUP: Key = Key::new(2120);
+pub const SIDEBAR_MENU_GROUP_UNGROUP: Key = Key::new(2123);
 /// "Close group"
-pub const SIDEBAR_MENU_GROUP_CLOSE: Key = Key::new(2121);
+pub const SIDEBAR_MENU_GROUP_CLOSE: Key = Key::new(2124);
 /// "Pin group"
-pub const SIDEBAR_MENU_GROUP_PIN: Key = Key::new(2122);
+pub const SIDEBAR_MENU_GROUP_PIN: Key = Key::new(2125);
 /// "Unpin group"
-pub const SIDEBAR_MENU_GROUP_UNPIN: Key = Key::new(2123);
+pub const SIDEBAR_MENU_GROUP_UNPIN: Key = Key::new(2126);
 /// "Move group to new window"
-pub const SIDEBAR_MENU_GROUP_MOVE_TO_WINDOW: Key = Key::new(2124);
+pub const SIDEBAR_MENU_GROUP_MOVE_TO_WINDOW: Key = Key::new(2127);
 /// "Set folder…"
-pub const SIDEBAR_MENU_GROUP_SET_FOLDER: Key = Key::new(2125);
+pub const SIDEBAR_MENU_GROUP_SET_FOLDER: Key = Key::new(2128);
 /// "Clear folder"
-pub const SIDEBAR_MENU_GROUP_CLEAR_FOLDER: Key = Key::new(2126);
+pub const SIDEBAR_MENU_GROUP_CLEAR_FOLDER: Key = Key::new(2129);
 /// "Command palette"
-pub const PALETTE_TITLE: Key = Key::new(2127);
+pub const PALETTE_TITLE: Key = Key::new(2130);
 /// "Scope"
-pub const PALETTE_SCOPE_LABEL: Key = Key::new(2128);
+pub const PALETTE_SCOPE_LABEL: Key = Key::new(2131);
 /// "Settings"
-pub const PALETTE_GROUP_SETTINGS: Key = Key::new(2129);
+pub const PALETTE_GROUP_SETTINGS: Key = Key::new(2132);
 /// "Actions"
-pub const PALETTE_GROUP_ACTIONS: Key = Key::new(2130);
+pub const PALETTE_GROUP_ACTIONS: Key = Key::new(2133);
 /// "Terminals"
-pub const PALETTE_GROUP_TERMINALS: Key = Key::new(2131);
+pub const PALETTE_GROUP_TERMINALS: Key = Key::new(2134);
 /// "Folders"
-pub const PALETTE_GROUP_FOLDERS: Key = Key::new(2132);
+pub const PALETTE_GROUP_FOLDERS: Key = Key::new(2135);
 /// "Commits"
-pub const PALETTE_GROUP_COMMITS: Key = Key::new(2133);
+pub const PALETTE_GROUP_COMMITS: Key = Key::new(2136);
 /// "All"
-pub const PALETTE_SCOPE_ALL: Key = Key::new(2134);
+pub const PALETTE_SCOPE_ALL: Key = Key::new(2137);
 /// "Jump to a terminal, folder, commit or setting…"
-pub const PALETTE_PLACEHOLDER_ALL: Key = Key::new(2135);
+pub const PALETTE_PLACEHOLDER_ALL: Key = Key::new(2138);
 /// "Terminals in every window…"
-pub const PALETTE_PLACEHOLDER_TERMINALS: Key = Key::new(2136);
+pub const PALETTE_PLACEHOLDER_TERMINALS: Key = Key::new(2139);
 /// "Folders with a terminal, and recent ones…"
-pub const PALETTE_PLACEHOLDER_FOLDERS: Key = Key::new(2137);
+pub const PALETTE_PLACEHOLDER_FOLDERS: Key = Key::new(2140);
 /// "Commits on this branch…"
-pub const PALETTE_PLACEHOLDER_COMMITS: Key = Key::new(2138);
+pub const PALETTE_PLACEHOLDER_COMMITS: Key = Key::new(2141);
 /// "Find a setting…"
-pub const PALETTE_PLACEHOLDER_SETTINGS: Key = Key::new(2139);
+pub const PALETTE_PLACEHOLDER_SETTINGS: Key = Key::new(2142);
 /// "Run an action…"
-pub const PALETTE_PLACEHOLDER_ACTIONS: Key = Key::new(2140);
+pub const PALETTE_PLACEHOLDER_ACTIONS: Key = Key::new(2143);
 /// "Terminal"
-pub const PALETTE_SECTION_TERMINAL: Key = Key::new(2141);
+pub const PALETTE_SECTION_TERMINAL: Key = Key::new(2144);
 /// "View"
-pub const PALETTE_SECTION_VIEW: Key = Key::new(2142);
+pub const PALETTE_SECTION_VIEW: Key = Key::new(2145);
 /// "App"
-pub const PALETTE_SECTION_APP: Key = Key::new(2143);
+pub const PALETTE_SECTION_APP: Key = Key::new(2146);
 /// "Profiles"
-pub const PALETTE_SECTION_PROFILES: Key = Key::new(2144);
+pub const PALETTE_SECTION_PROFILES: Key = Key::new(2147);
 /// "Nothing here yet"
-pub const PALETTE_EMPTY_NOTHING_YET: Key = Key::new(2145);
+pub const PALETTE_EMPTY_NOTHING_YET: Key = Key::new(2148);
 /// "Nothing matches"
-pub const PALETTE_EMPTY_NOTHING_MATCHES: Key = Key::new(2146);
+pub const PALETTE_EMPTY_NOTHING_MATCHES: Key = Key::new(2149);
 /// "Type to find a setting"
-pub const PALETTE_EMPTY_TYPE_SETTING: Key = Key::new(2147);
+pub const PALETTE_EMPTY_TYPE_SETTING: Key = Key::new(2150);
 /// "Needs input"
-pub const PALETTE_STATE_NEEDS_INPUT: Key = Key::new(2148);
+pub const PALETTE_STATE_NEEDS_INPUT: Key = Key::new(2151);
 /// "Working"
-pub const PALETTE_STATE_WORKING: Key = Key::new(2149);
+pub const PALETTE_STATE_WORKING: Key = Key::new(2152);
 /// "Finished"
-pub const PALETTE_STATE_FINISHED: Key = Key::new(2150);
+pub const PALETTE_STATE_FINISHED: Key = Key::new(2153);
 /// "Idle"
-pub const PALETTE_STATE_IDLE: Key = Key::new(2151);
+pub const PALETTE_STATE_IDLE: Key = Key::new(2154);
 /// "Failed"
-pub const PALETTE_STATE_FAILED: Key = Key::new(2152);
+pub const PALETTE_STATE_FAILED: Key = Key::new(2155);
 /// "Project"
-pub const PALETTE_PROJECT: Key = Key::new(2154);
+pub const PALETTE_PROJECT: Key = Key::new(2157);
 /// "every window switches"
-pub const PALETTE_PROFILE_SWITCH_DETAIL: Key = Key::new(2157);
+pub const PALETTE_PROFILE_SWITCH_DETAIL: Key = Key::new(2160);
 /// "start a terminal in another folder"
-pub const PALETTE_DETAIL_OPEN_FOLDER: Key = Key::new(2161);
+pub const PALETTE_DETAIL_OPEN_FOLDER: Key = Key::new(2164);
 /// "switch"
-pub const PALETTE_HINT_SWITCH: Key = Key::new(2168);
+pub const PALETTE_HINT_SWITCH: Key = Key::new(2171);
 /// "close terminal"
-pub const PALETTE_HINT_CLOSE_TERMINAL: Key = Key::new(2169);
+pub const PALETTE_HINT_CLOSE_TERMINAL: Key = Key::new(2172);
 /// "run"
-pub const PALETTE_HINT_RUN: Key = Key::new(2170);
+pub const PALETTE_HINT_RUN: Key = Key::new(2173);
 /// "back to all"
-pub const PALETTE_HINT_BACK: Key = Key::new(2171);
+pub const PALETTE_HINT_BACK: Key = Key::new(2174);
 /// "move"
-pub const PALETTE_HINT_MOVE: Key = Key::new(2172);
+pub const PALETTE_HINT_MOVE: Key = Key::new(2175);
 /// "open in Settings"
-pub const PALETTE_HINT_OPEN_IN_SETTINGS: Key = Key::new(2173);
+pub const PALETTE_HINT_OPEN_IN_SETTINGS: Key = Key::new(2176);
 /// "copy setting key"
-pub const PALETTE_HINT_COPY_SETTING_KEY: Key = Key::new(2174);
+pub const PALETTE_HINT_COPY_SETTING_KEY: Key = Key::new(2177);
 /// "open"
-pub const PALETTE_HINT_OPEN: Key = Key::new(2175);
+pub const PALETTE_HINT_OPEN: Key = Key::new(2178);
 /// "open in new window"
-pub const PALETTE_HINT_OPEN_IN_WINDOW: Key = Key::new(2176);
+pub const PALETTE_HINT_OPEN_IN_WINDOW: Key = Key::new(2179);
 /// "scope"
-pub const PALETTE_HINT_SCOPE: Key = Key::new(2177);
+pub const PALETTE_HINT_SCOPE: Key = Key::new(2180);
 /// "Type"
-pub const PALETTE_ACTIONS_HINT_TYPE: Key = Key::new(2179);
+pub const PALETTE_ACTIONS_HINT_TYPE: Key = Key::new(2182);
 /// "for actions"
-pub const PALETTE_ACTIONS_HINT_FOR_ACTIONS: Key = Key::new(2180);
+pub const PALETTE_ACTIONS_HINT_FOR_ACTIONS: Key = Key::new(2183);
 /// "Keyboard Shortcuts"
-pub const PALETTE_SHEET_TITLE: Key = Key::new(2181);
+pub const PALETTE_SHEET_TITLE: Key = Key::new(2184);
 /// "Filter shortcuts"
-pub const PALETTE_SHEET_FILTER: Key = Key::new(2182);
+pub const PALETTE_SHEET_FILTER: Key = Key::new(2185);
 /// "No shortcut matches"
-pub const PALETTE_SHEET_NONE: Key = Key::new(2183);
+pub const PALETTE_SHEET_NONE: Key = Key::new(2186);
 /// "Show or hide Wormhole from any app"
-pub const PALETTE_SHEET_HOTKEY: Key = Key::new(2186);
+pub const PALETTE_SHEET_HOTKEY: Key = Key::new(2189);
 /// "set in Settings › Hotkey"
-pub const PALETTE_SHEET_HOTKEY_WHERE: Key = Key::new(2187);
+pub const PALETTE_SHEET_HOTKEY_WHERE: Key = Key::new(2190);
 /// "A key that shows or hides Wormhole from any app is set in Settings › Hotkey"
-pub const PALETTE_SHEET_HOTKEY_UNSET: Key = Key::new(2188);
+pub const PALETTE_SHEET_HOTKEY_UNSET: Key = Key::new(2191);
 /// "Also in Help › Keyboard Shortcuts and the palette"
-pub const PALETTE_SHEET_ALSO: Key = Key::new(2189);
+pub const PALETTE_SHEET_ALSO: Key = Key::new(2192);
 /// "New terminal"
-pub const WINDOW_NEW_TERMINAL: Key = Key::new(2191);
+pub const WINDOW_NEW_TERMINAL: Key = Key::new(2194);
 /// "New terminal (⌘T)"
-pub const WINDOW_NEW_TERMINAL_HELP: Key = Key::new(2192);
+pub const WINDOW_NEW_TERMINAL_HELP: Key = Key::new(2195);
 /// "Terminal"
-pub const WINDOW_TERMINAL: Key = Key::new(2193);
+pub const WINDOW_TERMINAL: Key = Key::new(2196);
 /// "Right panel"
-pub const WINDOW_PANEL: Key = Key::new(2194);
+pub const WINDOW_PANEL: Key = Key::new(2197);
 /// "Status bar"
-pub const WINDOW_STATUS_BAR: Key = Key::new(2195);
+pub const WINDOW_STATUS_BAR: Key = Key::new(2198);
 /// "Resize sidebar"
-pub const WINDOW_RESIZE_SIDEBAR: Key = Key::new(2199);
+pub const WINDOW_RESIZE_SIDEBAR: Key = Key::new(2202);
 /// "Resize panel"
-pub const WINDOW_RESIZE_PANEL: Key = Key::new(2200);
+pub const WINDOW_RESIZE_PANEL: Key = Key::new(2203);
 /// "Hide"
-pub const WINDOW_RESIZE_HIDE: Key = Key::new(2201);
+pub const WINDOW_RESIZE_HIDE: Key = Key::new(2204);
 /// "Close"
-pub const WINDOW_RESIZE_CLOSE: Key = Key::new(2202);
+pub const WINDOW_RESIZE_CLOSE: Key = Key::new(2205);
 /// "Hide sidebar"
-pub const WINDOW_FOCUS_HIDE_SIDEBAR: Key = Key::new(2205);
+pub const WINDOW_FOCUS_HIDE_SIDEBAR: Key = Key::new(2208);
 /// "Show sidebar"
-pub const WINDOW_FOCUS_SHOW_SIDEBAR: Key = Key::new(2206);
+pub const WINDOW_FOCUS_SHOW_SIDEBAR: Key = Key::new(2209);
 /// "Hide right panel"
-pub const WINDOW_HIDE_PANEL: Key = Key::new(2207);
+pub const WINDOW_HIDE_PANEL: Key = Key::new(2210);
 /// "Show right panel"
-pub const WINDOW_SHOW_PANEL: Key = Key::new(2208);
+pub const WINDOW_SHOW_PANEL: Key = Key::new(2211);
 /// "none"
-pub const WINDOW_FOCUS_TERMINAL_NONE: Key = Key::new(2211);
+pub const WINDOW_FOCUS_TERMINAL_NONE: Key = Key::new(2214);
 /// "working"
-pub const WINDOW_STATE_WORKING: Key = Key::new(2214);
+pub const WINDOW_STATE_WORKING: Key = Key::new(2217);
 /// "needs input"
-pub const WINDOW_STATE_NEEDS_INPUT: Key = Key::new(2215);
+pub const WINDOW_STATE_NEEDS_INPUT: Key = Key::new(2218);
 /// "done"
-pub const WINDOW_STATE_DONE: Key = Key::new(2216);
+pub const WINDOW_STATE_DONE: Key = Key::new(2219);
 /// "failed"
-pub const WINDOW_STATE_FAILED: Key = Key::new(2217);
+pub const WINDOW_STATE_FAILED: Key = Key::new(2220);
 /// "exited"
-pub const WINDOW_STATE_EXITED: Key = Key::new(2219);
+pub const WINDOW_STATE_EXITED: Key = Key::new(2222);
 /// "Not set"
-pub const SETTINGS_ROW_NOT_SET: Key = Key::new(2231);
+pub const SETTINGS_ROW_NOT_SET: Key = Key::new(2234);
 /// "None"
-pub const SETTINGS_ROW_NONE: Key = Key::new(2232);
+pub const SETTINGS_ROW_NONE: Key = Key::new(2235);
 /// "Changed"
-pub const SETTINGS_ROW_CHANGED: Key = Key::new(2233);
+pub const SETTINGS_ROW_CHANGED: Key = Key::new(2236);
 /// "Press the shortcut…"
-pub const SETTINGS_ROW_RECORDER_PROMPT: Key = Key::new(2234);
+pub const SETTINGS_ROW_RECORDER_PROMPT: Key = Key::new(2237);
 /// "Not set"
-pub const SETTINGS_ROW_RECORDER_NONE: Key = Key::new(2235);
+pub const SETTINGS_ROW_RECORDER_NONE: Key = Key::new(2238);
 /// "Not in this build yet"
-pub const SETTINGS_PANEL_NOT_BUILT: Key = Key::new(2236);
+pub const SETTINGS_PANEL_NOT_BUILT: Key = Key::new(2239);
 /// "Default"
-pub const SETTINGS_NAV_PROFILE_DEFAULT: Key = Key::new(2237);
+pub const SETTINGS_NAV_PROFILE_DEFAULT: Key = Key::new(2240);
 /// "Every setting that differs from its default, each put back by its arrow."
-pub const SETTINGS_CHANGED_INTRO_ARROW: Key = Key::new(2239);
+pub const SETTINGS_CHANGED_INTRO_ARROW: Key = Key::new(2242);
 /// "The menu bar item is off"
-pub const SETTINGS_MENU_BAR_OFF: Key = Key::new(2240);
+pub const SETTINGS_MENU_BAR_OFF: Key = Key::new(2243);
 /// "Move up"
-pub const TITLE_ROW_MOVE_UP: Key = Key::new(2241);
+pub const TITLE_ROW_MOVE_UP: Key = Key::new(2244);
 /// "Move down"
-pub const TITLE_ROW_MOVE_DOWN: Key = Key::new(2242);
+pub const TITLE_ROW_MOVE_DOWN: Key = Key::new(2245);
 /// "Profiles are not available in this build."
-pub const SETTINGS_PROFILE_UNAVAILABLE: Key = Key::new(2243);
+pub const SETTINGS_PROFILE_UNAVAILABLE: Key = Key::new(2246);
 /// "Themes can't be imported in this build."
-pub const SETTINGS_IMPORT_THEME_UNAVAILABLE: Key = Key::new(2244);
+pub const SETTINGS_IMPORT_THEME_UNAVAILABLE: Key = Key::new(2247);
 /// "Regular"
-pub const SETTINGS_WINDOW_PREVIEW_DENSITY_REGULAR: Key = Key::new(2245);
+pub const SETTINGS_WINDOW_PREVIEW_DENSITY_REGULAR: Key = Key::new(2248);
 /// "Compact"
-pub const SETTINGS_WINDOW_PREVIEW_DENSITY_COMPACT: Key = Key::new(2246);
+pub const SETTINGS_WINDOW_PREVIEW_DENSITY_COMPACT: Key = Key::new(2249);
 /// "Dense"
-pub const SETTINGS_WINDOW_PREVIEW_DENSITY_DENSE: Key = Key::new(2247);
-/// "Turn off One background and Liquid Glass to choose whether columns have dividers."
-pub const SETTINGS_WINDOW_DIVIDERS_UNAVAILABLE: Key = Key::new(2249);
+pub const SETTINGS_WINDOW_PREVIEW_DENSITY_DENSE: Key = Key::new(2250);
 /// "Lower the background opacity below 100% to see this effect."
-pub const SETTINGS_WINDOW_OPACITY_REQUIRED: Key = Key::new(2250);
+pub const SETTINGS_WINDOW_OPACITY_REQUIRED: Key = Key::new(2252);
 /// "Reduce Transparency or Increase Contrast is keeping windows opaque."
-pub const SETTINGS_WINDOW_EFFECTS_PAUSED: Key = Key::new(2251);
+pub const SETTINGS_WINDOW_EFFECTS_PAUSED: Key = Key::new(2253);
 /// "All Shortcuts"
-pub const PALETTE_SHEET_ALL: Key = Key::new(2252);
+pub const PALETTE_SHEET_ALL: Key = Key::new(2254);
 /// "Search by name or key combination"
-pub const PALETTE_SHEET_HINT: Key = Key::new(2254);
+pub const PALETTE_SHEET_HINT: Key = Key::new(2256);
 /// "Done"
-pub const PALETTE_SHEET_DONE: Key = Key::new(2255);
+pub const PALETTE_SHEET_DONE: Key = Key::new(2257);
 
 /// ```text
 /// Edit group { $group }
 /// ```
 pub fn sidebar_group_edit_spoken(group: &str) -> String {
-    crate::active::message(2089, &[("group", Arg::Str(group))])
+    crate::active::message(2092, &[("group", Arg::Str(group))])
 }
 
 /// ```text
 /// Fold group { $group }
 /// ```
 pub fn sidebar_group_fold_spoken(group: &str) -> String {
-    crate::active::message(2090, &[("group", Arg::Str(group))])
+    crate::active::message(2093, &[("group", Arg::Str(group))])
 }
 
 /// ```text
 /// Unfold group { $group }
 /// ```
 pub fn sidebar_group_unfold_spoken(group: &str) -> String {
-    crate::active::message(2091, &[("group", Arg::Str(group))])
+    crate::active::message(2094, &[("group", Arg::Str(group))])
 }
 
 /// ```text
 /// { $name } · worktree of { $repo }
 /// ```
 pub fn sidebar_worktree_of(name: &str, repo: &str) -> String {
-    crate::active::message(2094, &[("name", Arg::Str(name)), ("repo", Arg::Str(repo))])
+    crate::active::message(2097, &[("name", Arg::Str(name)), ("repo", Arg::Str(repo))])
 }
 
 /// ```text
 /// Project · { $project }
 /// ```
 pub fn palette_project_named(project: &str) -> String {
-    crate::active::message(2153, &[("project", Arg::Str(project))])
+    crate::active::message(2156, &[("project", Arg::Str(project))])
 }
 
 /// ```text
 /// New terminal: { $shell }
 /// ```
 pub fn palette_new_terminal_with(shell: &str) -> String {
-    crate::active::message(2155, &[("shell", Arg::Str(shell))])
+    crate::active::message(2158, &[("shell", Arg::Str(shell))])
 }
 
 /// ```text
 /// Switch to { $profile }
 /// ```
 pub fn palette_profile_switch(profile: &str) -> String {
-    crate::active::message(2156, &[("profile", Arg::Str(profile))])
+    crate::active::message(2159, &[("profile", Arg::Str(profile))])
 }
 
 /// ```text
 /// Open window in { $profile }
 /// ```
 pub fn palette_profile_open_window(profile: &str) -> String {
-    crate::active::message(2158, &[("profile", Arg::Str(profile))])
+    crate::active::message(2161, &[("profile", Arg::Str(profile))])
 }
 
 /// ```text
 /// Move this window to { $profile }
 /// ```
 pub fn palette_profile_move_window(profile: &str) -> String {
-    crate::active::message(2159, &[("profile", Arg::Str(profile))])
+    crate::active::message(2162, &[("profile", Arg::Str(profile))])
 }
 
 /// ```text
 /// in { $folder }
 /// ```
 pub fn palette_detail_new_terminal_in(folder: &str) -> String {
-    crate::active::message(2160, &[("folder", Arg::Str(folder))])
+    crate::active::message(2163, &[("folder", Arg::Str(folder))])
 }
 
 /// ```text
@@ -344,14 +342,14 @@ pub fn palette_detail_new_terminal_in(folder: &str) -> String {
 /// }
 /// ```
 pub fn palette_detail_files_changed(count: i64) -> String {
-    crate::active::message(2162, &[("count", Arg::Int(count))])
+    crate::active::message(2165, &[("count", Arg::Int(count))])
 }
 
 /// ```text
 /// Settings › { $section }
 /// ```
 pub fn palette_detail_setting(section: &str) -> String {
-    crate::active::message(2163, &[("section", Arg::Str(section))])
+    crate::active::message(2166, &[("section", Arg::Str(section))])
 }
 
 /// ```text
@@ -361,28 +359,28 @@ pub fn palette_detail_setting(section: &str) -> String {
 /// }
 /// ```
 pub fn palette_detail_terminals(count: i64) -> String {
-    crate::active::message(2164, &[("count", Arg::Int(count))])
+    crate::active::message(2167, &[("count", Arg::Int(count))])
 }
 
 /// ```text
 /// Window { $window }
 /// ```
 pub fn palette_terminal_window(window: &str) -> String {
-    crate::active::message(2165, &[("window", Arg::Str(window))])
+    crate::active::message(2168, &[("window", Arg::Str(window))])
 }
 
 /// ```text
 /// exit { $code }
 /// ```
 pub fn palette_terminal_exit(code: &str) -> String {
-    crate::active::message(2166, &[("code", Arg::Str(code))])
+    crate::active::message(2169, &[("code", Arg::Str(code))])
 }
 
 /// ```text
 /// { $who } is asking: { $message }
 /// ```
 pub fn palette_terminal_asking(who: &str, message: &str) -> String {
-    crate::active::message(2167, &[("who", Arg::Str(who)), ("message", Arg::Str(message))])
+    crate::active::message(2170, &[("who", Arg::Str(who)), ("message", Arg::Str(message))])
 }
 
 /// ```text
@@ -392,28 +390,28 @@ pub fn palette_terminal_asking(who: &str, message: &str) -> String {
 /// }
 /// ```
 pub fn palette_results(count: i64) -> String {
-    crate::active::message(2178, &[("count", Arg::Int(count))])
+    crate::active::message(2181, &[("count", Arg::Int(count))])
 }
 
 /// ```text
 /// This project · { $project }
 /// ```
 pub fn palette_sheet_project(project: &str) -> String {
-    crate::active::message(2184, &[("project", Arg::Str(project))])
+    crate::active::message(2187, &[("project", Arg::Str(project))])
 }
 
 /// ```text
 /// { $shown } of { $total } · matches labels and keys (“{ $key }” finds Close terminal)
 /// ```
 pub fn palette_sheet_filtering(shown: &str, total: &str, key: &str) -> String {
-    crate::active::message(2185, &[("shown", Arg::Str(shown)), ("total", Arg::Str(total)), ("key", Arg::Str(key))])
+    crate::active::message(2188, &[("shown", Arg::Str(shown)), ("total", Arg::Str(total)), ("key", Arg::Str(key))])
 }
 
 /// ```text
 /// { $label }, { $keys }
 /// ```
 pub fn palette_sheet_spoken(label: &str, keys: &str) -> String {
-    crate::active::message(2190, &[("label", Arg::Str(label)), ("keys", Arg::Str(keys))])
+    crate::active::message(2193, &[("label", Arg::Str(label)), ("keys", Arg::Str(keys))])
 }
 
 /// ```text
@@ -423,77 +421,77 @@ pub fn palette_sheet_spoken(label: &str, keys: &str) -> String {
 /// }
 /// ```
 pub fn window_column_width(points: i64) -> String {
-    crate::active::message(2196, &[("points", Arg::Int(points))])
+    crate::active::message(2199, &[("points", Arg::Int(points))])
 }
 
 /// ```text
 /// { $width } · min
 /// ```
 pub fn window_resize_min(width: &str) -> String {
-    crate::active::message(2197, &[("width", Arg::Str(width))])
+    crate::active::message(2200, &[("width", Arg::Str(width))])
 }
 
 /// ```text
 /// { $width } · max
 /// ```
 pub fn window_resize_max(width: &str) -> String {
-    crate::active::message(2198, &[("width", Arg::Str(width))])
+    crate::active::message(2201, &[("width", Arg::Str(width))])
 }
 
 /// ```text
 /// { $position } of { $total }
 /// ```
 pub fn window_tab_position(position: &str, total: &str) -> String {
-    crate::active::message(2203, &[("position", Arg::Str(position)), ("total", Arg::Str(total))])
+    crate::active::message(2206, &[("position", Arg::Str(position)), ("total", Arg::Str(total))])
 }
 
 /// ```text
 /// Title row, { $item }, button { $position } of { $total }
 /// ```
 pub fn window_focus_title_row(item: &str, position: &str, total: &str) -> String {
-    crate::active::message(2204, &[("item", Arg::Str(item)), ("position", Arg::Str(position)), ("total", Arg::Str(total))])
+    crate::active::message(2207, &[("item", Arg::Str(item)), ("position", Arg::Str(position)), ("total", Arg::Str(total))])
 }
 
 /// ```text
 /// { $action } · hides the sidebar to make room
 /// ```
 pub fn window_panel_waiting(action: &str) -> String {
-    crate::active::message(2209, &[("action", Arg::Str(action))])
+    crate::active::message(2212, &[("action", Arg::Str(action))])
 }
 
 /// ```text
 /// Terminal, { $title }
 /// ```
 pub fn window_focus_terminal(title: &str) -> String {
-    crate::active::message(2210, &[("title", Arg::Str(title))])
+    crate::active::message(2213, &[("title", Arg::Str(title))])
 }
 
 /// ```text
 /// Right panel tabs, { $tab }
 /// ```
 pub fn window_focus_panel_tabs(tab: &str) -> String {
-    crate::active::message(2212, &[("tab", Arg::Str(tab))])
+    crate::active::message(2215, &[("tab", Arg::Str(tab))])
 }
 
 /// ```text
 /// Status bar, item { $position } of { $total }
 /// ```
 pub fn window_focus_status_bar(position: &str, total: &str) -> String {
-    crate::active::message(2213, &[("position", Arg::Str(position)), ("total", Arg::Str(total))])
+    crate::active::message(2216, &[("position", Arg::Str(position)), ("total", Arg::Str(total))])
 }
 
 /// ```text
 /// failed · exit { $code }
 /// ```
 pub fn window_state_failed_exit(code: &str) -> String {
-    crate::active::message(2218, &[("code", Arg::Str(code))])
+    crate::active::message(2221, &[("code", Arg::Str(code))])
 }
 
 /// ```text
 /// { $count } working
 /// ```
 pub fn window_status_working(count: &str) -> String {
-    crate::active::message(2220, &[("count", Arg::Str(count))])
+    crate::active::message(2223, &[("count", Arg::Str(count))])
 }
 
 /// ```text
@@ -503,89 +501,89 @@ pub fn window_status_working(count: &str) -> String {
 /// }
 /// ```
 pub fn window_status_need_input(count: i64) -> String {
-    crate::active::message(2221, &[("count", Arg::Int(count))])
+    crate::active::message(2224, &[("count", Arg::Int(count))])
 }
 
 /// ```text
 /// { $count } done
 /// ```
 pub fn window_status_done(count: &str) -> String {
-    crate::active::message(2222, &[("count", Arg::Str(count))])
+    crate::active::message(2225, &[("count", Arg::Str(count))])
 }
 
 /// ```text
 /// { $count } failed
 /// ```
 pub fn window_status_failed(count: &str) -> String {
-    crate::active::message(2223, &[("count", Arg::Str(count))])
+    crate::active::message(2226, &[("count", Arg::Str(count))])
 }
 
 /// ```text
 /// { $title }, terminal size { $size }
 /// ```
 pub fn window_status_size_spoken(title: &str, size: &str) -> String {
-    crate::active::message(2224, &[("title", Arg::Str(title)), ("size", Arg::Str(size))])
+    crate::active::message(2227, &[("title", Arg::Str(title)), ("size", Arg::Str(size))])
 }
 
 /// ```text
 /// This window is in { $profile }, not the profile Wormhole is in
 /// ```
 pub fn window_status_profile_edge(profile: &str) -> String {
-    crate::active::message(2225, &[("profile", Arg::Str(profile))])
+    crate::active::message(2228, &[("profile", Arg::Str(profile))])
 }
 
 /// ```text
 /// Window in profile { $profile }
 /// ```
 pub fn window_status_profile_spoken(profile: &str) -> String {
-    crate::active::message(2226, &[("profile", Arg::Str(profile))])
+    crate::active::message(2229, &[("profile", Arg::Str(profile))])
 }
 
 /// ```text
 /// { $first }, then { $rest }
 /// ```
 pub fn window_attention_then(first: &str, rest: &str) -> String {
-    crate::active::message(2227, &[("first", Arg::Str(first)), ("rest", Arg::Str(rest))])
+    crate::active::message(2230, &[("first", Arg::Str(first)), ("rest", Arg::Str(rest))])
 }
 
 /// ```text
 /// { $names } and { $count } more
 /// ```
 pub fn window_attention_more(names: &str, count: &str) -> String {
-    crate::active::message(2228, &[("names", Arg::Str(names)), ("count", Arg::Str(count))])
+    crate::active::message(2231, &[("names", Arg::Str(names)), ("count", Arg::Str(count))])
 }
 
 /// ```text
 /// { $names } · go there
 /// ```
 pub fn window_attention_go_there(names: &str) -> String {
-    crate::active::message(2229, &[("names", Arg::Str(names))])
+    crate::active::message(2232, &[("names", Arg::Str(names))])
 }
 
 /// ```text
 /// { $names } · go to the first
 /// ```
 pub fn window_attention_go_first(names: &str) -> String {
-    crate::active::message(2230, &[("names", Arg::Str(names))])
+    crate::active::message(2233, &[("names", Arg::Str(names))])
 }
 
 /// ```text
 /// Preview of { $scene } with your current settings
 /// ```
 pub fn settings_window_preview_label(scene: &str) -> String {
-    crate::active::message(2238, &[("scene", Arg::Str(scene))])
+    crate::active::message(2241, &[("scene", Arg::Str(scene))])
 }
 
 /// ```text
 /// New terminal in { $group }
 /// ```
 pub fn sidebar_new_in_group(group: &str) -> String {
-    crate::active::message(2248, &[("group", Arg::Str(group))])
+    crate::active::message(2251, &[("group", Arg::Str(group))])
 }
 
 /// ```text
 /// { $shown } of { $total } shortcuts
 /// ```
 pub fn palette_sheet_count(shown: &str, total: &str) -> String {
-    crate::active::message(2253, &[("shown", Arg::Str(shown)), ("total", Arg::Str(total))])
+    crate::active::message(2255, &[("shown", Arg::Str(shown)), ("total", Arg::Str(total))])
 }

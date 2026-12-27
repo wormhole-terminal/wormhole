@@ -1,4 +1,4 @@
-// The settings window's content: the nav at the left, a column divider, and the page. A search replaces the page
+// The settings window's content: the nav at the left and the page. A search replaces the page
 // with its results. Keyboard: F6 / ⇧F6 move between the areas, Esc clears the search and then closes (`onClose`),
 // ⌘W closes (the window does that).
 
@@ -15,6 +15,7 @@ public struct SettingsView: View {
     @FocusState private var focus: SettingsFocus?
     @State private var fonts: FontLibrary
     @State private var optionHeld = false
+    @State private var columns = NavigationSplitViewVisibility.automatic
     @Environment(\.appearsActive) private var appearsActive
     @Environment(\.tokens) private var tokens
     private static let f6 = KeyEquivalent(Character(UnicodeScalar(UInt32(NSF6FunctionKey)) ?? " "))
@@ -25,11 +26,13 @@ public struct SettingsView: View {
     }
 
     public var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columns) {
             SettingsNav(model: model, focus: $focus)
                 .navigationSplitViewColumnWidth(min: 200, ideal: SettingsMetric.navWidth, max: 280)
         } detail: {
-            page.focusable().focused($focus, equals: .content).focusEffectDisabled()
+            // Each page is its own: a change of page is a cut, never one page's rows turning into the next one's, and it starts at the top.
+            page.id(model.showsResults ? "" : model.selection)
+                .focusable().focused($focus, equals: .content).focusEffectDisabled()
                 .background(tokens.surfaceWindow)
         }
         // The system's search field, in the sidebar's header; Return opens the first result.
@@ -41,6 +44,11 @@ public struct SettingsView: View {
         .secondaryBackdrop(.settings)
         .foregroundStyle(tokens.textPrimary)
         .environment(\.fontLibrary, fonts)
+        .environment(\.sidebarHidden, columns == .detailOnly)
+        // A font installed or removed while the window is open: the lists follow by themselves.
+        .onReceive(NotificationCenter.default.publisher(for: CoreTextFonts.changed).receive(on: RunLoop.main)) { _ in
+            Task { await fonts.refreshInstalled() }
+        }
         .environment(\.textScale, SettingsMetric.textScale(model.value("settings_text_size").string))
         // ⌥ shows every row's config key; only in the window in front, so a key let go elsewhere cannot leave them shown.
         .environment(\.optionHeld, optionHeld && appearsActive)
@@ -57,7 +65,6 @@ public struct SettingsView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(SettingsText.settings)
-        .motion(Motion.selection, value: model.selection)
     }
 
     @ViewBuilder private var page: some View {

@@ -35,9 +35,8 @@ struct DiffHeader: View {
                 Text(panelText("diff-file-position", ["index": .whole(position.index + 1), "count": .whole(position.count)], "File \(String(position.index + 1)) of \(String(position.count))")).font(tokens.font(.caption)).foregroundStyle(tokens.textMuted).fixedSize()
             }
             if let commit { Text(commit).font(tokens.font(.caption)).foregroundStyle(tokens.primary).fixedSize() }
-            // The path crumb: the file's icon, its folders quiet and its name loud. It gives way first, down to
+            // The path crumb: its folders quiet and its name loud. It gives way first, down to
             // nothing, so the badges and controls at the end stay whole (the GPUI title row elides it the same way).
-            FileIcon(kind: .file(file.name), tint: tokens.textMuted)
             crumb.lineLimit(1).truncationMode(.head).layoutPriority(-1).clipped()
             Spacer(minLength: 0)
             ForEach(badges, id: \.text) { badge in StatusBadge(text: badge.text, color: badge.color) }

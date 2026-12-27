@@ -70,7 +70,6 @@ public final class RustSettingsHost: SettingsHost {
     public func options(for source: OptionSource) -> [SettingOption] {
         switch source {
         case .shells: handle.shellOptions().map(RecordMapping.option)
-        case .iconThemes: handle.iconThemeOptions().map(RecordMapping.option)
         case .openIn: platform.openApps()
         }
     }
@@ -110,7 +109,6 @@ public final class RustSettingsHost: SettingsHost {
         case .openData: platform.open(URL(fileURLWithPath: paths.dataDir))
         case .openLogs: platform.open(URL(fileURLWithPath: paths.logsDir))
         case .openFontsFolder: platform.open(URL(fileURLWithPath: paths.fontsDir))
-        case .openIconThemesFolder: platform.open(URL(fileURLWithPath: paths.iconThemesDir))
         case .resetAll:
             _ = handle.resetAll()
             backend.reload()
@@ -118,6 +116,7 @@ public final class RustSettingsHost: SettingsHost {
             refreshAgents()
             refreshSkills()
         case .scanImports: refreshImports()
+        case .reloadFonts: backend.woke()
         case .installCommandLine: installCommandLine()
         case .uninstallCommandLine: uninstallCommandLine()
         default: platform.perform(action)

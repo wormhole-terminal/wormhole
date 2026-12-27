@@ -10,10 +10,9 @@ public struct WindowShown: Equatable, Sendable {
     public var titleRow: [String]
     public var statusBar: Bool
     public var minimap: Bool
-    public var columnDividers: Bool
 
-    public init(titleRow: [String], statusBar: Bool, minimap: Bool, columnDividers: Bool) {
-        (self.titleRow, self.statusBar, self.minimap, self.columnDividers) = (titleRow, statusBar, minimap, columnDividers)
+    public init(titleRow: [String], statusBar: Bool, minimap: Bool) {
+        (self.titleRow, self.statusBar, self.minimap) = (titleRow, statusBar, minimap)
     }
 }
 

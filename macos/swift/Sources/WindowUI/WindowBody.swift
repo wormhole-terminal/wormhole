@@ -92,8 +92,7 @@ struct WindowBody: View {
         let panelColumn = PaneFrames.Column(
             width: panelWidth, shown: panelShown, inFlow: panelSlide.inFlow, sliding: panelSlide.sliding)
         let frames = PaneFrames(
-            window: window, sidebar: sidebarColumn, panel: panelColumn, facts: facts, margins: look.margins,
-            ruleWidth: look.drawsColumnDividers ? colours.dividerWidth : 0)
+            window: window, sidebar: sidebarColumn, panel: panelColumn, facts: facts, margins: look.margins)
         return ZStack(alignment: .topLeading) {
             TerminalColumn(hub: hub, pads: frames.pads)
             .frame(width: frames.contentWidth)
@@ -122,17 +121,15 @@ struct WindowBody: View {
         .frame(width: window, alignment: .topLeading)
     }
 
-    /// The hairlines and the handles over them, along a column that is in.
+    /// The resize handles along a column that is in.
     @ViewBuilder private func edges(_ frames: PaneFrames, window: CGFloat, fit: ColumnFit) -> some View {
         // With the one distance the + and the first tab stand on their column's edge (`TitlePads`): the handles start under
         // the title rows, so those buttons' whole faces take the press and not the grip, and lie in the gap beside the edge.
         let gap = look.margins.edge
         if let edge = frames.sidebarEdge {
-            if frames.ruleWidth > 0 { colours.divider.frame(width: frames.ruleWidth).offset(x: edge) }
             handle(.sidebar, at: edge, gap: gap, window: window, fit: fit)
         }
         if let edge = frames.panelEdge {
-            if frames.ruleWidth > 0 { colours.divider.frame(width: frames.ruleWidth).offset(x: edge - frames.ruleWidth) }
             handle(.panel, at: edge, gap: gap, window: window, fit: fit)
         }
     }

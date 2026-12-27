@@ -32,7 +32,4 @@ extension RustSettingsHost {
     }
 
     public func themeSelects(_ setting: String, path: String) -> Bool { handle.themeSelects(setting: setting, path: path) }
-
-    /// The icon theme in force: the setting, or the bundled one while the Icon themes flag is off.
-    public func iconThemeInForce() -> String { handle.iconThemeInForce() }
 }

@@ -5,7 +5,6 @@
  "func-size Sources/Wormhole/Options+Parse.swift": 1,
  "unchecked Sources/AuxBridge/WakeHub.swift": 1,
  "unchecked Sources/DesignSystem/Theme/SystemLook.swift": 1,
- "unchecked Sources/FileIconTheme/BundledIconTheme.swift": 1,
  "unchecked Sources/FilesBridge/Files/RustFilesBackend.swift": 1,
  "unchecked Sources/FilesBridge/Support/OwnerAuthentication.swift": 2,
  "unchecked Sources/FilesBridge/Support/WakeStream.swift": 1,

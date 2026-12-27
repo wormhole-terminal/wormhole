@@ -1,6 +1,8 @@
-import WordsModel
 // Which scene the strip above a page shows (`preview_column.rs` `PreviewKind`) and what it says of itself.
 // The strip holds nothing to operate: no focus stop, and one labelled group for VoiceOver.
+
+import CoreGraphics
+import WordsModel
 
 enum PreviewScene: Equatable {
     case window, fonts, motion, sidebar, agents, notifications, menuBar, hotkey, git
@@ -41,6 +43,15 @@ enum PreviewScene: Equatable {
         case .motion: Words.text("settings-motion-preview-caption", fallback: "Loops while you look. Under Reduce Motion it holds still.")
         case .agents: Words.text("settings-agents-preview-caption", fallback: "The Terminals list with agents at work")
         case .notifications: Words.text("settings-notifications-preview-caption", fallback: "How a notification looks")
+        default: nil
+        }
+    }
+
+    /// The stage's height where the scene fills it or would change it with every setting; nil is as tall as the scene.
+    var stageHeight: CGFloat? {
+        switch self {
+        case .motion: 220
+        case .sidebar, .agents: 244
         default: nil
         }
     }

@@ -611,7 +611,7 @@ func setProjectOverrides(overrides: String?) throws; func overriddenEntries() ->
 func search(query: String) -> [SettingsHit]          // core's ranking; spans are UTF-8 byte offsets
 func revision() -> UInt64;  func drain() -> UInt64   // compare; drain re-arms wake()
 func health() -> SettingsHealth                      // error sentence, file unreadable
-func shellOptions() / iconThemeOptions() -> [SettingsOptionRow];  func paths() -> SettingsPaths
+func shellOptions() -> [SettingsOptionRow];  func paths() -> SettingsPaths
 func settingsSchemaJson() -> String                  // the schema (format 1), as `Resources/settings.json`
 ```
 
@@ -1157,7 +1157,7 @@ record ListItem { level: u8, fold: bool? }   enum ListKey { Up, Down, Left, Righ
 func focusListWalk(items: [ListItem], at: u32?, key: ListKey) -> ListMove                        // arrows in a list
 func focusTypeAhead(names: [String], at: u32?, typed: String) -> u32?                             // letters jump by name
 func focusPressFoldsBand(space: bool) -> bool                                                     // Space folds a band, ↩ does not
-enum WindowPreset { Zen, Balanced, Everything }   record PresetShown { titleRow: [String], statusBar, minimap, columnDividers, panelOpen }
+enum WindowPreset { Zen, Balanced, Everything }   record PresetShown { titleRow: [String], statusBar, minimap, panelOpen }
 func windowPreset(preset: WindowPreset) -> PresetShown                                            // Zen's layer is windowPreset(.zen)
 ```
 ## Round R: window (panes, title extras, the control line over windows)
@@ -1480,14 +1480,14 @@ All additive; the core decides, Swift asks.
   the failure (`at_ms` on the caller's monotonic clock) and the foreground command with its Unix start, for `TabFactsRecord`.
   `Workspace::attached_again(id)` after a host attached at launch brings back a "Done" its record said nobody had seen.
 
-## Round S wave 3, themes: picks, theme files, a project's theme, icon themes (`settings/theme_picks.rs`, `studio_files.rs`, `themes.rs`, `icon_theme.rs`)
+## Round S wave 3, themes: picks, theme files, a project's theme (`settings/theme_picks.rs`, `studio_files.rs`, `themes.rs`)
 
 All additive; the core decides, Swift asks.
 
 - Picks (`config::picks`, moved to core and shared with the GPUI app): `SettingsHandle.pick_theme(value, dark)` sets the pick the mode says a
   choice sets (never the mode); `pick_theme_after_save(value, dark, path)` is the Studio's save (nothing when the theme is a pick already);
-  `rename_theme_picks([old, new, ...])`, `follow_system_with(light, dark)` (the one that sets the mode, to Match system), `theme_selects(setting, path)`
-  and `icon_theme_in_force()` (the setting, or the bundled one while the Icon themes flag is off). Each returns whether a pick changed.
+  `rename_theme_picks([old, new, ...])`, `follow_system_with(light, dark)` (the one that sets the mode, to Match system) and
+  `theme_selects(setting, path)`. Each returns whether a pick changed.
 - `theme_files_stamp(themes_dir, picks) -> String` changes when a file a pick may come from changes (core's `ThemeStamp`); the store asks it
   when the settings follower reports a revision.
 - `resolve_theme_json(json, themes_dir, primary, branch, increase_contrast, opacity, blur)` resolves a project's `theme.json` text as the
@@ -1499,8 +1499,6 @@ All additive; the core decides, Swift asks.
   file), `studio_new_id`, `studio_convert` (version 0 to 1, refused unless it looks the same), `studio_add_appearance`, `studio_update_check` /
   `studio_update_apply` (a copy's base against its source), `studio_export` (the format every release reads), `studio_theme_list(dir)`
   (the menu: yours once, built-ins by family), `studio_key_table()` and `studio_token_in_both(name)` (core's `token_scope`).
-- `IconThemeHandle.open(user_dir, name)` is `icon_theme::theme_named` for dark and light ("None": no icons): `file(path, dark)` and
-  `folder(name, open, dark)` answer where the SVG is (a user file's path, or the bundled key `wormhole-icons/...`), `renders_in_colour()`.
 - Motion preview (`motion_scenes.rs`): `insert_room_at(variant, entering, elapsed_ms)`, `fold_room_at(variant, entering, rows, elapsed_ms)`,
   `fold_summary_opacity(variant, rows, elapsed_ms)`, `column_motion_duration(variant, opening)` (ms) and `column_motion_pose(variant, opening,
   elapsed_ms) -> ColumnPoseRecord {shown, content}`: core's `view::motion::pose` for the Settings scenes, by the settings' names.

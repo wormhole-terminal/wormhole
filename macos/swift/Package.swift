@@ -39,19 +39,14 @@ var targets: [Target] = [
     .target(
         name: "WindowUI",
         dependencies: [
-            "WorkspaceModel", "DesignSystem", "SidebarUI", "PanelModel", "PanelUI", "FileIconTheme", "PaletteModel", "PaletteUI",
+            "WorkspaceModel", "DesignSystem", "SidebarUI", "PanelModel", "PanelUI", "PaletteModel", "PaletteUI",
             "TerminalMetal", "TerminalCore", "TerminalUI", "PanesModel", "PanesUI", "PlatformModel", "WindowsModel", "WordsModel",
         ]),
     // The right panel's tabs as plain values and pure logic: tasks, the diff parser, commits. Foundation only.
     .target(name: "PanelModel", dependencies: ["WorkspaceModel", "WordsModel"]),
     // The right panel's tab contents: Notes, Changes (with the diff), History, Files, Project and Usage.
     .target(name: "PanelUI", dependencies: ["PanelModel", "DesignSystem", "WorkspaceModel", "WordsModel"]),
-    // The app's file icon theme (Catppuccin and Lucide SVGs in Zed's icon theme format) and its lookup, behind the
-    // panel's `FileIconProviding`. `macos/scripts/dump-icon-theme.sh` copies the files from `wormhole-core`.
-    .target(
-        name: "FileIconTheme", dependencies: ["PanelModel"],
-        resources: [.copy("Resources/wormhole-icons.json"), .copy("Resources/icons")]),
-    .testTarget(name: "PanelTests", dependencies: ["PanelModel", "PanelUI", "DesignSystem", "FileIconTheme", "WorkspaceModel"]),
+    .testTarget(name: "PanelTests", dependencies: ["PanelModel", "PanelUI", "DesignSystem", "WorkspaceModel"]),
     // The command palette's commands, fuzzy search and the shortcut sheet's rows. Foundation only.
     .target(name: "PaletteModel", dependencies: ["WorkspaceModel", "WordsModel"]),
     // The palette and shortcut sheet overlays.
@@ -65,7 +60,7 @@ var targets: [Target] = [
     // values, search, change tracking and the backend seam. Foundation only.
     .target(name: "SettingsModel", dependencies: ["FontPickerModel", "WordsModel"], resources: [.copy("Resources/settings.json")]),
     // The settings window: nav, search, preview strip, the rows and their controls, drawn from the schema.
-    .target(name: "SettingsUI", dependencies: ["SettingsModel", "DesignSystem", "WordsModel", "WorkspaceModel", "SidebarUI", "AuxModel", "AuxWindows", "FontPickerModel", "FontPickerUI"]),
+    .target(name: "SettingsUI", dependencies: ["SettingsModel", "DesignSystem", "WordsModel", "WorkspaceModel", "SidebarUI", "PanesModel", "PanesUI", "AuxModel", "AuxWindows", "FontPickerModel", "FontPickerUI"]),
     .testTarget(name: "SettingsTests", dependencies: ["SettingsModel", "SettingsUI", "DesignSystem", "FontPickerModel", "FontPickerUI"]),
     // The font picker's state and rules as plain values: the families and where each comes from, the list for a query
     // (core's rules, or the same in Swift), the highlight and its keys, recents, the preview's text. Foundation only.
@@ -113,7 +108,7 @@ var targets: [Target] = [
 var appDependencies: [Target.Dependency] = [
     "TerminalCore", "TerminalMetal", "WorkspaceModel", "WindowsModel", "WindowUI", "SettingsModel", "SettingsUI", "DesignSystem",
     "PanesModel", "PanesUI", "PanelModel", "PlatformModel", "PlatformUI", "AuxModel", "AuxWindows", "TerminalUI",
-    "PaletteModel", "PanelModel", "PanelUI", "StudioModel", "StudioUI", "SidebarUI", "PanesModel", "WordsModel", "FileIconTheme", "FontPickerModel", "AppLogging",
+    "PaletteModel", "PanelModel", "PanelUI", "StudioModel", "StudioUI", "SidebarUI", "PanesModel", "WordsModel", "FontPickerModel", "AppLogging",
 ]
 // The view's input: pointer, selection, links, keyboard and input method, on the mock and (when the FFI is
 // linked) on the real engine.

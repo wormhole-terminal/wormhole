@@ -41,6 +41,8 @@ settings-fonts-custom-fonts = Custom fonts
 ## settings_window/sections/fonts.rs (labels, hints and notes drawn by this page's code)
 
 settings-fonts-open-fonts-folder = Open fonts folder
+# The Fonts page's button that reads the installed fonts and the fonts folder again.
+settings-fonts-reload = Reload fonts
 settings-fonts-none-yet = None yet: the fonts folder is empty.
 settings-fonts-ligatures-on = ligatures on
 settings-fonts-ligatures-off = ligatures off

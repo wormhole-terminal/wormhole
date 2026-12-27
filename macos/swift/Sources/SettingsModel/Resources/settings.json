@@ -237,168 +237,6 @@
           ]
         },
         {
-          "title": "Window",
-          "blurb": "",
-          "aside": "",
-          "entries": [
-            {
-              "id": "opacity",
-              "label": "Background opacity",
-              "description": "30–100 %. Below 100 % the desktop shows through",
-              "keywords": "transparency translucent see through",
-              "keys": [
-                "opacity"
-              ],
-              "visibleHint": false,
-              "control": {
-                "kind": "slider",
-                "min": 0.30000001192092896,
-                "max": 1.0,
-                "step": 0.01,
-                "format": "percent",
-                "ticks": [
-                  0.3,
-                  0.65,
-                  1.0
-                ]
-              }
-            },
-            {
-              "id": "blur",
-              "label": "Blur what's behind the window",
-              "description": "Only visible below 100 % opacity",
-              "keywords": "vibrancy frosted",
-              "keys": [
-                "blur"
-              ],
-              "visibleHint": false,
-              "control": {
-                "kind": "toggle"
-              }
-            },
-            {
-              "id": "liquid-glass",
-              "label": "Liquid Glass",
-              "description": "Glass under the sidebar's and the panel's cards. Off: every surface painted.",
-              "keywords": "glass translucent material apple tahoe cards beta",
-              "keys": [
-                "liquid_glass"
-              ],
-              "visibleHint": false,
-              "control": {
-                "kind": "toggle"
-              }
-            },
-            {
-              "id": "one-background",
-              "label": "One background for the whole window",
-              "description": "The sidebar, the terminal's column, the right panel and the status bar share one colour, with no lines between them. Off, each uses its own colour from the theme. Increase Contrast keeps the lines",
-              "keywords": "fill colour color flat single uniform columns sidebar panel status bar tint seams lines dividers",
-              "keys": [
-                "one_background"
-              ],
-              "visibleHint": false,
-              "control": {
-                "kind": "toggle"
-              }
-            },
-            {
-              "id": "translucent",
-              "label": "Also translucent",
-              "description": "Use the opacity and blur above for these windows too",
-              "keywords": "settings theme studio session hosts window",
-              "keys": [
-                "settings_translucent",
-                "studio_translucent",
-                "hosts_translucent"
-              ],
-              "visibleHint": false,
-              "control": {
-                "kind": "checkboxes",
-                "items": [
-                  {
-                    "key": "settings_translucent",
-                    "label": "Settings"
-                  },
-                  {
-                    "key": "studio_translucent",
-                    "label": "Theme Studio"
-                  },
-                  {
-                    "key": "hosts_translucent",
-                    "label": "Session Hosts"
-                  }
-                ]
-              }
-            },
-            {
-              "id": "borders",
-              "label": "Borders",
-              "description": "Lines around cards, columns and the sidebar. Off: surfaces are told apart by their shade alone",
-              "keywords": "lines outline outlines border hairline rule ring frame cards rows controls menus",
-              "keys": [
-                "borders"
-              ],
-              "visibleHint": false,
-              "control": {
-                "kind": "toggle"
-              }
-            },
-            {
-              "id": "column-dividers",
-              "label": "Column dividers",
-              "description": "The lines between the sidebar, the terminal and the right panel. Off hides them in every theme; the edges still resize. Increase Contrast keeps them",
-              "keywords": "border hairline rule separator edge columns divider",
-              "keys": [
-                "column_dividers"
-              ],
-              "visibleHint": false,
-              "control": {
-                "kind": "toggle"
-              }
-            },
-            {
-              "id": "status-bar",
-              "label": "Show status bar",
-              "description": "Branch, agents and terminal size along the bottom of every window",
-              "keywords": "bottom bar footer",
-              "keys": [
-                "status_bar"
-              ],
-              "visibleHint": false,
-              "control": {
-                "kind": "toggle"
-              }
-            },
-            {
-              "id": "smooth-resize",
-              "label": "Resize windows smoothly",
-              "description": "Off, dragging a window's edge steps by whole characters of the terminal grid. On, it resizes freely: the grid reflows to whole cells and the strip left over takes the terminal's background",
-              "keywords": "window resize drag snap grid characters cells step smooth free",
-              "keys": [
-                "smooth_resize"
-              ],
-              "visibleHint": false,
-              "control": {
-                "kind": "toggle"
-              }
-            },
-            {
-              "id": "icon-animations",
-              "label": "Animate icons",
-              "description": "Buttons show what a click did with their icon, such as the + turning, Copy turning into a check, or the sidebar button's strip draining as the sidebar slides away. Reduce Motion turns this off too",
-              "keywords": "motion animation toolbar buttons icons sidebar panel toggle",
-              "keys": [
-                "icon_animations"
-              ],
-              "visibleHint": false,
-              "control": {
-                "kind": "toggle"
-              }
-            }
-          ]
-        },
-        {
           "title": "Title row",
           "blurb": "",
           "aside": "",
@@ -476,36 +314,157 @@
           ]
         },
         {
-          "title": "File icons",
+          "title": "Transparency",
           "blurb": "",
           "aside": "",
           "entries": [
             {
-              "id": "icon-theme",
-              "label": "File icons",
-              "description": "In the Changes and History panels. Zed icon themes work too",
-              "keywords": "icon theme",
+              "id": "opacity",
+              "label": "Background opacity",
+              "description": "30–100 %. Below 100 % the desktop shows through",
+              "keywords": "transparency translucent see through",
               "keys": [
-                "icon_theme"
+                "opacity"
               ],
               "visibleHint": false,
               "control": {
-                "kind": "dynamicSelect",
-                "source": "iconThemes"
+                "kind": "slider",
+                "min": 0.30000001192092896,
+                "max": 1.0,
+                "step": 0.01,
+                "format": "percent",
+                "ticks": [
+                  0.3,
+                  0.65,
+                  1.0
+                ]
               }
             },
             {
-              "id": "icon-themes-folder",
-              "label": "Icon themes folder",
-              "description": "Put a Zed icon theme folder here; it's listed above within seconds",
-              "keywords": "zed folder",
-              "keys": [],
+              "id": "blur",
+              "label": "Blur what's behind the window",
+              "description": "Only visible below 100 % opacity",
+              "keywords": "vibrancy frosted",
+              "keys": [
+                "blur"
+              ],
               "visibleHint": false,
               "control": {
-                "kind": "action",
-                "action": "openIconThemesFolder",
-                "label": "Open folder",
-                "icon": "arrow.up.right.square"
+                "kind": "toggle"
+              }
+            },
+            {
+              "id": "liquid-glass",
+              "label": "Liquid Glass",
+              "description": "Glass under the sidebar's and the panel's cards. Off: every surface painted.",
+              "keywords": "glass translucent material apple tahoe cards beta",
+              "keys": [
+                "liquid_glass"
+              ],
+              "visibleHint": false,
+              "control": {
+                "kind": "toggle"
+              }
+            },
+            {
+              "id": "translucent",
+              "label": "Also translucent",
+              "description": "Use the opacity and blur above for these windows too",
+              "keywords": "settings theme studio session hosts window",
+              "keys": [
+                "settings_translucent",
+                "studio_translucent",
+                "hosts_translucent"
+              ],
+              "visibleHint": false,
+              "control": {
+                "kind": "checkboxes",
+                "items": [
+                  {
+                    "key": "settings_translucent",
+                    "label": "Settings"
+                  },
+                  {
+                    "key": "studio_translucent",
+                    "label": "Theme Studio"
+                  },
+                  {
+                    "key": "hosts_translucent",
+                    "label": "Session Hosts"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "title": "Window",
+          "blurb": "",
+          "aside": "",
+          "entries": [
+            {
+              "id": "one-background",
+              "label": "One background for the whole window",
+              "description": "The sidebar, the terminal's column, the right panel and the status bar share one colour, with no lines between them. Off, each uses its own colour from the theme. Increase Contrast keeps the lines",
+              "keywords": "fill colour color flat single uniform columns sidebar panel status bar tint seams lines dividers",
+              "keys": [
+                "one_background"
+              ],
+              "visibleHint": false,
+              "control": {
+                "kind": "toggle"
+              }
+            },
+            {
+              "id": "borders",
+              "label": "Borders",
+              "description": "Lines around cards, columns and the sidebar. Off: surfaces are told apart by their shade alone",
+              "keywords": "lines outline outlines border hairline rule ring frame cards rows controls menus",
+              "keys": [
+                "borders"
+              ],
+              "visibleHint": false,
+              "control": {
+                "kind": "toggle"
+              }
+            },
+            {
+              "id": "status-bar",
+              "label": "Show status bar",
+              "description": "Branch, agents and terminal size along the bottom of every window",
+              "keywords": "bottom bar footer",
+              "keys": [
+                "status_bar"
+              ],
+              "visibleHint": false,
+              "control": {
+                "kind": "toggle"
+              }
+            },
+            {
+              "id": "smooth-resize",
+              "label": "Resize windows smoothly",
+              "description": "Off, dragging a window's edge steps by whole characters of the terminal grid. On, it resizes freely: the grid reflows to whole cells and the strip left over takes the terminal's background",
+              "keywords": "window resize drag snap grid characters cells step smooth free",
+              "keys": [
+                "smooth_resize"
+              ],
+              "visibleHint": false,
+              "control": {
+                "kind": "toggle"
+              }
+            },
+            {
+              "id": "icon-animations",
+              "label": "Animate icons",
+              "description": "Buttons show what a click did with their icon, such as the + turning, Copy turning into a check, or the sidebar button's strip draining as the sidebar slides away. Reduce Motion turns this off too",
+              "keywords": "motion animation toolbar buttons icons sidebar panel toggle",
+              "keys": [
+                "icon_animations"
+              ],
+              "visibleHint": false,
+              "control": {
+                "kind": "toggle"
               }
             }
           ]
@@ -880,7 +839,108 @@
       "preview": false,
       "groups": [
         {
+          "title": "Shell",
+          "blurb": "",
+          "aside": "",
+          "entries": [
+            {
+              "id": "default-shell",
+              "label": "Default shell",
+              "description": "What a new terminal runs: your login shell, a shell on this Mac, or a profile below. Right-click a + for the others",
+              "keywords": "shell zsh bash fish nu nushell login program default",
+              "keys": [
+                "default_shell"
+              ],
+              "visibleHint": false,
+              "control": {
+                "kind": "dynamicSelect",
+                "source": "shells"
+              }
+            },
+            {
+              "id": "shells",
+              "label": "Shells",
+              "description": "Profiles for New Terminal With: a program with its arguments, listed in config.json",
+              "keywords": "shell profiles custom command arguments args claude program",
+              "keys": [
+                "shells"
+              ],
+              "visibleHint": false,
+              "control": {
+                "kind": "action",
+                "action": "openConfig",
+                "label": "Edit in config.json",
+                "icon": "doc.text"
+              }
+            }
+          ]
+        },
+        {
           "title": "Behaviour",
+          "blurb": "",
+          "aside": "",
+          "entries": [
+            {
+              "id": "terminal-font",
+              "label": "Font",
+              "description": "",
+              "keywords": "typeface size line height",
+              "keys": [],
+              "visibleHint": false,
+              "control": {
+                "kind": "link",
+                "section": "fonts",
+                "label": "Edit in Fonts"
+              }
+            },
+            {
+              "id": "meta",
+              "label": "Use Option as Meta",
+              "description": "For emacs and readline shortcuts. A side set to Meta can't type @ { [ on some keyboard layouts",
+              "keywords": "alt option escape keyboard left right",
+              "keys": [
+                "option_as_meta"
+              ],
+              "visibleHint": true,
+              "control": {
+                "kind": "segmented",
+                "options": [
+                  {
+                    "value": "off",
+                    "label": "Off"
+                  },
+                  {
+                    "value": "left",
+                    "label": "Left"
+                  },
+                  {
+                    "value": "right",
+                    "label": "Right"
+                  },
+                  {
+                    "value": "both",
+                    "label": "Both"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "split-gaps",
+              "label": "Gaps between split terminals",
+              "description": "Each terminal of a split is its own rounded surface, a small gap apart. Off joins them with a hairline",
+              "keywords": "panes divider spacing rounded margin",
+              "keys": [
+                "split_gaps"
+              ],
+              "visibleHint": false,
+              "control": {
+                "kind": "toggle"
+              }
+            }
+          ]
+        },
+        {
+          "title": "Scrollback",
           "blurb": "",
           "aside": "",
           "entries": [
@@ -961,63 +1021,6 @@
               "control": {
                 "kind": "toggle"
               }
-            },
-            {
-              "id": "split-gaps",
-              "label": "Gaps between split terminals",
-              "description": "Each terminal of a split is its own rounded surface, a small gap apart. Off joins them with a hairline",
-              "keywords": "panes divider spacing rounded margin",
-              "keys": [
-                "split_gaps"
-              ],
-              "visibleHint": false,
-              "control": {
-                "kind": "toggle"
-              }
-            },
-            {
-              "id": "meta",
-              "label": "Use Option as Meta",
-              "description": "For emacs and readline shortcuts. A side set to Meta can't type @ { [ on some keyboard layouts",
-              "keywords": "alt option escape keyboard left right",
-              "keys": [
-                "option_as_meta"
-              ],
-              "visibleHint": true,
-              "control": {
-                "kind": "segmented",
-                "options": [
-                  {
-                    "value": "off",
-                    "label": "Off"
-                  },
-                  {
-                    "value": "left",
-                    "label": "Left"
-                  },
-                  {
-                    "value": "right",
-                    "label": "Right"
-                  },
-                  {
-                    "value": "both",
-                    "label": "Both"
-                  }
-                ]
-              }
-            },
-            {
-              "id": "terminal-font",
-              "label": "Font",
-              "description": "",
-              "keywords": "typeface size line height",
-              "keys": [],
-              "visibleHint": false,
-              "control": {
-                "kind": "link",
-                "section": "fonts",
-                "label": "Edit in Fonts"
-              }
             }
           ]
         },
@@ -1052,43 +1055,6 @@
                 "action": "makeDefaultTerminal",
                 "label": "Make default",
                 "icon": "terminal"
-              }
-            }
-          ]
-        },
-        {
-          "title": "Shell",
-          "blurb": "",
-          "aside": "",
-          "entries": [
-            {
-              "id": "default-shell",
-              "label": "Default shell",
-              "description": "What a new terminal runs: your login shell, a shell on this Mac, or a profile below. Right-click a + for the others",
-              "keywords": "shell zsh bash fish nu nushell login program default",
-              "keys": [
-                "default_shell"
-              ],
-              "visibleHint": false,
-              "control": {
-                "kind": "dynamicSelect",
-                "source": "shells"
-              }
-            },
-            {
-              "id": "shells",
-              "label": "Shells",
-              "description": "Profiles for New Terminal With: a program with its arguments, listed in config.json",
-              "keywords": "shell profiles custom command arguments args claude program",
-              "keys": [
-                "shells"
-              ],
-              "visibleHint": false,
-              "control": {
-                "kind": "action",
-                "action": "openConfig",
-                "label": "Edit in config.json",
-                "icon": "doc.text"
               }
             }
           ]
@@ -1796,8 +1762,8 @@
       "id": "agents",
       "title": "Coding agents",
       "intro": "Wormhole recognises the agent running in each terminal. With status hooks it knows exactly when it's working, waiting for you, or done.",
-      "nav": "agents",
-      "navTitle": "Agents",
+      "nav": "work",
+      "navTitle": "Work",
       "preview": false,
       "groups": [
         {
@@ -1969,35 +1935,6 @@
               "control": {
                 "kind": "panel",
                 "panel": "agent-mcp"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "import",
-      "title": "Import",
-      "intro": "Bring your font, colours, shell and more over from the terminal you used before. Nothing changes until you choose what to import, and the other terminal's own files are never touched.",
-      "nav": "app",
-      "navTitle": "App",
-      "preview": false,
-      "groups": [
-        {
-          "title": "Found on this Mac",
-          "blurb": "",
-          "aside": "",
-          "entries": [
-            {
-              "id": "import-found",
-              "label": "Terminals found",
-              "description": "",
-              "keywords": "import migrate switch move settings config configuration ghostty iterm iterm2 terminal.app alacritty kitty wezterm warp zed vscode vs code font theme colours colors shell",
-              "keys": [],
-              "visibleHint": false,
-              "control": {
-                "kind": "panel",
-                "panel": "importFound"
               }
             }
           ]
@@ -2396,6 +2333,35 @@
       ]
     },
     {
+      "id": "import",
+      "title": "Import",
+      "intro": "Bring your font, colours, shell and more over from the terminal you used before. Nothing changes until you choose what to import, and the other terminal's own files are never touched.",
+      "nav": "app",
+      "navTitle": "App",
+      "preview": false,
+      "groups": [
+        {
+          "title": "Found on this Mac",
+          "blurb": "",
+          "aside": "",
+          "entries": [
+            {
+              "id": "import-found",
+              "label": "Terminals found",
+              "description": "",
+              "keywords": "import migrate switch move settings config configuration ghostty iterm iterm2 terminal.app alacritty kitty wezterm warp zed vscode vs code font theme colours colors shell",
+              "keys": [],
+              "visibleHint": false,
+              "control": {
+                "kind": "panel",
+                "panel": "importFound"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "updates",
       "title": "Updates",
       "intro": "Signed releases, checked in the background.",
@@ -2718,18 +2684,6 @@
     "primary_color": "",
     "branch_color": "theme",
     "branch_color_custom": "",
-    "opacity": 0.8,
-    "blur": true,
-    "liquid_glass": false,
-    "one_background": true,
-    "settings_translucent": true,
-    "studio_translucent": true,
-    "hosts_translucent": true,
-    "borders": true,
-    "column_dividers": true,
-    "status_bar": false,
-    "smooth_resize": false,
-    "icon_animations": true,
     "title_row": [
       "folder",
       "branch",
@@ -2743,7 +2697,17 @@
       "open_in",
       "splits"
     ],
-    "icon_theme": "Wormhole Icons",
+    "opacity": 0.8,
+    "blur": true,
+    "liquid_glass": false,
+    "settings_translucent": true,
+    "studio_translucent": true,
+    "hosts_translucent": true,
+    "one_background": true,
+    "borders": true,
+    "status_bar": false,
+    "smooth_resize": false,
+    "icon_animations": true,
     "font_family": "JetBrains Mono",
     "font_size": 14.0,
     "line_height": 1.3,
@@ -2753,15 +2717,15 @@
     "ui_font_family": "",
     "ui_font_size": 13.0,
     "settings_text_size": "default",
+    "default_shell": "",
+    "shells": [],
+    "option_as_meta": "off",
+    "split_gaps": true,
     "scrollback_lines": 10000,
     "restore_terminal_text": true,
     "minimap": false,
     "never_hide_lines": false,
-    "split_gaps": true,
-    "option_as_meta": "off",
     "open_in": "",
-    "default_shell": "",
-    "shells": [],
     "worktree_base": "",
     "worktree_clone_build_folders": false,
     "bell_sound": true,

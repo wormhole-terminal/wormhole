@@ -7,6 +7,9 @@ import FontPickerModel
 import Foundation
 
 public struct CoreTextFonts: SystemFonts {
+    /// Posted when a font is installed, removed or switched off in Font Book.
+    public static let changed = Notification.Name(kCTFontManagerRegisteredFontsChangedNotification as String)
+
     public init() {}
 
     public func families() -> [String] {

@@ -1,8 +1,15 @@
 // What every page shares: the title row (20 / bold, 38 high, with the page's action at its right), the intro
-// under it, and the scrolling column of at most `columnWidth`. Scrolls to a row named by `revealed`.
+// under it, and the scrolling column of at most `columnWidth`. The column runs under the window's transparent title
+// bar, so the title stands beside the window's buttons and the scroll bar is as tall as the window; with the
+// sidebar hidden those buttons are the page's own corner, and it starts under them. Scrolls to a row named by `revealed`.
 
 import DesignSystem
 import SwiftUI
+
+extension EnvironmentValues {
+    /// The settings window's sidebar is hidden, so the window's buttons stand over the page.
+    @Entry var sidebarHidden = false
+}
 
 struct PageScaffold<Action: View, Content: View>: View {
     let title: String
@@ -12,6 +19,7 @@ struct PageScaffold<Action: View, Content: View>: View {
     var clearReveal: () -> Void = {}
     @ViewBuilder var action: Action
     @ViewBuilder let content: Content
+    @Environment(\.sidebarHidden) private var sidebarHidden
     @Environment(\.tokens) private var tokens
     @Environment(\.reduceMotion) private var reduceMotion
 
@@ -35,10 +43,10 @@ struct PageScaffold<Action: View, Content: View>: View {
                     content
                 }
                 .frame(maxWidth: SettingsMetric.columnWidth, alignment: .leading)
-                .padding(.horizontal, Space._6 + Space._2).padding(.top, Space._4).padding(.bottom, Space._6 + Space._2)
+                .padding(.horizontal, Space._6 + Space._2).padding(.top, SettingsMetric.pageTop).padding(.bottom, Space._6 + Space._2)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .scrollIndicators(.automatic)
+            .ignoresSafeArea(edges: sidebarHidden ? [] : .top)
             .task(id: revealed) {
                 guard let revealed else { return }
                 // Under Reduce Motion the page jumps to the row, as GPUI's `scroll_to_item` does.

@@ -1,6 +1,5 @@
-// The strip at the top of a page that has a scene (`render_preview_strip`): a quiet head (the label and the
-// scene's name), then one flat rounded stage with the scene centred on it, and under it a caption where the
-// picture needs one. Appearance uses the width for the window itself so its picker stays in reach.
+// The strip at the top of a page that has a scene: one flat rounded stage, as tall as its scene, and under it a
+// caption where the picture needs one. Appearance uses the width for the window itself so its picker stays in reach.
 
 import DesignSystem
 import SettingsModel
@@ -24,21 +23,15 @@ struct PreviewStrip: View {
     }
 
     private var stage: some View {
-        VStack(alignment: .leading, spacing: Space._2) {
-            HStack(spacing: Space._2) {
-                Text(SettingsText.preview).textRole(.label).foregroundStyle(tokens.textMuted)
-                Text(scene.title).textRole(.label).foregroundStyle(tokens.textFaint)
-            }
-            .frame(height: Metric.control)
-            .padding(.horizontal, Space._4)
-            ZStack {
-                RoundedRectangle(cornerRadius: tokens.metrics.radiusLg).fill(tokens.settingsGroup)
-                sceneView.padding(SettingsMetric.stageInset)
-            }
-            .frame(height: SettingsMetric.previewHeight - Metric.control - Space._2)
-            .clipShape(RoundedRectangle(cornerRadius: tokens.metrics.radiusLg))
-            // Under Increase Contrast, where a faint fill is no edge, the stage gets `card.edge` (`preview_frame`).
-            .contrastOutline(RoundedRectangle(cornerRadius: tokens.metrics.radiusLg), \.cardEdge)
+        let shape = RoundedRectangle(cornerRadius: tokens.metrics.radiusLg)
+        return VStack(alignment: .leading, spacing: Space._2) {
+            sceneView.padding(Space._4)
+                .frame(maxWidth: .infinity)
+                .frame(height: scene.stageHeight)
+                .background(tokens.settingsGroup, in: shape)
+                .clipShape(shape)
+                // Under Increase Contrast, where a faint fill is no edge, the stage gets `card.edge` (`preview_frame`).
+                .contrastOutline(shape, \.cardEdge)
             if let caption = scene.caption {
                 Text(caption).textRole(.caption).foregroundStyle(tokens.textMuted)
                     .lineLimit(1).padding(.horizontal, Space._4)

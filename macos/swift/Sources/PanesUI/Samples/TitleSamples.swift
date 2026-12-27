@@ -19,6 +19,15 @@ public enum TitleSamples {
         gauge: GaugeFact(model: "Opus 4.5", context: 82), ports: [3000, 5173, 8080],
         pullRequest: PullRequestFact(number: 142, state: .open, checks: .failing, words: "Pull request #142, open, checks failing"))
 
+    /// Settings' preview of `row`: short words, so every part has room beside the others.
+    public static func settings(_ row: TitleRow, status: Bool) -> TitleFacts {
+        TitleFacts(
+            terminalID: 4, folder: "/Users/me/website", shownFolder: "~/website", activity: .working, agent: .claude, label: "claude",
+            words: status ? "working · 4m" : nil, branch: .some("main"), branchStatus: BranchStatus(dirty: true, ahead: 2, behind: 0, upstream: "origin/main"),
+            gauge: GaugeFact(model: "Opus", context: 41), ports: [3000],
+            pullRequest: PullRequestFact(number: 142, state: .open, checks: .passing, words: "Pull request #142, open, checks passing"), row: row)
+    }
+
     public static let plain = TitleFacts(
         terminalID: 1, folder: "/Users/ben", shownFolder: "~", label: "zsh", row: TitleRow.default)
 }

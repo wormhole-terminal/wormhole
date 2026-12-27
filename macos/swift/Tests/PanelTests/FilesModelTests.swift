@@ -1,6 +1,5 @@
 import XCTest
 
-@testable import FileIconTheme
 @testable import PanelModel
 
 final class FilesModelTests: XCTestCase {
@@ -68,17 +67,5 @@ final class FilesModelTests: XCTestCase {
         XCTAssertFalse(menu.isPinned)
         XCTAssertFalse(PathMenuModel.onBootVolume("/Volumes/Work/a"))
         XCTAssertTrue(PathMenuModel.onBootVolume("/Volumesx/a"))
-    }
-
-    func testIconThemeLooksUpLongestSuffixThenDefault() throws {
-        let theme = try XCTUnwrap(BundledIconTheme())
-        let rust = try XCTUnwrap(theme.file("src/main.rs", dark: true))
-        XCTAssertTrue(rust.lastPathComponent.contains("rust"), "\(rust)")
-        XCTAssertEqual(theme.file("PHOTO.PNG", dark: false)?.lastPathComponent, theme.file("a.png", dark: false)?.lastPathComponent)
-        XCTAssertNotNil(theme.file("no-such-kind.zzz", dark: true), "the default icon")
-        XCTAssertNotEqual(theme.file("main.rs", dark: true), theme.file("main.rs", dark: false), "a variant per appearance")
-        XCTAssertNotNil(theme.folder("src", open: true, dark: true))
-        XCTAssertEqual(BundledIconTheme.candidates("foo.d.ts"), ["foo.d.ts", "d.ts", "ts"])
-        XCTAssertEqual(BundledIconTheme.candidates(".gitignore"), [".gitignore", "gitignore"])
     }
 }

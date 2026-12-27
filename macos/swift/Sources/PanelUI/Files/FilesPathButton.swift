@@ -1,4 +1,4 @@
-// The button at the top of the card (`head.rs`): the shown folder's icon, its name and a chevron. It opens the path menu
+// The button at the top of the card (`head.rs`): the shown folder's name and a chevron. It opens the path menu
 // under itself like the menu a Finder window's title opens: the folder and each folder above it, the pins, then Pin,
 // Choose Folder… and Follow Terminal.
 
@@ -20,7 +20,6 @@ struct FilesPathButton: View {
                 content(menu)
             } label: {
                 HStack(spacing: PanelMetrics.gap) {
-                    FileIcon(kind: .folder(menu.shownName, open: false), tint: tokens.textMuted)
                     Text(menu.shownName).font(tokens.font(.label)).foregroundStyle(tokens.textPrimary).lineLimit(1)
                     PanelIcon("chevron.down", size: 9).foregroundStyle(tokens.textMuted)
                     Spacer(minLength: 0)

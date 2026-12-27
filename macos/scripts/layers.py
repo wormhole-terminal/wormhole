@@ -40,7 +40,7 @@ TABLE: dict[str, tuple[str, int]] = {
     # Leaves other UI modules draw: the group colours (SidebarUI) and the font picker (FontPickerUI) use no other UI module.
     "SidebarUI": ("ui", 0), "FontPickerUI": ("ui", 0), "PanelUI": ("ui", 1), "PaletteUI": ("ui", 1), "PanesUI": ("ui", 1),
     "SettingsUI": ("ui", 2), "PlatformUI": ("ui", 1), "AuxWindows": ("ui", 1), "TerminalUI": ("ui", 1),
-    "TerminalMetal": ("ui", 1), "FileIconTheme": ("ui", 1),
+    "TerminalMetal": ("ui", 1),
     "StudioUI": ("ui", 3), "WindowUI": ("ui", 4),
     "WorkspaceBridge": ("bridge", 1), "FilesBridge": ("bridge", 1), "GitBridge": ("bridge", 1),
     "SettingsBridge": ("bridge", 1), "StudioBridge": ("bridge", 1), "AuxBridge": ("bridge", 1), "HookBridge": ("bridge", 1),

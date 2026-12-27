@@ -45,7 +45,7 @@ struct TerminalColumn: View {
             TerminalStage {
                 TerminalPanes(hub: hub)
             } cover: {
-                cover == nil ? nil : PanelCoverView(controller: hub.panel).environment(\.fileIcons, PanelBody.icons)
+                cover == nil ? nil : PanelCoverView(controller: hub.panel)
             }
             // Metal paints the grid's background, including colours set by a terminal program. A second
             // translucent layer here would turn 50% opacity into 75%. Covers paint their own surface.

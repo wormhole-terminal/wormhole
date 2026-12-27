@@ -77,11 +77,6 @@ impl SettingsHandle {
             s.theme = dark;
         })
     }
-
-    /// The icon theme in force: the setting, or the bundled one while the Icon themes flag is off (core's rule).
-    pub fn icon_theme_in_force(&self) -> String {
-        self.shared.lock().effective().icon_theme_in_force().to_string()
-    }
 }
 
 fn selects(themes: &UserThemes, setting: &str, path: &Path) -> bool {

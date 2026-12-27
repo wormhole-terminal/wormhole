@@ -9,18 +9,20 @@
 //! writes it and `tests/settings_dump.rs` fails when the committed copy is stale.
 
 mod controls;
+mod layout;
 mod options;
 
 use serde_json::{Map, Value, json};
 use wormhole_core::config::Settings;
 use wormhole_core::config::settings_index::{Entry, Group, SectionId};
+use wormhole_text::text;
 
 /// Bumped when the shape of the JSON changes, so the Swift loader can refuse a file it can't read.
 const FORMAT: u32 = 1;
 
 pub fn json() -> String {
     let defaults = serde_json::to_value(Settings::default()).unwrap_or(Value::Null);
-    let sections: Vec<Value> = SectionId::ALL.into_iter().filter_map(|s| section(s, &defaults)).collect();
+    let sections: Vec<Value> = layout::sections().filter_map(|s| section(s, &defaults)).collect();
     let mut keys = Map::new();
     for key in sections.iter().flat_map(entry_keys) {
         if let Some(value) = get(&defaults, &key) {
@@ -42,6 +44,10 @@ fn entry_keys(section: &Value) -> Vec<String> {
         .collect()
 }
 
+/// The GPUI app's rows the Swift app has no use for: it draws no lines between its columns and no file icons.
+/// Their keys stay in core's settings, so a `config.json` that holds them still loads and keeps them.
+const GPUI_ONLY: [&str; 3] = ["column-dividers", "icon-theme", "icon-themes-folder"];
+
 /// A `config.json` key, which may be a path (`motion.insert`).
 pub(crate) fn get<'a>(root: &'a Value, key: &str) -> Option<&'a Value> {
     key.split('.').try_fold(root, |value, part| value.get(part))
@@ -54,21 +60,37 @@ fn section(id: SectionId, defaults: &Value) -> Option<Value> {
         return None;
     }
     let info = id.info();
-    let groups: Vec<Value> = id.groups().iter().map(|g| group(g, defaults)).collect();
+    let nav = layout::nav(id);
+    let groups: Vec<Value> = match layout::groups(id) {
+        Some(own) => own.iter().map(|g| own_group(id, g, defaults)).collect(),
+        None => id.groups().iter().filter_map(|g| group(g, defaults)).collect(),
+    };
     Some(json!({
         "id": section_id(id),
         "title": info.title(),
         "intro": info.intro(),
-        "nav": format!("{:?}", info.nav).to_lowercase(),
-        "navTitle": info.nav.title(),
+        "nav": format!("{nav:?}").to_lowercase(),
+        "navTitle": nav.title(),
         "preview": id.is_preview(),
         "groups": groups,
     }))
 }
 
-fn group(g: &Group, defaults: &Value) -> Value {
-    let entries: Vec<Value> = g.entries.iter().map(|e| entry(e, defaults)).collect();
-    json!({ "title": g.title(), "blurb": g.blurb(), "aside": g.aside(), "entries": entries })
+/// None for a group whose every row is the GPUI app's.
+fn group(g: &Group, defaults: &Value) -> Option<Value> {
+    let kept = g.entries.iter().filter(|e| !GPUI_ONLY.contains(&e.id));
+    let entries: Vec<Value> = kept.map(|e| entry(e, defaults)).collect();
+    if entries.is_empty() && !g.entries.is_empty() {
+        return None;
+    }
+    Some(json!({ "title": g.title(), "blurb": g.blurb(), "aside": g.aside(), "entries": entries }))
+}
+
+/// A group of the Swift app's own arrangement of a page (`layout`).
+fn own_group(id: SectionId, own: &layout::OwnGroup, defaults: &Value) -> Value {
+    let find = |id_: &&'static str| id.groups().iter().flat_map(|g| g.entries).find(|e| e.id == *id_);
+    let entries: Vec<Value> = own.entries.iter().filter_map(find).map(|e| entry(e, defaults)).collect();
+    json!({ "title": own.title.map_or("", text), "blurb": "", "aside": "", "entries": entries })
 }
 
 fn entry(e: &Entry, defaults: &Value) -> Value {

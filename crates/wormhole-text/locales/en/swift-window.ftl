@@ -335,7 +335,6 @@ settings-window-preview-density-dense = Dense
 sidebar-new-in-group = New terminal in { $group }
 
 # Appearance controls whose saved value is temporarily overridden.
-settings-window-dividers-unavailable = Turn off One background and Liquid Glass to choose whether columns have dividers.
 settings-window-opacity-required = Lower the background opacity below 100% to see this effect.
 settings-window-effects-paused = Reduce Transparency or Increase Contrast is keeping windows opaque.
 

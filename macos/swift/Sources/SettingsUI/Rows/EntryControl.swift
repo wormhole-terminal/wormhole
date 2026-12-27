@@ -38,9 +38,9 @@ struct EntryControl: View {
                     SettingToggle(label: item.label, isOn: model.value(item.key).bool ?? false, isCheckbox: true) { model.set(item.key, .bool($0)) }
                 }
             }
+            .fixedSize()
             .disabled(RowCaptions.inactiveReason(entry, model) != nil)
         case .font(let slot): FontControl(model: model, entry: entry, slot: slot)
-        case .partsList(let parts): PartsList(model: model, key: key, parts: parts)
         case .recorder:
             ShortcutRecorder(spec: model.value(key).string ?? "", label: entry.label, problem: shortcutProblem(), check: { model.shortcuts?.check(key: key, spec: $0) }, onRecording: { model.onRecording?($0) }) {
                 model.set(key, .string($0))
@@ -60,7 +60,7 @@ struct EntryControl: View {
         case .info(let name): InfoValue(name: name)
         case .toggleStepper(let stepKey, let steps): CommandDoneControl(model: model, entry: entry, stepKey: stepKey, steps: steps)
         case .panel(let name): PanelControl(model: model, entry: entry, name: name)
-        case .themeCards, .preview: EmptyView()
+        case .themeCards, .preview, .partsList: EmptyView()
         }
     }
 

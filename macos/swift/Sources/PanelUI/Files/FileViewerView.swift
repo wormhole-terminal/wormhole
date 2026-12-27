@@ -47,7 +47,6 @@ struct FileViewerHeader: View {
         let name = FileViewerView.name(path)
         let folders = path.contains("/") ? DiskName.shown(String(path[..<path.lastIndex(of: "/")!])) + "/" : ""
         HStack(spacing: PanelMetrics.gap) {
-            FileIcon(kind: .file(name), tint: tokens.textMuted)
             // The path as the diff's crumb draws it: folders quiet, the name loud, the head elided first. A button as the
             // title row's crumb is (`title/breadcrumb.rs`): a click shows the file in Finder, resting on it opens the
             // path card, a right-click its menu.

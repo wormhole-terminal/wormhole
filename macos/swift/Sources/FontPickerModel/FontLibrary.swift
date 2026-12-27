@@ -1,6 +1,7 @@
 // The fonts a Mac has, loaded once for a window's pickers and kept: the installed families first, then which of
 // them are monospace (the slower question), plus the bundled family and the user's font files (registered for this
-// process by the app, so each name draws in its own face). The system is asked off the main actor.
+// process by the app, so each name draws in its own face). The system is asked off the main actor, and again when
+// its fonts change or the person asks (`reload`).
 
 import Foundation
 import Observation
@@ -11,7 +12,12 @@ public final class FontLibrary {
     @ObservationIgnored public let rules: any FontRules
     @ObservationIgnored public let system: any SystemFonts
     @ObservationIgnored public let recents: any FontRecents
+    /// The person asked for the fonts to be read again and the answer is not in yet.
+    public private(set) var isReloading = false
     @ObservationIgnored private var started = false
+    /// One read runs at a time, so an older answer never lands over a newer one; asked for during one, another follows it.
+    @ObservationIgnored private var reading = false
+    @ObservationIgnored private var readAgain = false
 
     public init(rules: any FontRules, system: any SystemFonts, recents: any FontRecents = MemoryFontRecents()) {
         (self.rules, self.system, self.recents) = (rules, system, recents)
@@ -34,10 +40,41 @@ public final class FontLibrary {
         await apply(custom: await scan())
     }
 
+    /// Reads everything again, the installed families and the fonts folder: what is listed stays until the answer is in.
+    public func reload() async {
+        isReloading = true
+        started = true
+        await read()
+    }
+
+    /// The system says its fonts changed: lists them again, only when the families are not the ones already known.
+    public func refreshInstalled() async {
+        guard started else { return }
+        guard !reading else { readAgain = true; return }
+        let system = system
+        let now = await Task.detached { system.families() }.value
+        guard now != catalog.installed else { return }
+        await reload()
+    }
+
     /// Lists and classifies (once), returning when both answers are in.
     public func load() async {
         guard !started else { return }
         started = true
+        await read()
+    }
+
+    private func read() async {
+        guard !reading else { readAgain = true; return }
+        reading = true
+        repeat {
+            readAgain = false
+            await readOnce()
+        } while readAgain
+        (reading, isReloading) = (false, false)
+    }
+
+    private func readOnce() async {
         let system = system
         let custom = await scan()
         let installed = await Task.detached { system.families() }.value

@@ -38,6 +38,7 @@ settings-appearance-branch-custom = Custom
 ## Window
 
 settings-appearance-group-window = Window
+settings-appearance-group-transparency = Transparency
 
 settings-appearance-opacity = Background opacity
     .description = 30–100 %. Below 100 % the desktop shows through

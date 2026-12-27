@@ -12,11 +12,9 @@ extension EndToEnd {
             let appearance = await Self.page(app, "appearance") { $0.line("row", "one-background") != nil }
             app.expect(appearance.line("row", "one-background") != nil, "the row is on Appearance in this app:\n\(appearance.text)")
 
-            app.expect(appearance.line("row", "column-dividers")?.has("off") == true, appearance.text)
-            app.expect(appearance.under("row", "column-dividers").contains { $0.label.contains("One background") }, appearance.text)
+            app.expect(appearance.line("row", "column-dividers") == nil, "the columns have no lines to choose:\n\(appearance.text)")
             await app.send(["set one_background=false"])
             await app.until("backdrop") { $0.contains("one_fill=false") }
-            await app.until("settings-page") { Readout($0).line("row", "column-dividers")?.has("off") == false }
             _ = await app.waitForConfig { $0.range(of: #""one_background"\s*:\s*false"#, options: .regularExpression) != nil }
             let changed = await Self.page(app, "changed") { $0.line("row", "one-background") != nil }
             app.expect(changed.line("row", "one-background") != nil, "off, it is a changed row:\n\(changed.text)")
@@ -43,7 +41,6 @@ extension EndToEnd {
             await app.until("backdrop Settings") { $0.contains("material=13") && $0.contains("appearance=NSAppearanceNameDarkAqua") }
             _ = await Self.press(app, "liquid-glass")
             await app.until("backdrop") { $0.contains("cards_glass=true") }
-            await app.until("settings-page") { Readout($0).line("row", "column-dividers")?.has("off") == true }
             await app.send(["reduce-transparency on"])
             await app.until("backdrop") { $0.contains("opacity=1.0 blur_behind=false cards_glass=false") }
             await app.until("backdrop Settings") { $0.contains("opaque=true") }

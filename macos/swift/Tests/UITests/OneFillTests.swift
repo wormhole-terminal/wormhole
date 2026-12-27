@@ -6,7 +6,7 @@ import WorkspaceModel
 
 @testable import WindowUI
 
-/// The one fill (`one_background`): which colour each column paints and which lines stay, over a theme store of the test's own.
+/// The one fill (`one_background`): which colour each column paints and when the status bar keeps its line, over a theme store of the test's own.
 @MainActor
 @Suite struct OneFillTests {
     private func look(increaseContrast: Bool = false) -> WindowUI.WindowLook {
@@ -42,38 +42,21 @@ import WorkspaceModel
         #expect(!path.contains(CGPoint(x: 360, y: 200), eoFill: true))
     }
 
-    @Test func withItOnNoLineIsDrawnWhateverColumnDividersSays() {
-        let look = look()
-        look.columnDividers = true
-        #expect(!look.drawsColumnDividers && !look.drawsStatusRule)
-        look.columnDividers = false
-        #expect(!look.drawsColumnDividers && !look.drawsStatusRule)
+    @Test func theStatusBarsLineIsThereWithoutTheOneFillOrUnderIncreaseContrast() {
+        let plain = look()
+        #expect(!plain.drawsStatusRule)
+        plain.oneBackground = false
+        #expect(plain.drawsStatusRule)
+        #expect(look(increaseContrast: true).drawsStatusRule)
     }
 
-    @Test func underIncreaseContrastTheLinesComeBackBecauseTheTintIsGone() {
-        let look = look(increaseContrast: true)
-        look.columnDividers = false
-        #expect(look.drawsColumnDividers && look.drawsStatusRule)
-    }
-
-    @Test func withItOffTheDividersFollowTheirSettingAndTheStatusBarKeepsItsRule() {
-        let look = look()
-        look.oneBackground = false
-        look.columnDividers = true
-        #expect(look.drawsColumnDividers && look.drawsStatusRule)
-        look.columnDividers = false
-        #expect(!look.drawsColumnDividers)
-        #expect(look.drawsStatusRule, "the rule is the status bar's own, whatever Column dividers says")
-    }
-
-    @Test func liquidGlassKeepsWinningWhereItDoesToday() {
+    @Test func liquidGlassHasNoStatusLine() {
         let look = look()
         look.liquidGlass = true
-        look.columnDividers = true
         guard look.glassOn else { return }  // before macOS 26 there is no glass to win with
         for one in [true, false] {
             look.oneBackground = one
-            #expect(!look.drawsColumnDividers && !look.drawsStatusRule, "one fill \(one): the glass has no lines")
+            #expect(!look.drawsStatusRule, "one fill \(one): the glass has no lines")
         }
     }
 
@@ -142,21 +125,21 @@ import WorkspaceModel
         #expect(bar.allSatisfy { same(rgb(bitmap, CGPoint(x: CGFloat($0), y: 692)), rgb(bitmap, CGPoint(x: CGFloat($0), y: 706))) }, "no rule above the status bar")
     }
 
-    @Test func withItOffEachColumnKeepsItsOwnColourAndTheLinesStay() throws {
+    @Test func withItOffEachColumnKeepsItsOwnColourAndNoLineLiesBetweenThem() throws {
         let bitmap = try render(oneBackground: false)
         #expect(!same(rgb(bitmap, Self.strip), rgb(bitmap, Self.sidebar)), "the terminal's column is not the sidebar's colour")
-        let divider = [349, 350, 351].map { rgb(bitmap, CGPoint(x: CGFloat($0), y: Self.sidebar.y)) }
-        #expect(divider.contains { !same($0, rgb(bitmap, Self.sidebar)) }, "the sidebar's divider")
+        let edge = [348, 349, 350, 351, 352].map { rgb(bitmap, CGPoint(x: CGFloat($0), y: Self.sidebar.y)) }
+        #expect(edge.allSatisfy { same($0, rgb(bitmap, Self.sidebar)) || same($0, rgb(bitmap, Self.strip)) }, "no line on the sidebar's edge")
     }
 
-    @Test func underIncreaseContrastTheLinesComeBackAndTheFillStaysOne() throws {
+    @Test func underIncreaseContrastOnlyTheStatusBarsLineComesBack() throws {
         let bitmap = try render(oneBackground: true, increaseContrast: true)
         let fill = rgb(bitmap, Self.sidebar)
         for point in [Self.strip, Self.panel, Self.statusBar] { #expect(same(rgb(bitmap, point), fill)) }
-        let divider = [349, 350, 351].map { rgb(bitmap, CGPoint(x: CGFloat($0), y: Self.sidebar.y)) }
-        #expect(divider.contains { !same($0, fill) }, "the sidebar's divider is back")
+        let edge = [349, 350, 351].map { rgb(bitmap, CGPoint(x: CGFloat($0), y: Self.sidebar.y)) }
+        #expect(edge.allSatisfy { same($0, fill) }, "no line between the columns")
         let rule = [691, 692, 693].map { rgb(bitmap, CGPoint(x: 600, y: CGFloat($0))) }
-        #expect(rule.contains { !same($0, fill) }, "and the status bar's rule")
+        #expect(rule.contains { !same($0, fill) }, "the status bar's rule")
     }
 
     /// The stretches of a row (or a column) of the window that are not the one fill, in points, as (start, end) and gaps under 2 pt joined.

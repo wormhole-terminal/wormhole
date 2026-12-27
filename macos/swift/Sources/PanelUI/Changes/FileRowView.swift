@@ -1,5 +1,4 @@
-// One changed file as the Changes and History lists draw it (`style::file_row`): its icon in the lead column,
-// the name (cut in the middle, and only when the row has no more room: the folder gives way first), its folder in muted caption text cut at the front,
+// One changed file as the Changes and History lists draw it (`style::file_row`): the name (cut in the middle, and only when the row has no more room: the folder gives way first), its folder in muted caption text cut at the front,
 // then on the right the line counts and the kind letter in its status colour. A renamed file shows where it
 // came from before the new name, a moved one a mark. Each tree level steps in by 24. Selected: the tint, the
 // name semibold in the tint's text colours.
@@ -26,12 +25,11 @@ struct FileRowView: View {
     var body: some View {
         PanelRow(selected: selected, marked: marked, action: action) { hovering in
             HStack(spacing: PanelMetrics.gap) {
-                FileIcon(kind: file.isFolder ? .folder(file.name, open: false) : .file(file.path), tint: muted)
                 if let from = file.renamedFrom { renamed(from) }
                 if file.moved {
                     PanelIcon("folder.badge.plus", size: 12).foregroundStyle(muted)
                 }
-                Text(file.name)
+                Text(file.isFolder ? file.name + "/" : file.name)
                     .font(tokens.font(.body).weight(lit ? .semibold : .regular))
                     .foregroundStyle(lit ? tokens.sidebarRowSelectedText : tokens.textPrimary)
                     .lineLimit(1).truncationMode(.middle)
@@ -85,7 +83,7 @@ struct FileRowView: View {
     }
 }
 
-/// A folder of the tree: the chevron in the lead column, then the folder's icon and its name in muted text
+/// A folder of the tree: the chevron in the lead column, then its name in muted text
 /// (a chain of single folders is one row, "crates/wormhole/src"). Folds on a click.
 struct FolderRowView: View {
     let label: String
@@ -100,7 +98,6 @@ struct FolderRowView: View {
         PanelRow(action: action) { _ in
             HStack(spacing: PanelMetrics.gap) {
                 Disclosure(collapsed: collapsed)
-                FileIcon(kind: .folder(label, open: !collapsed), tint: tokens.textMuted)
                 Text(label).font(tokens.font(.body)).foregroundStyle(tokens.textMuted).lineLimit(1)
                 Spacer(minLength: 0)
             }

@@ -25,7 +25,11 @@ struct OptionPicker: View {
         }
     }
 
+    /// Longer words than these make segments that push the row's own name aside: a pop-up button shows them.
+    private static let segmentedLetters = 32
+
     private func plain(_ shown: [SettingOption]) -> some View {
+        let segmented = segmented && shown.map(\.label.count).reduce(0, +) <= Self.segmentedLetters
         let picker = Picker(label, selection: Binding(get: { selected }, set: onSelect)) {
             ForEach(shown) { option in
                 if segmented, let icon = option.icon { Label(option.label, systemImage: icon).tag(option.value) } else { Text(option.label).tag(option.value) }
@@ -33,7 +37,7 @@ struct OptionPicker: View {
         }
         .labelsHidden()
         return Group {
-            if segmented { picker.pickerStyle(.segmented).fixedSize().marked("segmented") } else { picker.pickerStyle(.menu).frame(width: width).marked("select") }
+            if segmented { picker.pickerStyle(.segmented).fixedSize().marked("segmented") } else { picker.pickerStyle(.menu).frame(maxWidth: width, alignment: .trailing).marked("select") }
         }
     }
 }

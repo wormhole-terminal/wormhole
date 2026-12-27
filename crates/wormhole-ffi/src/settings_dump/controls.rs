@@ -4,7 +4,7 @@
 //!
 //! Kinds (the Swift `ControlSpec`): `toggle`, `segmented` and `select` (`options`), `stepper`, `slider`,
 //! `checkboxes`, `font`, `partsList`, `recorder`, `colorToggle`, `themeCards`, `preview` (a scene of the
-//! strip above the page), `dynamicSelect` (options the platform lists: apps, shells, icon themes), `link`
+//! strip above the page), `dynamicSelect` (options the platform lists: apps, shells), `link`
 //! (to another page), `action` (a button the host performs), `info` (a read-only value) and `panel` (a
 //! block of records the page draws from its own data: agents, imports, the profile).
 
@@ -99,10 +99,6 @@ fn by_id(id: &str, keys: &[&str]) -> Option<Value> {
             { "key": keys[1], "label": text(SETTINGS_APPEARANCE_THEME_STUDIO) },
             { "key": keys[2], "label": text(SETTINGS_APPEARANCE_SESSION_HOSTS) } ] }),
         "title-row" => json!({ "kind": "partsList", "parts": parts() }),
-        "icon-theme" => json!({ "kind": "dynamicSelect", "source": "iconThemes" }),
-        "icon-themes-folder" => {
-            action("openIconThemesFolder", SETTINGS_APPEARANCE_OPEN_FOLDER, "arrow.up.right.square")
-        }
         "font-terminal" => font(FontSlot::Terminal),
         "font-code" => font(FontSlot::Code),
         "font-interface" => font(FontSlot::Interface),

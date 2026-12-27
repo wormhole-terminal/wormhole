@@ -26,7 +26,7 @@ struct GitScene: View {
                     .padding(.leading, tree && inSrc ? Space._4 : 0)
                 }
             }
-            .frame(width: 150).frame(maxHeight: .infinity, alignment: .top).foregroundStyle(t.textPrimary)
+            .frame(width: 150, height: 112, alignment: .top).foregroundStyle(t.textPrimary)
             HStack(spacing: 1) {
                 if split {
                     diff(t, rows: [.removed])
@@ -35,7 +35,7 @@ struct GitScene: View {
                     diff(t, rows: [.removed, .added, .addedMore])
                 }
             }
-            .frame(height: 112).frame(maxHeight: .infinity, alignment: .top)
+            .frame(height: 112)
             .clipShape(RoundedRectangle(cornerRadius: t.metrics.radius))
             .contrastOutline(RoundedRectangle(cornerRadius: t.metrics.radius), \.cardEdge)
             .motion(Motion.layout, value: split)

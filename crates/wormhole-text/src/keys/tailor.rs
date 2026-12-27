@@ -7,116 +7,116 @@ use crate::key::Key;
 use crate::args::Arg;
 
 /// "Where do you want to start?"
-pub const TAILOR_START: Key = Key::new(2256);
+pub const TAILOR_START: Key = Key::new(2258);
 /// "Zen"
-pub const TAILOR_ZEN: Key = Key::new(2257);
+pub const TAILOR_ZEN: Key = Key::new(2259);
 /// "The terminal list and the terminal: its name and the splits on top, nothing else"
-pub const TAILOR_ZEN_DETAIL: Key = Key::new(2258);
+pub const TAILOR_ZEN_DETAIL: Key = Key::new(2260);
 /// "Balanced"
-pub const TAILOR_BALANCED: Key = Key::new(2259);
+pub const TAILOR_BALANCED: Key = Key::new(2261);
 /// "Wormhole as it comes"
-pub const TAILOR_BALANCED_DETAIL: Key = Key::new(2260);
+pub const TAILOR_BALANCED_DETAIL: Key = Key::new(2262);
 /// "Everything"
-pub const TAILOR_EVERYTHING: Key = Key::new(2261);
+pub const TAILOR_EVERYTHING: Key = Key::new(2263);
 /// "Every part shown: the whole title row, the status bar and the minimap"
-pub const TAILOR_EVERYTHING_DETAIL: Key = Key::new(2262);
+pub const TAILOR_EVERYTHING_DETAIL: Key = Key::new(2264);
 /// "What should the title row show?"
-pub const TAILOR_TITLE_ROW: Key = Key::new(2263);
+pub const TAILOR_TITLE_ROW: Key = Key::new(2265);
 /// "Just the name"
-pub const TAILOR_TITLE_NAME: Key = Key::new(2264);
+pub const TAILOR_TITLE_NAME: Key = Key::new(2266);
 /// "The terminal's name and the split buttons"
-pub const TAILOR_TITLE_NAME_DETAIL: Key = Key::new(2265);
+pub const TAILOR_TITLE_NAME_DETAIL: Key = Key::new(2267);
 /// "Where you are"
-pub const TAILOR_TITLE_PATH: Key = Key::new(2266);
+pub const TAILOR_TITLE_PATH: Key = Key::new(2268);
 /// "Folder, branch and the terminal, with Open in… and the splits"
-pub const TAILOR_TITLE_PATH_DETAIL: Key = Key::new(2267);
+pub const TAILOR_TITLE_PATH_DETAIL: Key = Key::new(2269);
 /// "Everything"
-pub const TAILOR_TITLE_EVERYTHING: Key = Key::new(2268);
+pub const TAILOR_TITLE_EVERYTHING: Key = Key::new(2270);
 /// "Also the agent's model and context, open ports and the pull request"
-pub const TAILOR_TITLE_EVERYTHING_DETAIL: Key = Key::new(2269);
+pub const TAILOR_TITLE_EVERYTHING_DETAIL: Key = Key::new(2271);
 /// "Off"
-pub const TAILOR_OFF: Key = Key::new(2270);
+pub const TAILOR_OFF: Key = Key::new(2272);
 /// "On"
-pub const TAILOR_ON: Key = Key::new(2271);
+pub const TAILOR_ON: Key = Key::new(2273);
 /// "A status bar along the bottom?"
-pub const TAILOR_STATUS_BAR: Key = Key::new(2272);
+pub const TAILOR_STATUS_BAR: Key = Key::new(2274);
 /// "Nothing under the terminal"
-pub const TAILOR_STATUS_BAR_OFF: Key = Key::new(2273);
+pub const TAILOR_STATUS_BAR_OFF: Key = Key::new(2275);
 /// "Branch, agents and the terminal's size along the bottom of the window"
-pub const TAILOR_STATUS_BAR_ON: Key = Key::new(2274);
+pub const TAILOR_STATUS_BAR_ON: Key = Key::new(2276);
 /// "A minimap beside each terminal?"
-pub const TAILOR_MINIMAP: Key = Key::new(2275);
+pub const TAILOR_MINIMAP: Key = Key::new(2277);
 /// "The terminal runs to its edge"
-pub const TAILOR_MINIMAP_OFF: Key = Key::new(2276);
+pub const TAILOR_MINIMAP_OFF: Key = Key::new(2278);
 /// "An overview of the scrollback along the terminal's right edge"
-pub const TAILOR_MINIMAP_ON: Key = Key::new(2277);
+pub const TAILOR_MINIMAP_ON: Key = Key::new(2279);
 /// "Lines between the columns?"
-pub const TAILOR_DIVIDERS: Key = Key::new(2278);
+pub const TAILOR_DIVIDERS: Key = Key::new(2280);
 /// "The sidebar, the terminal and the panel meet without a line"
-pub const TAILOR_DIVIDERS_OFF: Key = Key::new(2279);
+pub const TAILOR_DIVIDERS_OFF: Key = Key::new(2281);
 /// "A thin line between the sidebar, the terminal and the panel"
-pub const TAILOR_DIVIDERS_ON: Key = Key::new(2280);
+pub const TAILOR_DIVIDERS_ON: Key = Key::new(2282);
 /// "Should the right panel be open?"
-pub const TAILOR_PANEL: Key = Key::new(2281);
+pub const TAILOR_PANEL: Key = Key::new(2283);
 /// "Closed"
-pub const TAILOR_PANEL_CLOSED: Key = Key::new(2282);
+pub const TAILOR_PANEL_CLOSED: Key = Key::new(2284);
 /// "Open it when you want it, with its button at the window's top right"
-pub const TAILOR_PANEL_CLOSED_DETAIL: Key = Key::new(2283);
+pub const TAILOR_PANEL_CLOSED_DETAIL: Key = Key::new(2285);
 /// "Open"
-pub const TAILOR_PANEL_OPEN: Key = Key::new(2284);
+pub const TAILOR_PANEL_OPEN: Key = Key::new(2286);
 /// "What changed, and the panel's other tools, beside the terminal"
-pub const TAILOR_PANEL_OPEN_DETAIL: Key = Key::new(2285);
+pub const TAILOR_PANEL_OPEN_DETAIL: Key = Key::new(2287);
 /// "Which tools should the right panel have?"
-pub const TAILOR_TOOLS: Key = Key::new(2286);
+pub const TAILOR_TOOLS: Key = Key::new(2288);
 /// "Changes and usage"
-pub const TAILOR_TOOLS_FEW: Key = Key::new(2287);
+pub const TAILOR_TOOLS_FEW: Key = Key::new(2289);
 /// "What changed in the repository, and the agents' plan limits"
-pub const TAILOR_TOOLS_FEW_DETAIL: Key = Key::new(2288);
+pub const TAILOR_TOOLS_FEW_DETAIL: Key = Key::new(2290);
 /// "All of them"
-pub const TAILOR_TOOLS_ALL: Key = Key::new(2289);
+pub const TAILOR_TOOLS_ALL: Key = Key::new(2291);
 /// "Every tool the panel has, such as the history"
-pub const TAILOR_TOOLS_ALL_DETAIL: Key = Key::new(2290);
+pub const TAILOR_TOOLS_ALL_DETAIL: Key = Key::new(2292);
 /// "How much to show"
-pub const TAILOR_HEADING: Key = Key::new(2291);
+pub const TAILOR_HEADING: Key = Key::new(2293);
 /// "Back"
-pub const TAILOR_BACK: Key = Key::new(2293);
+pub const TAILOR_BACK: Key = Key::new(2295);
 /// "Start over"
-pub const TAILOR_START_OVER: Key = Key::new(2294);
+pub const TAILOR_START_OVER: Key = Key::new(2296);
 /// "That's your window"
-pub const TAILOR_SUMMARY: Key = Key::new(2295);
+pub const TAILOR_SUMMARY: Key = Key::new(2297);
 /// "Your own"
-pub const TAILOR_OWN: Key = Key::new(2296);
+pub const TAILOR_OWN: Key = Key::new(2298);
 /// "Looks good"
-pub const TAILOR_LOOKS_GOOD: Key = Key::new(2297);
+pub const TAILOR_LOOKS_GOOD: Key = Key::new(2299);
 /// "All set"
-pub const TAILOR_ALL_SET: Key = Key::new(2298);
+pub const TAILOR_ALL_SET: Key = Key::new(2300);
 /// "Each answer changes the window around this terminal as you give it."
-pub const TAILOR_WELCOME_NOTE: Key = Key::new(2299);
+pub const TAILOR_WELCOME_NOTE: Key = Key::new(2301);
 /// "Continue"
-pub const TAILOR_WELCOME_CONTINUE: Key = Key::new(2300);
+pub const TAILOR_WELCOME_CONTINUE: Key = Key::new(2302);
 /// "the rest stays as it is"
-pub const TAILOR_WELCOME_CONTINUE_DETAIL: Key = Key::new(2301);
+pub const TAILOR_WELCOME_CONTINUE_DETAIL: Key = Key::new(2303);
 /// "pick"
-pub const TAILOR_WELCOME_KEY_PICK: Key = Key::new(2302);
+pub const TAILOR_WELCOME_KEY_PICK: Key = Key::new(2304);
 /// "move"
-pub const TAILOR_WELCOME_KEY_MOVE: Key = Key::new(2303);
+pub const TAILOR_WELCOME_KEY_MOVE: Key = Key::new(2305);
 /// "continue"
-pub const TAILOR_WELCOME_KEY_CONTINUE: Key = Key::new(2304);
+pub const TAILOR_WELCOME_KEY_CONTINUE: Key = Key::new(2306);
 /// "start over"
-pub const TAILOR_WELCOME_KEY_START_OVER: Key = Key::new(2305);
+pub const TAILOR_WELCOME_KEY_START_OVER: Key = Key::new(2307);
 /// "The window's settings can't be changed from here, so the answers show only what they would do."
-pub const TAILOR_WELCOME_UNAVAILABLE: Key = Key::new(2306);
+pub const TAILOR_WELCOME_UNAVAILABLE: Key = Key::new(2308);
 
 /// ```text
 /// { $number } of { $of }
 /// ```
 pub fn tailor_counter(number: &str, of: &str) -> String {
-    crate::active::message(2292, &[("number", Arg::Str(number)), ("of", Arg::Str(of))])
+    crate::active::message(2294, &[("number", Arg::Str(number)), ("of", Arg::Str(of))])
 }
 
 /// ```text
 /// { $question }, { $number } of { $of }
 /// ```
 pub fn tailor_announce(question: &str, number: &str, of: &str) -> String {
-    crate::active::message(2307, &[("question", Arg::Str(question)), ("number", Arg::Str(number)), ("of", Arg::Str(of))])
+    crate::active::message(2309, &[("question", Arg::Str(question)), ("number", Arg::Str(number)), ("of", Arg::Str(of))])
 }

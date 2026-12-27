@@ -30,8 +30,7 @@ struct ImportCards: View {
 
     /// What was looked for, so the page does not read as broken.
     private var none: some View {
-        VStack(alignment: .leading, spacing: Space._2) {
-            Image(Icon.search).foregroundStyle(tokens.textMuted)
+        VStack(alignment: .leading, spacing: Space._1) {
             Text(Words.text("settings-import-none", fallback: "No other terminal's settings found"))
                 .textRole(.body, weight: .semibold)
             Text(Words.text("settings-import-none-detail", fallback: "Wormhole looked for Ghostty, iTerm2, Terminal.app, Alacritty, kitty, WezTerm, Warp, Zed and VS Code in the places they keep their settings, and found none."))

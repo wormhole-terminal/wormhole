@@ -1,6 +1,6 @@
 // The sidebar (`render_nav`) as the system draws one: a `List` in the sidebar style, so the material, the selection,
-// the focus ring, arrow keys, type-select and each group's collapse are the system's. The page of what terminals start
-// with is its first row, Changed comes next without a heading, then the pages under their group's name.
+// the focus ring, arrow keys and type-select are the system's. The page of what terminals start
+// with is its first row, Changed comes next, then the pages in their groups, set apart by space as in System Settings.
 // While a search runs each page shows how many results it holds and dims when it holds none; nothing is selected.
 
 import DesignSystem
@@ -41,7 +41,7 @@ struct SettingsNav: View {
         // badge and again for its dimming it searched twice per page whenever the list was drawn.
         let counts = model.isSearching ? model.hitCounts : [:]
         return ForEach(groups, id: \.title) { group in
-            Section(group.title) {
+            Section {
                 ForEach(group.sections) { section in
                     row(
                         id: section.id, title: section.title, badge: Self.badge(section, searching: model.isSearching, counts: counts),
@@ -63,9 +63,8 @@ struct SettingsNav: View {
                 if attention { Circle().fill(tokens.statusWarning).frame(width: SettingsMetric.markDot, height: SettingsMetric.markDot).accessibilityHidden(true) }
             }
         } icon: {
-            Image(systemName: Icon(section: id).rawValue)
+            SectionTile(section: id)
         }
-            .symbolVariant(!model.showsResults && model.selection == id ? .fill : .none)
             .badge(badge.map { Text($0) })
             .opacity(dim ? 0.5 : 1)
             .tag(id)

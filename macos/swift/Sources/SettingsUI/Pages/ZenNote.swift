@@ -11,7 +11,7 @@ struct ZenNote: View {
     let leave: () -> Void
 
     /// The rows (by their id in the settings table) Zen mode overrides (`OVERRIDDEN`).
-    private static let overridden: Set<String> = ["title-row", "status-bar", "minimap", "column-dividers"]
+    private static let overridden: Set<String> = ["title-row", "status-bar", "minimap"]
 
     /// Whether a row of `section` is one Zen mode overrides.
     static func affects(_ section: SettingsSchema.Section) -> Bool {

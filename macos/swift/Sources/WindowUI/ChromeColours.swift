@@ -24,7 +24,6 @@ struct ChromeColours {
     var oneFill: Color { tokens.sidebarBackground }
     /// The terminal's own surface under its grid (`terminal.background`).
     var terminalSurface: Color { tokens.terminal.background.color }
-    var divider: Color { tokens.divider }
     /// `border`: the status bar's rule and separators.
     var rule: Color { tokens.border }
     var text: Color { tokens.textPrimary }
@@ -51,8 +50,7 @@ struct ChromeColours {
     var focusRing: Color { tokens.borderFocus }
     var focusRingWidth: CGFloat { tokens.metrics.focusRingWidth }
 
-    /// `metrics.divider_width`, 0 for no line; the corners by role.
-    var dividerWidth: CGFloat { tokens.metrics.dividerWidth }
+    /// The corners by role.
     var borderWidth: CGFloat { tokens.metrics.borderWidth }
     var radius: CGFloat { tokens.metrics.radius }
     var radiusChip: CGFloat { tokens.metrics.radiusChip }

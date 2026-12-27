@@ -38,6 +38,7 @@ settings-terminal-font = Font
 ## Opening
 
 settings-terminal-group-opening = Opening
+settings-terminal-group-scrollback = Scrollback
 
 settings-terminal-open-in = Open folders in
     .description = The Open in… button in a terminal's title row opens its folder here; its menu lists the others

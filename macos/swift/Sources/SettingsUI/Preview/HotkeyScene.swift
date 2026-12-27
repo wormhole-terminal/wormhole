@@ -10,7 +10,7 @@ struct HotkeyScene: View {
     var body: some View {
         let t = PreviewTheme.tokens(model)
         let spec = model.value("hotkey").string ?? ""
-        VStack(spacing: Space._3) {
+        HStack(spacing: Space._4) {
             HStack(spacing: Space._1) {
                 ForEach(Array(KeySpecText.caps(spec).enumerated()), id: \.offset) { _, cap in
                     Text(cap).textRole(.heading, weight: .medium).frame(minWidth: Metric.control + 8, minHeight: Metric.control + 8)
@@ -18,7 +18,7 @@ struct HotkeyScene: View {
                 }
                 if spec.isEmpty { Text(SettingsText.recorderNone).foregroundStyle(t.textFaint) }
             }
-            Image(systemName: "arrow.down").foregroundStyle(t.textFaint)
+            Image(systemName: "arrow.right").foregroundStyle(t.textFaint)
             Label(Words.text("settings-hotkey-show-or-hide-wormhole", fallback: "Show or hide Wormhole"), systemImage: "macwindow")
                 .textRole(.body).foregroundStyle(t.textPrimary)
         }

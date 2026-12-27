@@ -15,7 +15,6 @@ final class HostTests: BridgeTestCase {
         let host = try makeKit(platform: platform).host
 
         XCTAssertEqual(host.options(for: .shells).first?.value, .string(""), "the login shell is the empty value")
-        XCTAssertEqual(host.options(for: .iconThemes).last?.value, .string("None"))
         host.perform(.openConfig)
         XCTAssertEqual(opened.map(\.lastPathComponent), ["config.json"])
         host.perform(.makeDefaultTerminal)

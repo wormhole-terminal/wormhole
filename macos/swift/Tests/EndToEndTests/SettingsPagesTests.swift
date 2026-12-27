@@ -157,11 +157,10 @@ extension EndToEnd {
     @Test("a Settings row's menu copies its key; ⌃⌥⌘F unlocks the feature flags; the app's keys work with Settings in front")
     @MainActor func settingsRowMenuAndKeys() async throws {
         try await Instance.with { app in
-            await app.send(["settings-reveal minimap"])
-            let page = await app.until("settings-rows") { $0.contains("minimap | ") }
-            let line = page.split(separator: "\n").first { $0.hasPrefix("minimap | ") }
-            let frame = line?.components(separatedBy: " | ").last?.split(separator: " ").compactMap { Double($0) } ?? []
-            app.expect(frame.count == 4, "the minimap row with its frame:\n\(page)")
+            // The page scrolls to the row, so its frame is read once it stands still.
+            let line = await app.reveal("minimap")
+            let frame = line.components(separatedBy: " | ").last?.split(separator: " ").compactMap { Double($0) } ?? []
+            app.expect(frame.count == 4, "the minimap row with its frame: \(line)")
             guard frame.count == 4 else { return }
             let menu = await app.send(["pointer-window Settings", "right-click \(Int(frame[0] + frame[2] / 2)) \(Int(frame[1] + frame[3] / 2))", "pointer-window"])
             app.expect(menu[1], contains: "Copy Key")

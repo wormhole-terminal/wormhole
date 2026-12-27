@@ -9,7 +9,7 @@ import WordsModel
 enum RowCaptions {
     @MainActor static func text(_ entry: SettingsSchema.Entry, _ model: SettingsModel) -> String? {
         switch entry.id {
-        case "blur", "translucent", "column-dividers": inactiveReason(entry, model)
+        case "blur", "translucent": inactiveReason(entry, model)
         case "primary-color": primary(entry, model)
         case "branch-color": branch(model)
         case "terminal-font": terminalFont(model)
@@ -23,13 +23,9 @@ enum RowCaptions {
     /// Explain why a control cannot affect the window. Keep the saved choice intact.
     @MainActor static func inactiveReason(_ entry: SettingsSchema.Entry, _ model: SettingsModel) -> String? {
         let store = ThemeStore.shared
-        guard ["column-dividers", "blur", "translucent"].contains(entry.id) else { return nil }
+        guard ["blur", "translucent"].contains(entry.id) else { return nil }
         let opaque = store.reduceTransparency || store.increaseContrast
         switch entry.id {
-        case "column-dividers":
-            let glass = !opaque && model.value("liquid_glass").bool == true
-            guard glass || (model.value("one_background").bool ?? true) else { return nil }
-            return Words.text("settings-window-dividers-unavailable", fallback: "Turn off One background and Liquid Glass to choose whether columns have dividers.")
         case "blur", "translucent":
             if opaque {
                 return Words.text("settings-window-effects-paused", fallback: "Reduce Transparency or Increase Contrast is keeping windows opaque.")
@@ -95,7 +91,7 @@ enum RowCaptions {
 
     /// "2 families found: Berkeley Mono, Monaspace Neon", or "None yet: …".
     @MainActor private static func customFonts(_ model: SettingsModel) -> String {
-        let families = model.backend.fontFolder.families.sorted()
+        let families = model.fontFolder.families.sorted()
         guard !families.isEmpty else { return Words.text("settings-fonts-none-yet", fallback: "None yet: the fonts folder is empty.") }
         let list = families.joined(separator: ", ")
         return Words.text(

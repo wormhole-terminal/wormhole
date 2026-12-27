@@ -7,37 +7,37 @@ use crate::key::Key;
 use crate::args::Arg;
 
 /// "Hotkey"
-pub const SETTINGS_SECTION_HOTKEY: Key = Key::new(740);
+pub const SETTINGS_SECTION_HOTKEY: Key = Key::new(742);
 /// "A shortcut that works from any app."
-pub const SETTINGS_SECTION_HOTKEY_INTRO: Key = Key::new(741);
+pub const SETTINGS_SECTION_HOTKEY_INTRO: Key = Key::new(743);
 /// "Shortcut"
-pub const SETTINGS_HOTKEY_HOTKEY: Key = Key::new(742);
+pub const SETTINGS_HOTKEY_HOTKEY: Key = Key::new(744);
 /// "Works from any app. Click, then press the keys"
-pub const SETTINGS_HOTKEY_HOTKEY_DESCRIPTION: Key = Key::new(743);
+pub const SETTINGS_HOTKEY_HOTKEY_DESCRIPTION: Key = Key::new(745);
 /// "global shortcut quake record hotkey"
-pub const SETTINGS_HOTKEY_HOTKEY_KEYWORDS: Key = Key::new(744);
+pub const SETTINGS_HOTKEY_HOTKEY_KEYWORDS: Key = Key::new(746);
 /// "Hotkey opens"
-pub const SETTINGS_HOTKEY_ACTION: Key = Key::new(745);
+pub const SETTINGS_HOTKEY_ACTION: Key = Key::new(747);
 /// "Pressing it again with the panel open shows Wormhole"
-pub const SETTINGS_HOTKEY_ACTION_DESCRIPTION: Key = Key::new(746);
+pub const SETTINGS_HOTKEY_ACTION_DESCRIPTION: Key = Key::new(748);
 /// "quick panel toggle"
-pub const SETTINGS_HOTKEY_ACTION_KEYWORDS: Key = Key::new(747);
+pub const SETTINGS_HOTKEY_ACTION_KEYWORDS: Key = Key::new(749);
 /// "Jump to next waiting terminal"
-pub const SETTINGS_HOTKEY_JUMP_WAITING_KEY: Key = Key::new(748);
+pub const SETTINGS_HOTKEY_JUMP_WAITING_KEY: Key = Key::new(750);
 /// "Inside Wormhole, in any window"
-pub const SETTINGS_HOTKEY_JUMP_WAITING_KEY_DESCRIPTION: Key = Key::new(749);
+pub const SETTINGS_HOTKEY_JUMP_WAITING_KEY_DESCRIPTION: Key = Key::new(751);
 /// "needs input needs you waiting shortcut"
-pub const SETTINGS_HOTKEY_JUMP_WAITING_KEY_KEYWORDS: Key = Key::new(750);
+pub const SETTINGS_HOTKEY_JUMP_WAITING_KEY_KEYWORDS: Key = Key::new(752);
 /// "Quick panel"
-pub const SETTINGS_HOTKEY_QUICK_PANEL: Key = Key::new(751);
+pub const SETTINGS_HOTKEY_QUICK_PANEL: Key = Key::new(753);
 /// "Show or hide Wormhole"
-pub const SETTINGS_HOTKEY_SHOW_OR_HIDE_WORMHOLE: Key = Key::new(752);
+pub const SETTINGS_HOTKEY_SHOW_OR_HIDE_WORMHOLE: Key = Key::new(754);
 /// "Search terminals and actions"
-pub const SETTINGS_HOTKEY_PREVIEW_SEARCH: Key = Key::new(754);
+pub const SETTINGS_HOTKEY_PREVIEW_SEARCH: Key = Key::new(756);
 
 /// ```text
 /// { $conflict }. Press other keys.
 /// ```
 pub fn settings_hotkey_key_conflict(conflict: &str) -> String {
-    crate::active::message(753, &[("conflict", Arg::Str(conflict))])
+    crate::active::message(755, &[("conflict", Arg::Str(conflict))])
 }

@@ -9,6 +9,13 @@ enum SettingsMetric {
     /// The page's column (`settings_window/mod.rs` `COLUMN_W`) and the intro's measure (`INTRO_W`).
     static let columnWidth: CGFloat = 760
     static let introWidth: CGFloat = 560
+    /// Above a page's title: it stands level with the window's buttons.
+    static let pageTop: CGFloat = 8
+    /// A page's tile in the sidebar and the symbol in it, as System Settings draws them.
+    static let navTile: CGFloat = 20
+    static let navSymbol: CGFloat = 12
+    /// A part's row in the title row's list: one height, so a drag counts rows by it.
+    static let partRow: CGFloat = 32
     /// The window's opening size and least size, and the widest it goes: nav, column and a margin (`WINDOW_SIZE`, `WINDOW_MIN`,
     /// `WINDOW_MAX_W`).
     static let windowSize = CGSize(width: 920, height: 720)
@@ -52,7 +59,8 @@ enum SettingsMetric {
         default: 1
         }
     }
-    /// The preview strip's height, head and scene together (`preview_column.rs` `PREVIEW_H`), the stage's inset.
-    static let previewHeight: CGFloat = 256
-    static let stageInset: CGFloat = 8
+    /// The Fonts page's sample: one height, so a larger size does not push the page down.
+    static let specimenHeight: CGFloat = 156
+    /// The width the title row's preview is laid out at; a narrower card shows it smaller, with every part.
+    static let titlePreviewWidth: CGFloat = 900
 }

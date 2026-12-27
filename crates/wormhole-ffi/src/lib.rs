@@ -37,7 +37,6 @@ mod front_end;
 mod git;
 mod hook_server;
 mod hosting;
-mod icon_theme;
 mod inline_images;
 mod interaction;
 mod isolation;
@@ -152,7 +151,6 @@ pub use hosting::{
     HostUnavailableKind, HostedStart, HostedTerminals, HostingError, HostingProgram, LaunchPlan, OrphanHost,
     SavedTerminal, TerminalHosting,
 };
-pub use icon_theme::IconThemeHandle;
 pub use inline_images::InlineImage;
 pub use interaction::{
     CellSide, LinkHit, OpenTarget, PointerAction, PointerButton, PointerEvent, RowSpan, SelectionKind,

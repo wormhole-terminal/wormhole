@@ -59,24 +59,16 @@ ASSETS = [
     },
 ]
 
-# What the Swift app compiles in or bundles besides crates: the font above, the file icon theme (its
-# SVGs and `icons/LICENSES.md` are the app's resources) and the agents' logos (their paths are
-# `AgentLogoData.swift`, generated from `agent-icons`), and Lucide's icons in `LucideData.swift`.
+# What the Swift app compiles in or bundles besides crates: the font above, the agents' logos (their paths are
+# `AgentLogoData.swift`, generated from `agent-icons`), and Lucide's icons in `LucideData.swift` (their notice is
+# the one beside the 1.x app's file icons).
 # A license is a `(file, heading)` pair: the fenced block under that `## heading` of a markdown file,
 # for licenses that live in a notice file beside the assets rather than in a file of their own.
 # Versions are the ones the notice files name; where they name none the entry has none.
-ICON_NOTICE = "macos/swift/Sources/FileIconTheme/Resources/icons/LICENSES.md"
+ICON_NOTICE = "crates/wormhole-core/assets/icon-themes/wormhole/icons/LICENSES.md"
 LOGO_NOTICE = "crates/wormhole-core/assets/agent-icons/LICENSES.md"
 FFI_ASSETS = [
     ASSETS[0],
-    {
-        "name": "Catppuccin VSCode Icons",
-        "version": "",
-        "license": "MIT",
-        "repository": "https://github.com/catppuccin/vscode-icons",
-        "kind": "icons",
-        "sections": [(ICON_NOTICE, "## Catppuccin VSCode Icons — MIT")],
-    },
     {
         "name": "Lucide",
         "version": "",

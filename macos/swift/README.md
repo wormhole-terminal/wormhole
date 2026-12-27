@@ -98,7 +98,7 @@ terminals, none closes it), `find [text]`, `notice [n]`, `sidebar`, `panel`, `pa
 `action <keymap id>` (any menu action), `menus` (the menu bar as text), `size WxH`, `window-shot <png> [title]` (the window's
 chrome; Metal grids are not in it, `shot` writes the grid), `about`, `licenses`, `hosts`, `access`,
 `updates`, and the look's (`theme`, `appearance`, `status-bar`, `gaps`,
-`blur`, `glass`, `dividers`, `onefill`, `opacity`, `reduce-transparency`, `increase-contrast`). `state` ends with the panes
+`blur`, `glass`, `onefill`, `opacity`, `reduce-transparency`, `increase-contrast`). `state` ends with the panes
 (`panes=row(1,col(14,15)) focused=15 zoomed=none cover=none`). `frames N` follows `macos/MEASURING.md`: forced draws on the main thread, 2 ms
 apart, the first 3 dropped, one line appended to `frames.txt`. Its fields (all milliseconds):
 

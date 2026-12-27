@@ -273,9 +273,6 @@ fn the_host_lists_come_from_core() {
     let fx = Fixture::new();
     let shells = fx.handle.shell_options();
     assert_eq!(shells[0].value, "", "the login shell is the empty value");
-    let themes = fx.handle.icon_theme_options();
-    assert_eq!(themes.first().map(|t| t.value.as_str()), Some("Wormhole Icons"));
-    assert_eq!(themes.last().map(|t| t.value.as_str()), Some("None"));
     let paths = fx.handle.paths();
     assert!(paths.config_file.ends_with("config.json"));
     assert_eq!(paths.data_dir, fx.root.base().to_string_lossy());

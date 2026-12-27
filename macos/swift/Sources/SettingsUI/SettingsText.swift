@@ -31,6 +31,7 @@ enum SettingsText {
             fallback: "\(hits) settings in \(sections) sections match “\(query)”. Pick a section to see it in context.")
     }
     static var rescanPath: String { Words.text("settings-window-rescan-path", fallback: "Rescan PATH") }
+    static var reloadFonts: String { Words.text("settings-fonts-reload", fallback: "Reload fonts") }
     static var scanAgain: String { Words.text("settings-import-scan-again", fallback: "Scan again") }
     static var notSet: String { Words.text("settings-row-not-set", fallback: "Not set") }
     static var noneSet: String { Words.text("settings-row-none", fallback: "None") }
@@ -53,7 +54,6 @@ enum SettingsText {
             "settings-agents-access-caps-note",
             fallback: "Closing a terminal always asks. A program uses the terminals it opened and the one it runs in; for any other it asks you first.")
     }
-    static var preview: String { Words.text("settings-window-preview", fallback: "Preview") }
     static var previewTag: String { Words.text("settings-nav-preview", fallback: "Preview") }
     static var reset: String { Words.text("settings-row-reset", fallback: "Reset to default") }
     static var changed: String { Words.text("settings-row-changed", fallback: "Changed") }

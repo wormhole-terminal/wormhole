@@ -22,7 +22,7 @@ struct SettingsPage: View {
             ForEach(Array(section.groups.enumerated()), id: \.offset) { _, group in
                 let rows = group.entries.filter { $0.isShown(values: model.values) && $0.control.layout != .strip }
                 if !rows.isEmpty {
-                    SettingGroup(title: group.title, aside: group.aside, blurb: group.blurb) {
+                    SettingGroup(title: group.title == section.title ? "" : group.title, aside: group.aside, blurb: group.blurb) {
                         ForEach(rows) { EntryRowView(model: model, entry: $0, found: marks[$0.id]) }
                     }
                 }

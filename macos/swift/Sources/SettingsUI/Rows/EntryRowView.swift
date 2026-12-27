@@ -21,6 +21,10 @@ struct EntryRowView: View {
                 // The id a search result's reveal scrolls to. On the row, not on this stack: a group lays its rows out as
                 // subviews (`SettingGroup`), which takes an id at a subview's root for its own and hides it from `scrollTo`.
                 row.id(entry.id)
+                // As wide as the card: the row as it will look over the list of its parts.
+                if case .partsList(let parts) = entry.control {
+                    PartsList(model: model, key: entry.keys.first ?? "", parts: parts).recordFrame("title-row.parts")
+                }
                 if entry.id == "shells" { ShellLines(lines: model.host.shellProfiles()) }
             }
         }

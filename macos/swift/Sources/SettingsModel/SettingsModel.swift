@@ -3,6 +3,7 @@
 // backend, which answers through its observation, so a change made anywhere (the file, another window) lands
 // the same way as one made here.
 
+import FontPickerModel
 import Observation
 
 @MainActor @Observable
@@ -18,6 +19,8 @@ public final class SettingsModel {
     public let backend: any SettingsBackend
     public let host: any SettingsHost
     public private(set) var values: [String: JSONValue]
+    /// What the fonts folder holds, kept here so that what is drawn with a custom font, or names one, is drawn again when it changes.
+    public private(set) var fontFolder: FontFolderState
     /// The first page's fields and the Import page's open card: pages with state of their own.
     public let profile: ProfileDraft
     public let importDraft: ImportDraft
@@ -68,7 +71,12 @@ public final class SettingsModel {
         importDraft = ImportDraft(host: host)
         self.searcher = searcher ?? SchemaSearch(schema: schema)
         values = backend.values
-        observation = backend.observe { [weak self] in self?.values = self?.backend.values ?? [:] }
+        fontFolder = backend.fontFolder
+        observation = backend.observe { [weak self] in
+            guard let self else { return }
+            values = self.backend.values
+            fontFolder = self.backend.fontFolder
+        }
     }
 
     // MARK: Values

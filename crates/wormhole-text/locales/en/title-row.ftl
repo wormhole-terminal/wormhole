@@ -28,6 +28,9 @@ title-row-more-split = Split
 
 ## Settings
 
+# Over the parts at each end of the row, in the Swift app's list.
+title-row-left-side = Left side
+title-row-right-side = Right side
 # Over the parts the row doesn't show.
 title-row-hidden = Hidden
 # Beside Terminal status while the status bar is on, which says it instead.

@@ -59,7 +59,6 @@ private struct ResizeSample: View {
     var body: some View {
         HStack(spacing: Space._3) {
             ColumnHandle(label: Words.text("window-resize-sidebar", fallback: "Resize sidebar"), width: 430, drag: { _ in }, reset: {}, step: { _ in })
-                .background { colours.divider.frame(width: colours.dividerWidth) }
                 .frame(height: Chrome.hit)
             // The readout stands off the pointer by a step; here it stands in the row.
             ResizeReadout(text: "430 · max", pointer: -Space._2, pointerY: Space._2)

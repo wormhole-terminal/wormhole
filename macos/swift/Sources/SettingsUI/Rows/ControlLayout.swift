@@ -23,7 +23,6 @@ extension ControlSpec {
         case .themeCards: .block
         case .panel(let name):
             if !isRowPanel { .block } else if Self.tallPanels.contains(name) { .tallRow } else { .row }
-        case .partsList: .tallRow
         default: .row
         }
     }

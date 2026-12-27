@@ -45,7 +45,8 @@ extension EndToEnd {
             // ⌘1–9 follow the list: the core's workspace counts that way, and a pinned terminal, now first, is ⌘1
             // (core `workspace/panel.rs:57`, `workspace/tests/group_actions.rs:176`).
             await app.reveal("sidebar-numbers")
-            await app.pressAlong("sidebar-numbers", at: Self.rightSegment) { await app.setting("sidebar_numbers") == #"string("list")"# }
+            // Its words are too long for segments, so it is a pop-up, which takes no injected click.
+            app.expect(await app.reply("settings-pick sidebar-numbers Follow the list"), contains: #"string("list")"#)
             await app.until("look-keys") { $0.contains("numbers_follow_list=true") }
             guard let second = two.live.last else { return }
             await app.send(["pin \(second)"])

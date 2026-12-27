@@ -56,11 +56,11 @@ import WorkspaceModel
         let look = WindowLook()
         look.statusBar = true
         look.minimap = true
-        look.zen = WindowShown(titleRow: ["terminal", "space", "splits"], statusBar: false, minimap: false, columnDividers: false)
-        #expect(!look.statusBar && !look.minimap && !look.columnDividers)
+        look.zen = WindowShown(titleRow: ["terminal", "space", "splits"], statusBar: false, minimap: false)
+        #expect(!look.statusBar && !look.minimap)
         look.statusBar = false  // a setting changed while it is on is the person's own value
         look.zen = nil
-        #expect(!look.statusBar && look.minimap && look.columnDividers, "ending it brings back what was set, not what it showed")
+        #expect(!look.statusBar && look.minimap, "ending it brings back what was set, not what it showed")
     }
 
     @Test func thePaneVerbsNeedASplit() {

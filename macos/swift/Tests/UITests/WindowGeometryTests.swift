@@ -64,22 +64,20 @@ import Testing
 
     @Test func aSidebarComingInCarriesTheTerminalWithoutResizingIt() {
         let half = PaneFrames(
-            window: 1320, sidebar: column(350, shown: 0.5, inFlow: false, sliding: true), panel: column(360), facts: facts,
-            ruleWidth: 1)
+            window: 1320, sidebar: column(350, shown: 0.5, inFlow: false, sliding: true), panel: column(360), facts: facts)
         // Laid out as if the sidebar were not there, shifted by what is in, clipped to its place.
         let content: CGFloat = 960
         #expect(half.contentWidth == content)
         #expect(half.carry == 175 && half.slotX == 0 && half.slotVisible == half.contentWidth)
         #expect(half.sidebarEdge == nil && half.panelEdge == 960)
-        let landed = PaneFrames(window: 1320, sidebar: column(350), panel: column(360), facts: facts, ruleWidth: 1)
+        let landed = PaneFrames(window: 1320, sidebar: column(350), panel: column(360), facts: facts)
         #expect(landed.contentWidth == 610 && landed.slotX == 350 && landed.carry == 0)
         #expect(landed.sidebarEdge == 350)
     }
 
     @Test func aPanelCutsTheTerminalOffInsteadOfSizingIt() {
         let half = PaneFrames(
-            window: 1320, sidebar: column(350), panel: column(360, shown: 0.5, inFlow: false, sliding: true), facts: facts,
-            ruleWidth: 1)
+            window: 1320, sidebar: column(350), panel: column(360, shown: 0.5, inFlow: false, sliding: true), facts: facts)
         #expect(half.contentWidth == 970 && half.slotVisible == 970 - 180)
         #expect(half.panelVisible == 180)
     }

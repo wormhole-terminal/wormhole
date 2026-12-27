@@ -1,5 +1,4 @@
 import DesignSystem
-import FileIconTheme
 import PanelModel
 import SwiftUI
 import XCTest
@@ -20,7 +19,7 @@ final class ViewSnapshotTests: XCTestCase {
     func each<V: View>(_ name: String, _ view: @autoclosure () -> V, size: CGSize? = nil, looks: [(id: String, contrast: Bool)]? = nil) throws {
         for look in looks ?? Self.looks {
             let url = try Snapshot.write(
-                view().environment(\.fileIcons, BundledIconTheme()), name: name, theme: look.id, contrast: look.contrast,
+                view(), name: name, theme: look.id, contrast: look.contrast,
                 size: size ?? CGSize(width: 360, height: 620))
             XCTAssertGreaterThan((try? Data(contentsOf: url).count) ?? 0, 2_000, name)
         }

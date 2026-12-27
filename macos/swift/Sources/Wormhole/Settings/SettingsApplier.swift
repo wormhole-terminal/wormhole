@@ -4,7 +4,6 @@
 // by hand is not undone by an unrelated setting. The rules are `LookSettings`' and `HubSettings`'.
 
 import DesignSystem
-import FileIconTheme
 import FontPickerModel
 import Foundation
 import PanesModel
@@ -63,7 +62,6 @@ final class SettingsApplier {
         // The theme file in use, or one it extends, was edited by hand or by a script: the follower noticed, and
         // the keys did not move, so ask the store whether the files did.
         ThemeStore.shared.refreshIfThemeFilesChanged()
-        if changed("icon_theme", "feature_flags") { applyIcons() }
         if changed("font_family", "font_size", "line_height", "font_ligatures") || fontsMoved, app.options.fontFamily == nil, app.options.pointSize == nil {
             app.terminalLook.use(
                 FontSettingsMaker.settings(values, bundledDirectory: app.options.fontDirectory ?? Options.findBundledFonts(), folder: folder))
@@ -108,16 +106,6 @@ final class SettingsApplier {
     }
 
     private var hubs: [WindowHub] { app.sessions.map(\.hub) }
-
-    /// The file icon theme in force: the setting, or the bundled one while the Icon themes flag is off (core's rule); "None"
-    /// draws the system's symbols. Without the core the bundled theme stays.
-    private func applyIcons() {
-        #if WITH_UNIFFI
-            guard let host = model.host as? RustSettingsHost else { return }
-            let theme = CoreIconTheme(directory: host.handle.paths().iconThemesDir, name: host.iconThemeInForce())
-            FileIconSource.shared.theme = theme.hasIcons ? theme : nil
-        #endif
-    }
 
     /// A window made after the settings were applied takes what they said.
     func dress(_ session: WindowSession) {

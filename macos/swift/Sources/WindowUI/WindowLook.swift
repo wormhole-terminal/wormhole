@@ -1,5 +1,5 @@
 // What the person chose about how the window itself looks, and what the system overrules: the settings that
-// are not theme tokens (`opacity`, `blur`, `liquid_glass`, the status bar, column dividers) beside Reduce
+// are not theme tokens (`opacity`, `blur`, `liquid_glass`, the status bar) beside Reduce
 // Transparency and Increase Contrast, which make every surface opaque whatever the settings say
 // (`settings::derive`, `platform::look`). One observable, read by every part of every window; it names the theme store
 // the windows are coloured from.
@@ -63,12 +63,6 @@ public final class WindowLook {
     public var motionFeature = false
     /// What code is drawn in: the diff, the file viewer (`code_font_family`, else the terminal's; `code_font_size`).
     public var codeFont = CodeFont()
-    /// The lines between the columns (the Column dividers setting).
-    public var columnDividers: Bool {
-        get { zen?.columnDividers ?? ownColumnDividers }
-        set { ownColumnDividers = newValue }
-    }
-    private var ownColumnDividers = true
     /// How the sidebar's list looks (density, cards, what rows show): Settings → Terminals & sidebar.
     public var sidebar = SidebarAppearance()
     /// Reduce Transparency or Increase Contrast is on, as the theme store follows them live (it observes the

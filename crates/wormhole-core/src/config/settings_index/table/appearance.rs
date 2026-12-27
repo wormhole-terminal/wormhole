@@ -62,7 +62,9 @@ pub(super) const APPEARANCE: &[Group] = &[
             entry("borders", SETTINGS_APPEARANCE_BORDERS, &["borders"])
                 .with_description(SETTINGS_APPEARANCE_BORDERS_DESCRIPTION)
                 .with_keywords(SETTINGS_APPEARANCE_BORDERS_KEYWORDS),
+            // Only the GPUI app draws lines between the columns; the Swift app has none.
             entry("column-dividers", SETTINGS_APPEARANCE_COLUMN_DIVIDERS, &["column_dividers"])
+                .with_needs(|_| !crate::platform::front_end::is_swift())
                 .with_description(SETTINGS_APPEARANCE_COLUMN_DIVIDERS_DESCRIPTION)
                 .with_keywords(SETTINGS_APPEARANCE_COLUMN_DIVIDERS_KEYWORDS),
             entry("status-bar", SETTINGS_APPEARANCE_STATUS_BAR, &["status_bar"])
@@ -85,12 +87,15 @@ pub(super) const APPEARANCE: &[Group] = &[
     group(
         SETTINGS_APPEARANCE_GROUP_FILE_ICONS,
         &[
+            // The Swift app draws no file icons.
             entry("icon-theme", SETTINGS_APPEARANCE_ICON_THEME, &["icon_theme"])
                 .with_flag(FeatureFlag::IconThemes)
+                .with_needs(|_| !crate::platform::front_end::is_swift())
                 .with_description(SETTINGS_APPEARANCE_ICON_THEME_DESCRIPTION)
                 .with_keywords(SETTINGS_APPEARANCE_ICON_THEME_KEYWORDS),
             entry("icon-themes-folder", SETTINGS_APPEARANCE_ICON_THEMES_FOLDER, &[])
                 .with_flag(FeatureFlag::IconThemes)
+                .with_needs(|_| !crate::platform::front_end::is_swift())
                 .with_description(SETTINGS_APPEARANCE_ICON_THEMES_FOLDER_DESCRIPTION)
                 .with_keywords(SETTINGS_APPEARANCE_ICON_THEMES_FOLDER_KEYWORDS),
         ],

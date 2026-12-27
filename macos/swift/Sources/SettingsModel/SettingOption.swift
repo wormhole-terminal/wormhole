@@ -14,17 +14,17 @@ public struct SettingOption: Sendable, Equatable, Identifiable, Decodable {
     }
 }
 
-/// Where a select's options come from when the platform lists them (installed apps, shells, icon themes).
+/// Where a select's options come from when the platform lists them (installed apps, shells).
 public enum OptionSource: String, Sendable, Decodable {
-    case openIn, shells, iconThemes
+    case openIn, shells
 }
 
 /// What a button row asks the host to do (`controls.rs` names them).
 public enum SettingsAction: String, Sendable, Decodable {
-    case openConfig, openData, openLogs, openFontsFolder, openIconThemesFolder, openDeveloperTools
+    case openConfig, openData, openLogs, openFontsFolder, openDeveloperTools
     case makeDefaultTerminal, resetAll, resetTips
     /// A page's header buttons, which the schema has no row for.
-    case rescanAgents, scanImports
+    case rescanAgents, scanImports, reloadFonts
     case openNotificationSettings, sendTestNotification, askNotifications, checkForUpdates
     /// The Command line tool row's buttons.
     case installCommandLine, uninstallCommandLine

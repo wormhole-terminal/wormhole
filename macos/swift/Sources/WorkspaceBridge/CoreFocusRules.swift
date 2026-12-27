@@ -73,6 +73,6 @@ public enum CoreWindowRules {
         StatusRules.install(CoreStatusRules())
         let zen = windowPreset(preset: .zen)
         Zen.install(
-            WindowShown(titleRow: zen.titleRow, statusBar: zen.statusBar, minimap: zen.minimap, columnDividers: zen.columnDividers))
+            WindowShown(titleRow: zen.titleRow, statusBar: zen.statusBar, minimap: zen.minimap))
     }
 }
