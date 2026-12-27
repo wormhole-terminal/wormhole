@@ -107,21 +107,26 @@
         /// status, its latest notification in its own words, the last command's failure, the program in front).
         var noticeTabs: [NoticeTab] {
             let monotonic = UInt64(ProcessInfo.processInfo.systemUptime * 1000)
-            // Read so that a new notification, which may change nothing on a row, looks again.
-            _ = sessions.map { $0.hub.state.all.map(\.noticeSerial) }
+            let now = Date()
             let core = coreNoticeFacts(nowMs: monotonic)
-            return ambientTerminals.map { terminal in
-                let age = UInt64(max(0, Date().timeIntervalSince(terminal.since)) * 1000)
-                var tab = NoticeTab(
-                    session: terminal.session, tab: terminal.session, name: terminal.name, state: terminal.state.notice,
-                    sinceMs: monotonic > age ? monotonic - age : 0)
-                (tab.who, tab.message, tab.folder, tab.branch) = (terminal.who, terminal.message, terminal.folder, terminal.branch)
-                tab.source = terminal.source == .agent ? .agent : .plain
-                if let facts = core[terminal.session] { tab.take(facts) }
-                let holder = session(holding: Int(terminal.session))
-                tab.selected = holder?.hub.state.selected.map(Int64.init) == terminal.session
-                tab.key = holder?.window?.isKeyWindow ?? false
-                return tab
+            // Walk each window once. Reading state also observes noticeSerial changes. The facts above
+            // already carry program names, so this path needs no second call across the bridge.
+            return sessions.flatMap { session in
+                let state = session.hub.state
+                let key = session.window?.isKeyWindow ?? false
+                return state.all.map { row in
+                    let terminal = ambient(row, running: row.runningCommand)
+                    let age = UInt64(max(0, now.timeIntervalSince(terminal.since)) * 1000)
+                    var tab = NoticeTab(
+                        session: terminal.session, tab: terminal.session, name: terminal.name, state: terminal.state.notice,
+                        sinceMs: monotonic > age ? monotonic - age : 0)
+                    (tab.who, tab.message, tab.folder, tab.branch) = (terminal.who, terminal.message, terminal.folder, terminal.branch)
+                    tab.source = terminal.source == .agent ? .agent : .plain
+                    if let facts = core[terminal.session] { tab.take(facts) }
+                    tab.selected = state.selected == row.id
+                    tab.key = key
+                    return tab
+                }
             }
         }
 

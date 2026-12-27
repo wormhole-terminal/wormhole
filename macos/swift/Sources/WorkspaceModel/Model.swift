@@ -53,6 +53,15 @@ public struct WorkspaceState: Sendable, Equatable {
 
     /// The terminals the list shows, in list order. Those folded away with their group are not here.
     public var terminals: [TerminalSummary] { sections.flatMap(\.rows).map(\.terminal) }
+
+    /// A listed terminal, stopping at its row instead of copying every summary for one lookup.
+    public func listedTerminal(_ id: TerminalID) -> TerminalSummary? {
+        for section in sections {
+            if let row = section.rows.first(where: { $0.id == id }) { return row.terminal }
+        }
+        return nil
+    }
+
     public var groups: [GroupHead] { sections.compactMap(\.head) }
 
     public init(

@@ -80,6 +80,26 @@ extension EndToEnd {
         }
     }
 
+    @Test("type-ahead scrolls an offscreen group into view before opening its terminal")
+    @MainActor func sidebarFindsOffscreenGroup() async throws {
+        try await Instance.with { app in
+            await app.send(["size 980x520"] + Array(repeating: "new", count: 23))
+            guard let ids = await app.live(24) else { return }
+            await app.send([
+                "rename \(ids[23]) zephyr", "group \(ids[22]) \(ids[23])", "select \(ids[0])", "inspect on",
+            ])
+            await app.until("rows") { Listing($0).groups.first?.count == 2 }
+            await Self.stepKeys("f6", in: app, until: "sidebar")
+            await app.send(["text z"])
+            // Selection alone would also pass if the cursor were still outside the viewport.
+            await app.until("marked sidebar.band") { reply in
+                Self.frames(reply).contains { $0.rect.minY >= 0 && $0.rect.maxY < 520 }
+            }
+            await app.send(["key return"])
+            await app.until("rows") { Listing($0).selected == ids[23] }
+        }
+    }
+
     @Test("in the Changes list ↓ and ↩ open a file's diff, and with a diff open the arrows take it from file to file")
     @MainActor func changesListArrows() async throws {
         try await Instance.with { app in

@@ -7,7 +7,14 @@ import WorkspaceModel
 
 extension SidebarView {
     var statuses: [TerminalID: TileState] {
-        Dictionary(state.terminals.map { ($0.id, appearance.showsStatus ? TileState($0) : .shell) }, uniquingKeysWith: { first, _ in first })
+        var result: [TerminalID: TileState] = [:]
+        result.reserveCapacity(state.live.count)
+        for section in state.sections {
+            for row in section.rows {
+                result[row.id] = appearance.showsStatus ? TileState(row.terminal) : .shell
+            }
+        }
+        return result
     }
 
     func noteStatusChanges(from old: [TerminalID: TileState], to new: [TerminalID: TileState]) {

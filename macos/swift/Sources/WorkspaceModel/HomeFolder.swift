@@ -6,11 +6,12 @@
 import Foundation
 
 public enum HomeFolder {
-    /// The home folder's path.
-    public static var path: String {
+    /// The launch environment is fixed for this process. Expanding each terminal's folder on a
+    /// workspace change must not copy the whole environment for every row.
+    public static let path: String = {
         if let home = ProcessInfo.processInfo.environment["HOME"], !home.isEmpty { return home }  // text: an environment variable name
         return NSHomeDirectory()
-    }
+    }()
 
     /// `path` with a leading `~` written out; any other path as it is.
     public static func expanding(_ path: String) -> String {

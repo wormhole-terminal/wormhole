@@ -28,7 +28,7 @@ struct TerminalPanes: View {
     }
 
     private func info(_ id: TerminalID, in state: WorkspaceState) -> PaneInfo {
-        let terminal = state.terminals.first { $0.id == id }
+        let terminal = state.listedTerminal(id)
         return PaneInfo(title: terminal?.title ?? "", folder: terminal?.folder, activity: terminal?.activity ?? .idle, agent: terminal?.agent)
     }
 }

@@ -15,6 +15,18 @@ final class SidebarTests: XCTestCase {
         XCTAssertEqual(SidebarWalk(SidebarFixture.folded.sections).items.map(\.stop), [.row(1), .row(2), .group(1), .row(6)])
     }
 
+    func testKeyboardTargetsFindTheirCardBeforeItIsOnScreen() {
+        let open = SidebarFixture.state
+        let cards = SidebarSectionView.cards(in: open.sections)
+        XCTAssertEqual(SidebarStop.row(1).card(in: cards)?.rows.map(\.id), [1])
+        XCTAssertEqual(SidebarStop.row(4).card(in: cards)?.head?.id, 1)
+        XCTAssertEqual(SidebarStop.group(1).card(in: cards)?.head?.id, 1)
+        let folded = SidebarSectionView.cards(in: SidebarFixture.folded.sections)
+        XCTAssertNil(SidebarStop.row(4).card(in: folded))
+        XCTAssertEqual(open.listedTerminal(4), open.terminals.first { $0.id == 4 })
+        XCTAssertNil(SidebarFixture.folded.listedTerminal(4))
+    }
+
     func testHintsShowOnlyAfterTheHoldAndNeverForAShortcut() {
         let t0 = Date(timeIntervalSinceReferenceDate: 0)
         var hold = CommandHold()

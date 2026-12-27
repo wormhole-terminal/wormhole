@@ -19,10 +19,10 @@ struct SidebarSectionView: View {
         if let head = section.head {
             groupCard(head)
         } else {
-            ForEach(Self.cards(of: section.rows), id: \.first?.id) { rows in
-                card(rows).padding(.leading, metrics.marginLeading).padding(.trailing, metrics.marginTrailing).padding(.bottom, metrics.cardGap)
-                    .id(SidebarStop.row(rows[0].id)).transition(.listRow(look.insertMotion, reduceMotion: reduceMotion))
-            }
+            // The outer list already split a headless section into cards, one per lazy stack item.
+            card(section.rows)
+                .padding(.leading, metrics.marginLeading).padding(.trailing, metrics.marginTrailing).padding(.bottom, metrics.cardGap)
+                .transition(.listRow(look.insertMotion, reduceMotion: reduceMotion))
         }
     }
 
@@ -76,9 +76,9 @@ struct SidebarSectionView: View {
 
     @ViewBuilder private func card(_ rows: [SidebarRow]) -> some View {
         if rows.count == 1 {
-            rowView(rows[0], solo: metrics.cards)
+            rowView(rows[0], solo: metrics.cards).id(SidebarStop.row(rows[0].id))
         } else {
-            CardSurface { VStack(spacing: 0) { ForEach(rows) { rowView($0, solo: false) } } }
+            CardSurface { VStack(spacing: 0) { ForEach(rows) { rowView($0, solo: false).id(SidebarStop.row($0.id)) } } }
         }
     }
 

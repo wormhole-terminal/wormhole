@@ -13,6 +13,7 @@ import WindowUI
 final class MenuController {
     private let builder: AppMenuBuilder
     private let provider: any MenuProviding
+    private let observation = MenuObservation()
     private unowned let app: AppController
     private var standard: [MenuCommand: Selector]
     private var shown = MenuState()
@@ -36,13 +37,13 @@ final class MenuController {
     func windowsChanged() { refresh() }
 
     private func refresh() {
-        let state = withObservationTracking {
+        let state = observation.track {
             var state = app.menuState(for: app.hub)
             // A window with a history of its own (the Theme Studio) names what Undo and Redo would do in it.
             if let titles = app.studio.editTitles { (state.undo, state.redo) = titles }
             return state
         } onChange: { [weak self] in
-            Task { @MainActor in self?.refresh() }
+            self?.refresh()
         }
         shown = state
         if app.policy.touchesSystem { builder.update(state) }
@@ -65,5 +66,27 @@ final class MenuController {
         }
         for menu in provider.menus(for: shown) { if let found = search(menu.items) { return found } }
         return nil
+    }
+}
+
+/// A front-window change refreshes the menu immediately. Retire the previous observation even if
+/// the old window is still open, or each switch adds another refresh to every future state change.
+@MainActor @Observable
+final class MenuObservation {
+    private var revision = 0
+
+    func track<Value>(_ read: () -> Value, onChange: @escaping @MainActor () -> Void) -> Value {
+        revision &+= 1
+        let current = revision
+        return withObservationTracking {
+            _ = revision
+            return read()
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                // An immediate refresh may have overtaken the queued change.
+                guard self?.revision == current else { return }
+                onChange()
+            }
+        }
     }
 }

@@ -23,6 +23,7 @@ public struct SidebarView: View {
     public let link: SidebarLink
     @State var hold = CommandHoldMonitor()
     @State var cursor: SidebarStop?
+    @State private var waitingForCard: SidebarStop?
     @Environment(\.windowFront) private var windowFront
     @Environment(\.columnMargins) private var margins
     @State var keysLead = false
@@ -93,10 +94,11 @@ public struct SidebarView: View {
 
     private func list(_ sections: [SidebarSection], _ walk: SidebarWalk, _ context: SidebarContext) -> some View {
         let metrics = SidebarMetrics(density: appearance.density, cards: appearance.cards, margins: margins)
+        let cards = SidebarSectionView.cards(in: sections)
         return ScrollViewReader { proxy in
             ScrollView {
-                VStack(spacing: 0) {
-                    ForEach(SidebarSectionView.cards(in: sections)) { section in
+                LazyVStack(spacing: 0) {
+                    ForEach(cards) { section in
                         SidebarSectionView(section: section, context: context)
                     }
                 }
@@ -114,7 +116,12 @@ public struct SidebarView: View {
             }
             .scrollIndicators(.automatic)
             .scrollEdge()
-            .onChange(of: cursor) { _, stop in if let stop { withAnimation(reduce ? nil : SidebarMotion.state) { proxy.scrollTo(stop) } } }
+            .onChange(of: cursor) { _, stop in reveal(stop, in: cards, using: proxy) }
+            .onChange(of: waitingForCard.flatMap { frames[$0.slot] }) { _, frame in
+                guard frame != nil, let stop = waitingForCard else { return }
+                waitingForCard = nil
+                proxy.scrollTo(stop)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .environment(\.sidebarMetrics, metrics)
@@ -135,6 +142,19 @@ public struct SidebarView: View {
         .onDisappear { hold.stop() }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Words.text("sidebar-list", fallback: "Terminals"))
+    }
+
+    /// A lazy stack knows its cards before it has laid out the rows inside them. Bring an offscreen
+    /// card in first. Its first frame then lets the list reveal the exact row even in a tall group.
+    private func reveal(_ stop: SidebarStop?, in cards: [SidebarSection], using proxy: ScrollViewProxy) {
+        waitingForCard = nil
+        guard let stop else { return }
+        if frames[stop.slot] == nil, let card = stop.card(in: cards) {
+            waitingForCard = stop
+            proxy.scrollTo(card.id)
+        } else {
+            withAnimation(reduce ? nil : SidebarMotion.state) { proxy.scrollTo(stop) }
+        }
     }
 
     /// Coming into the list (F6, ⇥): the keys go back where they were, or onto the selected terminal (its group's head while it is

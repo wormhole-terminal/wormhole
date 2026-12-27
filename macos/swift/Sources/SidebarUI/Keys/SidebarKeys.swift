@@ -8,6 +8,20 @@ import WorkspaceModel
 enum SidebarStop: Hashable, Sendable {
     case group(GroupID)
     case row(TerminalID)
+
+    var slot: DropSlot {
+        switch self {
+        case .group(let id): .head(id)
+        case .row(let id): .row(id)
+        }
+    }
+
+    func card(in cards: [SidebarSection]) -> SidebarSection? {
+        switch self {
+        case .group(let id): cards.first { $0.head?.id == id }
+        case .row(let id): cards.first { $0.rows.contains { $0.id == id } }
+        }
+    }
 }
 
 struct SidebarWalk: Equatable, Sendable {

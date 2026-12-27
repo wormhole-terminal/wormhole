@@ -15,7 +15,8 @@ enum RowChanges {
     static func counts(_ sections: [SidebarSection], scope: ChangesScope) -> [TerminalID: Int] {
         var counts: [TerminalID: Int] = [:]
         var seen = Set<String>()
-        for terminal in sections.flatMap(\.rows).map(\.terminal) {
+        for row in sections.lazy.flatMap(\.rows) {
+            let terminal = row.terminal
             switch scope {
             case .terminal:
                 if terminal.changeCount > 0 { counts[terminal.id] = terminal.changeCount }
