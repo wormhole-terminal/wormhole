@@ -52,7 +52,6 @@ studio-gallery-areas = Show the part of the app
 studio-gallery-uses-selected = uses the selected token
 studio-gallery-show-palette = Show the palette
 studio-gallery-show-sheet = Show the shortcut sheet
-studio-gallery-show-quick-panel = Show the quick panel
 studio-gallery-turn-count = Turn the counts over
 studio-gallery-play-status = Play a status change
 # Over the counts the gallery cannot hold part-way, shown as they are before and after.
@@ -181,7 +180,6 @@ keycap-return = Return
 keycap-escape = Escape
 keycap-tab = Tab
 studio-changed-dot = Changed
-
 
 # The faint word beside a function in the expression field's list of names (a colour says its group there).
 studio-completion-function = function

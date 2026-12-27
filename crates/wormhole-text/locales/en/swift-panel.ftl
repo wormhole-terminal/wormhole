@@ -192,124 +192,6 @@ history-loading-files = Loading files…
 history-unreadable = The log can't be read.
 history-details-unreadable = The details can't be read.
 
-## Notes and next steps
-
-notes-list-label = Notes
-notes-title = Notes
-notes-new = New note
-
-# The band's VoiceOver label (the core's `section_band`: a zero is said). { $count } is how many notes are written.
-notes-spoken = { $count ->
-    [0] Notes, no notes
-    [one] Notes, 1 note
-   *[other] Notes, { $count } notes
-}
-
-# The editor's hint while it is empty.
-notes-placeholder = Write a note or a prompt draft…  ⌘↩ sends the paragraph under the cursor (or the selection); ⌘⇧↩ also submits.
-
-# The button under a note that is cut. { $count } is a number of lines, already formatted.
-notes-show-all = Show all · { $count } lines
-
-notes-stash-prompt = Stash prompt into a new note
-notes-prompt-stashed = Prompt stashed in a new note
-notes-task-done = done
-notes-send = Send to terminal
-notes-delete = Delete
-steps-title = Next steps
-steps-add = Add next step
-steps-placeholder = Next step
-
-# The band's VoiceOver label. { $count } is how many steps are open.
-steps-spoken = { $count ->
-    [0] Next steps, none open
-    [one] Next steps, { $count } open
-   *[other] Next steps, { $count } open
-}
-
-# The fold of finished steps. { $count } is a number, already formatted.
-steps-done = { $count } done
-
-## Project
-
-project-folder = Project folder
-project-none = This terminal's folder has no .wormhole/ project folder.
-project-none-about = A committed .wormhole/ can hold project settings, a theme, actions, prompts, a terminal layout and shared notes. Every part is optional, and you choose which ones to use.
-project-create = Create project folder
-project-no-folder = This terminal's folder isn't known yet.
-
-# { $folder } is the folder the project folder would be made in.
-project-creates = Creates { $folder }/.wormhole/
-
-# The notice chip after a call the core refused. { $reason } is the core's own words.
-project-refused = Not allowed: { $reason }
-
-# { $what } is what was not found, in the core's own words.
-project-not-found = Not found: { $what }
-
-project-folder-color = Folder colour
-project-pick-colour = Pick a colour
-project-color-none = None
-
-# { $hex } is the colour, "#3366CC".
-project-color-custom = Custom colour { $hex }
-# The tooltip of the chosen custom colour. { $hex } is the colour, "#3366CC".
-project-color-custom-help = Custom colour { $hex }, set in config.json
-
-project-color-red = Red
-project-color-orange = Orange
-project-color-yellow = Yellow
-project-color-green = Green
-project-color-teal = Teal
-project-color-blue = Blue
-project-color-purple = Purple
-project-color-pink = Pink
-project-color-own = Marks this folder's band. Yours only: it isn't saved in the project.
-project-actions = Actions
-project-prompts = Prompts
-project-prompt-paste = Paste into the terminal
-project-prompt-note = Copy into a new note
-project-layout = Terminal layout
-project-open-layout = Open terminals
-
-project-badge-trusted = trusted
-project-badge-changed = changed
-project-badge-untrusted = not trusted
-
-# The button of the notice. { $count } is how many lines there are.
-project-view-all = View all { $count }…
-
-project-notice-changed-title = Files changed since you trusted this project
-project-notice-untrusted-title = Trust this project?
-project-notice-changed-commands = Review what it would run now and approve again.
-
-# { $applies } says what trust applies ("its settings in config.json"), in English for now.
-project-notice-changed-applies = Trusting it applies { $applies }. Review it and approve again.
-
-project-notice-untrusted-commands = It wants to run these commands. Nothing runs until you approve.
-# { $applies } says what trust applies, in English for now.
-project-notice-untrusted-applies = Trusting it applies { $applies }. Nothing applies until you approve.
-
-# The quiet line of a trusted project. { $applies } says what trust applies.
-project-trusted-applies = Applies { $applies }.
-
-project-trusted-commands = Actions, the terminal layout and project env may run.
-
-## What a project folder can offer, and the file behind each
-
-project-feature-settings = Settings
-project-feature-theme = Theme
-project-feature-actions = Actions
-project-feature-prompts = Prompts
-project-feature-layout = Terminal layout
-project-feature-notes = Shared notes
-project-feature-settings-detail = Setting overrides, environment variables and shell from config.json
-project-feature-theme-detail = The project's color theme from theme.json
-project-feature-actions-detail = Commands and key bindings from actions.json
-project-feature-prompts-detail = Reusable prompts from the prompts folder
-project-feature-layout-detail = Terminals opened (and commands started) with the project, from layout.json
-project-feature-notes-detail = Notes and next steps synced with notes.md
-
 ## Usage
 
 usage-plan-limits = Plan usage limits
@@ -391,55 +273,10 @@ pane-drop-place-below = Place below { $target }
 
 ## The tab bar, the group switcher and the profile chip
 
-tab-close = Close terminal
-tab-new = New terminal
-
-# A tab, read out by VoiceOver. { $name } is the terminal's name.
-tab-spoken = { $name }, tab
-# { $name } is the terminal's name.
-tab-spoken-selected = { $name }, tab, selected
-
-# A group's button. { $group } is its name.
-tab-switcher-spoken = Group { $group }, switch group
-# { $group } is the group's name.
-tab-switcher-spoken-alert = Group { $group }, another group needs you
-
-tab-switcher-search = Go to group or terminal…
-tab-switcher-no-matches = No matches
-tab-switcher-no-terminals = No terminals
-tab-switcher-new-group = New group
-# The + on a group's card. { $group } is its name.
-tab-switcher-new-in-group = New terminal in { $group }
-# The switcher's footer. { $previous } and { $next } are the two keys.
-tab-switcher-keys-hint = { $previous } / { $next } previous, next group
 # The head over the shells in the menu of the +.
 tab-new-with = New terminal with
-tab-switcher-show-in-sidebar = Show all groups in the sidebar
 tab-switcher-ungrouped = Ungrouped
 
-# Under a group's name. { $count } is how many terminals it holds.
-tab-switcher-group = { $count ->
-    [one] group · 1 terminal
-   *[other] group · { $count } terminals
-}
-
-# A group's card, read out by VoiceOver, between commas.
-tab-switcher-card-terminals = { $count ->
-    [one] 1 terminal
-   *[other] { $count } terminals
-}
-
-tab-switcher-card-current = current
-tab-switcher-card-alert = needs you
-
-# { $name } is the profile's name.
-profile-chip-spoken = Profile { $name }, switch profile
-
-profile-menu-switch-to = Switch { -brand } to
-profile-menu-open-in = Open a window in…
-profile-menu-move-to = Move this window to…
-profile-menu-new = New profile…
-profile-menu-manage = Manage profiles…
 profile-menu-settings = Settings…
 
 ## The title row
@@ -496,7 +333,6 @@ title-row-context-used = { $percent }% of the context window used
 
 diff-badge-out-of-date = Out of date
 diff-badge-gone = No longer changed
-project-trust-password = Trust (approve with password)
 
 # A submodule's diff card: the heading over the commits the pointer moved forward over.
 diff-submodule-new-commits = New commits

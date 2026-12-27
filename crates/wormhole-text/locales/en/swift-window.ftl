@@ -112,7 +112,6 @@ palette-placeholder-actions = Run an action…
 palette-section-terminal = Terminal
 palette-section-view = View
 palette-section-app = App
-palette-section-profiles = Profiles
 
 # A note in the list when there is nothing to show.
 palette-empty-nothing-yet = Nothing here yet
@@ -126,20 +125,8 @@ palette-state-finished = Finished
 palette-state-idle = Idle
 palette-state-failed = Failed
 
-# The heading over a trusted project's own actions. { $project } is the project's name.
-palette-project-named = Project · { $project }
-palette-project = Project
-
 # The row that opens a terminal with another shell. { $shell } is the shell's name.
 palette-new-terminal-with = New terminal: { $shell }
-
-# The rows for another profile. { $profile } is the profile's name.
-palette-profile-switch = Switch to { $profile }
-palette-profile-switch-detail = every window switches
-# { $profile } is the profile's name.
-palette-profile-open-window = Open window in { $profile }
-# { $profile } is the profile's name.
-palette-profile-move-window = Move this window to { $profile }
 
 # The line after an action's name.
 palette-detail-new-terminal-in = in { $folder }
@@ -197,17 +184,8 @@ palette-sheet-title = Keyboard Shortcuts
 palette-sheet-filter = Filter shortcuts
 palette-sheet-none = No shortcut matches
 
-# The line over a trusted project's own shortcuts. { $project } is its name.
-palette-sheet-project = This project · { $project }
-
-# The footer while filtering. { $shown } and { $total } are whole numbers, { $key } is a sample key.
-palette-sheet-filtering = { $shown } of { $total } · matches labels and keys (“{ $key }” finds Close terminal)
-
 # The footer: the global hotkey, with its key cap between the two parts.
 palette-sheet-hotkey = Show or hide { -brand } from any app
-palette-sheet-hotkey-where = set in Settings › Hotkey
-palette-sheet-hotkey-unset = A key that shows or hides { -brand } from any app is set in Settings › Hotkey
-palette-sheet-also = Also in Help › Keyboard Shortcuts and the palette
 
 # What VoiceOver says for a shortcut: its name, then its keys.
 palette-sheet-spoken = { $label }, { $keys }
@@ -288,11 +266,6 @@ window-status-failed = { $count } failed
 # What VoiceOver says for the selected terminal's size. { $size } is "80x24".
 window-status-size-spoken = { $title }, terminal size { $size }
 
-# The tooltip of the profile tag in a window that is not in the profile Wormhole is in. { $profile } is the profile's name.
-window-status-profile-edge = This window is in { $profile }, not the profile Wormhole is in
-# The profile tag's VoiceOver label. { $profile } is the profile's name.
-window-status-profile-spoken = Window in profile { $profile }
-
 # The tooltip of the button that goes to a terminal waiting for an answer. { $first } is a terminal's name, { $rest } one or two more.
 window-attention-then = { $first }, then { $rest }
 # { $names } is the names so far, { $count } a whole number of further terminals.
@@ -310,7 +283,6 @@ settings-row-changed = Changed
 settings-row-recorder-prompt = Press the shortcut…
 settings-row-recorder-none = Not set
 settings-panel-not-built = Not in this build yet
-settings-nav-profile-default = Default
 
 # VoiceOver's name for a preview. { $scene } is the page's title.
 settings-window-preview-label = Preview of { $scene } with your current settings
@@ -322,8 +294,6 @@ settings-menu-bar-off = The menu bar item is off
 title-row-move-up = Move up
 title-row-move-down = Move down
 
-# The profile pages are not available when there is no core behind the window.
-settings-profile-unavailable = Profiles are not available in this build.
 settings-import-theme-unavailable = Themes can't be imported in this build.
 
 # The names of the densities in the Terminals list's preview.

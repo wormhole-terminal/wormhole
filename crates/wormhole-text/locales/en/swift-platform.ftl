@@ -42,7 +42,6 @@ platform-status-other = Other Terminals
 platform-status-more = { $count } more…
 
 platform-status-none-open = No terminals open
-platform-status-projects = Projects
 platform-status-show = Show { -brand }
 platform-status-jump = Jump to Next Waiting
 platform-status-updates = Check for Updates…
@@ -50,42 +49,6 @@ platform-status-quit = Quit { -brand }
 
 # A terminal without a name.
 platform-status-untitled = Untitled
-
-# The header of a project's actions; { $name } is the project's folder name.
-platform-status-actions = Actions · { $name }
-
-# The same when two projects share a folder name; { $root } is the project's path.
-platform-status-actions-at = Actions · { $name } — { $root }
-
-## The hotkey quick panel
-
-# The rows with a new terminal or a project's action; { $title } is the action's name.
-platform-quick-run = Run { $title }
-
-# The second line of a project's action; { $project } is the project's name.
-platform-quick-action-detail = action · { $project }
-
-platform-quick-nothing-waiting = Nothing needs input
-
-# The section of terminals that finished lately.
-platform-quick-recent = Recent
-
-# The section of things to do: new terminal, open a folder, project actions.
-platform-quick-do = Do
-
-platform-quick-terminals = Terminals
-platform-quick-nothing-matches = Nothing matches
-
-# What a terminal that waits for an answer shows when it has no message of its own.
-platform-quick-waiting = Waiting for your answer
-
-# The hints under the list, each a key and what it does.
-platform-quick-hint-select = select
-platform-quick-hint-answer = answer here
-platform-quick-hint-close = close
-platform-quick-hint-send = send reply
-platform-quick-hint-open-terminal = open terminal
-platform-quick-hint-back = back
 
 ## Notifications
 
@@ -108,13 +71,9 @@ platform-picker-has-folders = has folders
 ## The menu bar's parts that follow the window
 
 platform-menu-open-recent = Open Recent
-platform-menu-no-recent = No Recent Folders
 platform-menu-project-actions = Project Actions
-platform-menu-no-project-actions = No Project Actions
 platform-menu-new-terminal-with = New Terminal With
 platform-menu-no-shells = No Shells
-platform-menu-open-window-in = Open Window in
-platform-menu-move-window-to = Move Window to
 platform-menu-profile = Profile
 
 # The close item while a split is shown: it closes the pane that has the focus.

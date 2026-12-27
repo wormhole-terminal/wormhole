@@ -37,215 +37,89 @@ pub const CLOSE_WINDOW_ONE: Key = Key::new(1524);
 /// "The terminal in this group will end."
 pub const CLOSE_GROUP_ONE: Key = Key::new(1526);
 /// "Restart to Update?"
-pub const UPDATE_RESTART_TITLE: Key = Key::new(1531);
+pub const UPDATE_RESTART_TITLE: Key = Key::new(1529);
 /// "Restart"
-pub const UPDATE_RESTART: Key = Key::new(1532);
+pub const UPDATE_RESTART: Key = Key::new(1530);
 /// "Restart When Idle"
-pub const UPDATE_RESTART_WHEN_IDLE: Key = Key::new(1533);
+pub const UPDATE_RESTART_WHEN_IDLE: Key = Key::new(1531);
 /// "Later"
-pub const UPDATE_LATER: Key = Key::new(1534);
+pub const UPDATE_LATER: Key = Key::new(1532);
 /// "Your terminals come back after the restart, but what runs in them ends."
-pub const UPDATE_RESTART_NOTE: Key = Key::new(1535);
+pub const UPDATE_RESTART_NOTE: Key = Key::new(1533);
 /// "still working"
-pub const RESTART_STILL_WORKING: Key = Key::new(1538);
+pub const RESTART_STILL_WORKING: Key = Key::new(1536);
 /// "waiting for you"
-pub const RESTART_WAITING_FOR_YOU: Key = Key::new(1539);
+pub const RESTART_WAITING_FOR_YOU: Key = Key::new(1537);
 /// "a command is running"
-pub const RESTART_COMMAND_RUNNING: Key = Key::new(1540);
+pub const RESTART_COMMAND_RUNNING: Key = Key::new(1538);
 /// "About Wormhole"
-pub const ABOUT_TITLE: Key = Key::new(1541);
+pub const ABOUT_TITLE: Key = Key::new(1539);
 /// "(debug build)"
-pub const ABOUT_DEBUG_BUILD: Key = Key::new(1543);
+pub const ABOUT_DEBUG_BUILD: Key = Key::new(1541);
 /// "Licenses"
-pub const LICENSES_TITLE: Key = Key::new(1544);
+pub const LICENSES_TITLE: Key = Key::new(1542);
 /// "Search packages or licenses"
-pub const LICENSES_SEARCH: Key = Key::new(1545);
+pub const LICENSES_SEARCH: Key = Key::new(1543);
 /// "No package matches."
-pub const LICENSES_NO_MATCH: Key = Key::new(1546);
+pub const LICENSES_NO_MATCH: Key = Key::new(1544);
 /// "no license declared"
-pub const LICENSES_NONE: Key = Key::new(1547);
+pub const LICENSES_NONE: Key = Key::new(1545);
 /// "No license declared"
-pub const LICENSES_NO_LICENSE: Key = Key::new(1551);
+pub const LICENSES_NO_LICENSE: Key = Key::new(1549);
 /// "This package doesn’t include a license file. The license above is what its Cargo.toml declares; see the repository for the full text."
-pub const LICENSES_NO_FILE: Key = Key::new(1552);
+pub const LICENSES_NO_FILE: Key = Key::new(1550);
 /// "The list of licenses could not be read."
-pub const LICENSES_UNREADABLE: Key = Key::new(1553);
+pub const LICENSES_UNREADABLE: Key = Key::new(1551);
 /// "Preview"
-pub const AUX_UPDATES_PREVIEW: Key = Key::new(1554);
+pub const AUX_UPDATES_PREVIEW: Key = Key::new(1552);
 /// "Preview also gets a build of every change once it passes the tests, and shows the feature flags"
-pub const AUX_UPDATES_CHANNEL_DESCRIPTION: Key = Key::new(1555);
+pub const AUX_UPDATES_CHANNEL_DESCRIPTION: Key = Key::new(1553);
 /// "Restart when idle"
-pub const AUX_UPDATES_RESTART_WHEN_IDLE: Key = Key::new(1557);
+pub const AUX_UPDATES_RESTART_WHEN_IDLE: Key = Key::new(1555);
 /// "Security update"
-pub const UPDATE_SECURITY: Key = Key::new(1561);
+pub const UPDATE_SECURITY: Key = Key::new(1559);
 /// "What’s new"
-pub const UPDATE_RELEASE_NOTES: Key = Key::new(1562);
+pub const UPDATE_RELEASE_NOTES: Key = Key::new(1560);
 /// "This release has no notes."
-pub const UPDATE_NO_NOTES: Key = Key::new(1563);
+pub const UPDATE_NO_NOTES: Key = Key::new(1561);
 /// "This is a development build; it doesn't update itself."
-pub const UPDATE_NO_FEED: Key = Key::new(1565);
-/// "Project commands"
-pub const TRUST_WINDOW_TITLE: Key = Key::new(1566);
-/// "This project is no longer open in a terminal."
-pub const TRUST_WINDOW_CLOSED: Key = Key::new(1567);
-/// "trusted"
-pub const TRUST_BADGE_TRUSTED: Key = Key::new(1568);
-/// "changed"
-pub const TRUST_BADGE_CHANGED: Key = Key::new(1569);
-/// "not trusted"
-pub const TRUST_BADGE_NOT: Key = Key::new(1570);
-/// "Trusted: actions, the terminal layout and project env may run."
-pub const TRUST_SUMMARY_TRUSTED: Key = Key::new(1571);
-/// "Files changed since you trusted this project. Review what it would run now and approve again."
-pub const TRUST_SUMMARY_CHANGED: Key = Key::new(1572);
-/// "It wants to run these commands. Nothing runs until you approve."
-pub const TRUST_SUMMARY_UNTRUSTED: Key = Key::new(1573);
-/// "Nothing here would run."
-pub const TRUST_NOTHING: Key = Key::new(1574);
-/// "Trust with Touch ID"
-pub const TRUST_WITH_TOUCH_ID: Key = Key::new(1575);
-/// "Trust (approve with password)"
-pub const TRUST_WITH_PASSWORD: Key = Key::new(1576);
-/// "Worktrees are made only in a trusted project: approve this folder's project in the Project tab first."
-pub const TRUST_WORKTREE_REFUSED: Key = Key::new(1579);
-/// "Welcome to Wormhole"
-pub const ONBOARDING_DIALOG_LABEL: Key = Key::new(1580);
-/// "A terminal for working with AI coding agents."
-pub const ONBOARDING_TAGLINE: Key = Key::new(1581);
-/// "Which agent is working, which needs input, which is done."
-pub const ONBOARDING_SPECIMEN: Key = Key::new(1582);
-/// "Get started"
-pub const ONBOARDING_GET_STARTED: Key = Key::new(1583);
-/// "Back to Wormhole"
-pub const ONBOARDING_BACK_TO_WORMHOLE: Key = Key::new(1584);
-/// "Skip intro"
-pub const ONBOARDING_SKIP_INTRO: Key = Key::new(1585);
-/// "Skip setup"
-pub const ONBOARDING_SKIP_SETUP: Key = Key::new(1586);
-/// "Replay intro"
-pub const ONBOARDING_REPLAY: Key = Key::new(1587);
-/// "continue"
-pub const ONBOARDING_HINT_CONTINUE: Key = Key::new(1588);
-/// "skip"
-pub const ONBOARDING_HINT_SKIP: Key = Key::new(1589);
-/// "Continue"
-pub const ONBOARDING_CONTINUE: Key = Key::new(1590);
-/// "Start"
-pub const ONBOARDING_START: Key = Key::new(1591);
-/// "Where do you work?"
-pub const ONBOARDING_FOLDER_TITLE: Key = Key::new(1594);
-/// "Wormhole is a terminal first. Pick a folder to start in; every terminal remembers its own."
-pub const ONBOARDING_FOLDER_INTRO: Key = Key::new(1595);
-/// "Open folder…"
-pub const ONBOARDING_OPEN_FOLDER: Key = Key::new(1596);
-/// "A terminal starts there; git changes, history and branch follow it."
-pub const ONBOARDING_OPEN_FOLDER_DETAIL: Key = Key::new(1597);
-/// "Recents"
-pub const ONBOARDING_RECENTS: Key = Key::new(1599);
-/// "Places"
-pub const ONBOARDING_PLACES: Key = Key::new(1600);
-/// "Or drop a folder here"
-pub const ONBOARDING_DROP_FOLDER: Key = Key::new(1601);
-/// "Home"
-pub const ONBOARDING_PLACE_HOME: Key = Key::new(1602);
-/// "Desktop"
-pub const ONBOARDING_PLACE_DESKTOP: Key = Key::new(1603);
-/// "Documents"
-pub const ONBOARDING_PLACE_DOCUMENTS: Key = Key::new(1604);
-/// "Developer"
-pub const ONBOARDING_PLACE_DEVELOPER: Key = Key::new(1605);
-/// "Start here"
-pub const ONBOARDING_PANEL_START_HERE: Key = Key::new(1606);
-/// "Make it yours"
-pub const ONBOARDING_LOOK_TITLE: Key = Key::new(1607);
-/// "Primary colour"
-pub const ONBOARDING_PRIMARY: Key = Key::new(1609);
-/// "Terminal font"
-pub const ONBOARDING_FONT: Key = Key::new(1610);
-/// "Import from Ghostty, iTerm2 or Alacritty…"
-pub const ONBOARDING_IMPORT_FROM: Key = Key::new(1611);
-/// "Import theme"
-pub const ONBOARDING_PANEL_IMPORT_THEME: Key = Key::new(1612);
-/// "Hooks in"
-pub const ONBOARDING_HOOKS_IN: Key = Key::new(1614);
-/// "Repair"
-pub const ONBOARDING_REPAIR: Key = Key::new(1615);
-/// "On PATH"
-pub const ONBOARDING_ON_PATH: Key = Key::new(1616);
-/// "On PATH · status from its output"
-pub const ONBOARDING_ON_PATH_OUTPUT: Key = Key::new(1617);
-/// "Start installs nothing; only Install does. Hooks add entries of their own and back up what they change. Skip any agent: Settings › Coding agents adds or removes hooks later."
-pub const ONBOARDING_INSTALLS_NOTHING: Key = Key::new(1619);
-/// "Notify me when a background terminal needs me or finishes"
-pub const ONBOARDING_NOTIFY: Key = Key::new(1620);
-/// "Notify me when a long command in a background terminal finishes"
-pub const ONBOARDING_NOTIFY_COMMAND: Key = Key::new(1621);
-/// "Nothing in it runs commands yet."
-pub const ONBOARDING_TRUST_WAITS_0: Key = Key::new(1623);
-/// "Its action runs a command, so it waits until you trust the folder."
-pub const ONBOARDING_TRUST_WAITS_1: Key = Key::new(1624);
-/// "Its theme and notes work now."
-pub const ONBOARDING_TRUST_WORKS_NOW: Key = Key::new(1626);
-/// "Later"
-pub const ONBOARDING_TRUST_LATER: Key = Key::new(1627);
-/// "Ready when you are"
-pub const ONBOARDING_PRIMER_TITLE: Key = Key::new(1628);
-/// "Wormhole didn’t find a coding agent on this Mac. Nothing here depends on one."
-pub const ONBOARDING_PRIMER_INTRO: Key = Key::new(1629);
-/// "Use Wormhole as a terminal"
-pub const ONBOARDING_USE_AS_TERMINAL: Key = Key::new(1630);
-/// "The git panel works in any shell."
-pub const ONBOARDING_USE_AS_TERMINAL_DETAIL: Key = Key::new(1631);
-/// "Notes, next steps and the git panel work in any shell."
-pub const ONBOARDING_USE_AS_TERMINAL_DETAIL_NOTES: Key = Key::new(1632);
-/// "Things to try first"
-pub const ONBOARDING_THINGS_TO_TRY: Key = Key::new(1633);
-/// "Jump to anything"
-pub const ONBOARDING_TRY_JUMP: Key = Key::new(1634);
-/// "See every shortcut"
-pub const ONBOARDING_TRY_SHORTCUTS: Key = Key::new(1635);
-/// "Show what changed in git"
-pub const ONBOARDING_TRY_CHANGES: Key = Key::new(1636);
-/// "Jot a note for this folder"
-pub const ONBOARDING_TRY_NOTE: Key = Key::new(1637);
-/// "Hide the side panels"
-pub const ONBOARDING_TRY_PANELS: Key = Key::new(1638);
+pub const UPDATE_NO_FEED: Key = Key::new(1563);
 /// "Emerge"
-pub const INTRO_STYLE_EMERGE: Key = Key::new(1640);
+pub const INTRO_STYLE_EMERGE: Key = Key::new(1564);
 /// "Edge Vortex"
-pub const INTRO_STYLE_VORTEX: Key = Key::new(1641);
+pub const INTRO_STYLE_VORTEX: Key = Key::new(1565);
 /// "Collapse"
-pub const INTRO_STYLE_COLLAPSE: Key = Key::new(1642);
+pub const INTRO_STYLE_COLLAPSE: Key = Key::new(1566);
 /// "FTL Jump"
-pub const INTRO_STYLE_FTL: Key = Key::new(1643);
+pub const INTRO_STYLE_FTL: Key = Key::new(1567);
 /// "Aurora"
-pub const INTRO_STYLE_AURORA: Key = Key::new(1644);
+pub const INTRO_STYLE_AURORA: Key = Key::new(1568);
 /// "Tentacles"
-pub const INTRO_STYLE_TENTACLES: Key = Key::new(1645);
+pub const INTRO_STYLE_TENTACLES: Key = Key::new(1569);
 /// "Voyage"
-pub const INTRO_STYLE_VOYAGE: Key = Key::new(1646);
+pub const INTRO_STYLE_VOYAGE: Key = Key::new(1570);
 /// "Glow"
-pub const INTRO_STYLE_GLOW: Key = Key::new(1647);
+pub const INTRO_STYLE_GLOW: Key = Key::new(1571);
 /// "Close"
-pub const CLOSE_CONFIRM_SESSION: Key = Key::new(1648);
+pub const CLOSE_CONFIRM_SESSION: Key = Key::new(1572);
 /// "Close Group"
-pub const CLOSE_CONFIRM_GROUP: Key = Key::new(1649);
+pub const CLOSE_CONFIRM_GROUP: Key = Key::new(1573);
 /// "Close this window?"
-pub const CLOSE_WINDOW_TITLE: Key = Key::new(1650);
+pub const CLOSE_WINDOW_TITLE: Key = Key::new(1574);
 /// "Close Window"
-pub const CLOSE_CONFIRM_WINDOW: Key = Key::new(1651);
+pub const CLOSE_CONFIRM_WINDOW: Key = Key::new(1575);
 /// "Open"
-pub const OPEN_FOLDER_PROMPT: Key = Key::new(1652);
+pub const OPEN_FOLDER_PROMPT: Key = Key::new(1576);
 /// "Close and Remove Worktree"
-pub const WORKTREE_CLOSE_REMOVE_ONE: Key = Key::new(1655);
+pub const WORKTREE_CLOSE_REMOVE_ONE: Key = Key::new(1579);
 /// "Close and Remove Worktrees"
-pub const WORKTREE_CLOSE_REMOVE_MANY: Key = Key::new(1656);
+pub const WORKTREE_CLOSE_REMOVE_MANY: Key = Key::new(1580);
 /// "They have changes or other terminals in them, so they stay."
-pub const WORKTREE_CLOSE_GROUP_NONE: Key = Key::new(1659);
+pub const WORKTREE_CLOSE_GROUP_NONE: Key = Key::new(1583);
 /// "Close keeps them; Close and Remove Worktrees deletes their folders (the branches stay)."
-pub const WORKTREE_CLOSE_GROUP_ALL: Key = Key::new(1660);
+pub const WORKTREE_CLOSE_GROUP_ALL: Key = Key::new(1584);
 /// "Close keeps them; Close and Remove Worktrees deletes the folders without changes or other terminals (the branches stay)."
-pub const WORKTREE_CLOSE_GROUP_SOME: Key = Key::new(1661);
+pub const WORKTREE_CLOSE_GROUP_SOME: Key = Key::new(1585);
 
 /// ```text
 /// { $name } can't start
@@ -311,45 +185,31 @@ pub fn close_group_many(count: &str) -> String {
 }
 
 /// ```text
-/// Its { $stake }
-/// ```
-pub fn close_its_stake(stake: &str) -> String {
-    crate::active::message(1528, &[("stake", Arg::Str(stake))])
-}
-
-/// ```text
-/// Their { $stake }
-/// ```
-pub fn close_their_stake(stake: &str) -> String {
-    crate::active::message(1529, &[("stake", Arg::Str(stake))])
-}
-
-/// ```text
 /// and { $count } more
 /// ```
 pub fn close_and_more(count: &str) -> String {
-    crate::active::message(1530, &[("count", Arg::Str(count))])
+    crate::active::message(1528, &[("count", Arg::Str(count))])
 }
 
 /// ```text
 /// { $agent } is working
 /// ```
 pub fn restart_agent_working(agent: &str) -> String {
-    crate::active::message(1536, &[("agent", Arg::Str(agent))])
+    crate::active::message(1534, &[("agent", Arg::Str(agent))])
 }
 
 /// ```text
 /// { $agent } is waiting for an answer
 /// ```
 pub fn restart_agent_waiting(agent: &str) -> String {
-    crate::active::message(1537, &[("agent", Arg::Str(agent))])
+    crate::active::message(1535, &[("agent", Arg::Str(agent))])
 }
 
 /// ```text
 /// Version { $version }
 /// ```
 pub fn about_version(version: &str) -> String {
-    crate::active::message(1542, &[("version", Arg::Str(version))])
+    crate::active::message(1540, &[("version", Arg::Str(version))])
 }
 
 /// ```text
@@ -359,169 +219,89 @@ pub fn about_version(version: &str) -> String {
 /// }
 /// ```
 pub fn licenses_count(total: i64) -> String {
-    crate::active::message(1548, &[("total", Arg::Int(total))])
+    crate::active::message(1546, &[("total", Arg::Int(total))])
 }
 
 /// ```text
 /// { $shown } of { $total } packages
 /// ```
 pub fn licenses_count_of(shown: &str, total: &str) -> String {
-    crate::active::message(1549, &[("shown", Arg::Str(shown)), ("total", Arg::Str(total))])
+    crate::active::message(1547, &[("shown", Arg::Str(shown)), ("total", Arg::Str(total))])
 }
 
 /// ```text
 /// License: { $license }
 /// ```
 pub fn licenses_license(license: &str) -> String {
-    crate::active::message(1550, &[("license", Arg::Str(license))])
+    crate::active::message(1548, &[("license", Arg::Str(license))])
 }
 
 /// ```text
 /// Checked { $ago }.
 /// ```
 pub fn aux_updates_checked_ago(ago: &str) -> String {
-    crate::active::message(1556, &[("ago", Arg::Str(ago))])
+    crate::active::message(1554, &[("ago", Arg::Str(ago))])
 }
 
 /// ```text
 /// { $received } of { $expected }
 /// ```
 pub fn update_download_progress(received: &str, expected: &str) -> String {
-    crate::active::message(1558, &[("received", Arg::Str(received)), ("expected", Arg::Str(expected))])
+    crate::active::message(1556, &[("received", Arg::Str(received)), ("expected", Arg::Str(expected))])
 }
 
 /// ```text
 /// { -brand } { $version } is available.
 /// ```
 pub fn update_available(version: &str) -> String {
-    crate::active::message(1559, &[("version", Arg::Str(version))])
+    crate::active::message(1557, &[("version", Arg::Str(version))])
 }
 
 /// ```text
 /// { -brand } { $version } is ready. Restart to use it.
 /// ```
 pub fn update_ready(version: &str) -> String {
-    crate::active::message(1560, &[("version", Arg::Str(version))])
+    crate::active::message(1558, &[("version", Arg::Str(version))])
 }
 
 /// ```text
 /// The update failed: { $why }
 /// ```
 pub fn update_failed(why: &str) -> String {
-    crate::active::message(1564, &[("why", Arg::Str(why))])
-}
-
-/// ```text
-/// { $count ->
-///     [one] 1 line
-///    *[other] { $count } lines
-/// }
-/// ```
-pub fn trust_lines(count: i64) -> String {
-    crate::active::message(1577, &[("count", Arg::Int(count))])
-}
-
-/// ```text
-/// trust the project folder “{ $folder }” and let it run commands
-/// ```
-pub fn trust_touch_id_reason(folder: &str) -> String {
-    crate::active::message(1578, &[("folder", Arg::Str(folder))])
-}
-
-/// ```text
-/// Step { $step } of { $total }
-/// ```
-pub fn onboarding_step_counter(step: &str, total: &str) -> String {
-    crate::active::message(1592, &[("step", Arg::Str(step)), ("total", Arg::Str(total))])
-}
-
-/// ```text
-/// Step { $step } of { $total } · no agents found
-/// ```
-pub fn onboarding_step_counter_no_agents(step: &str, total: &str) -> String {
-    crate::active::message(1593, &[("step", Arg::Str(step)), ("total", Arg::Str(total))])
-}
-
-/// ```text
-/// Starts in { $folder }
-/// ```
-pub fn onboarding_starts_in(folder: &str) -> String {
-    crate::active::message(1598, &[("folder", Arg::Str(folder))])
-}
-
-/// ```text
-/// Everything changes live, and all of it is in Settings ({ $keys }) later.
-/// ```
-pub fn onboarding_look_intro(keys: &str) -> String {
-    crate::active::message(1608, &[("keys", Arg::Str(keys))])
-}
-
-/// ```text
-/// Found { $count } on this Mac. Install status hooks for the ones you want; they report when an agent works, waits for you or is done.
-/// ```
-pub fn onboarding_agents_intro(count: &str) -> String {
-    crate::active::message(1613, &[("count", Arg::Str(count))])
-}
-
-/// ```text
-/// Not found on PATH · { $count } more recognised
-/// ```
-pub fn onboarding_not_found(count: &str) -> String {
-    crate::active::message(1618, &[("count", Arg::Str(count))])
-}
-
-/// ```text
-/// { $name }/ has a { $dir }/ folder
-/// ```
-pub fn onboarding_trust_has(name: &str, dir: &str) -> String {
-    crate::active::message(1622, &[("name", Arg::Str(name)), ("dir", Arg::Str(dir))])
-}
-
-/// ```text
-/// Its actions run { $count } commands, so they wait until you trust the folder.
-/// ```
-pub fn onboarding_trust_waits_n(count: &str) -> String {
-    crate::active::message(1625, &[("count", Arg::Str(count))])
-}
-
-/// ```text
-/// No coding agent found. Install Claude Code, Codex or one of { $count } others later and { -brand } recognises it in any terminal, then offers its hooks once.
-/// ```
-pub fn onboarding_no_agent(count: &str) -> String {
-    crate::active::message(1639, &[("count", Arg::Str(count))])
+    crate::active::message(1562, &[("why", Arg::Str(why))])
 }
 
 /// ```text
 /// Its worktree { $branch } at { $folder } was made by Wormhole. It has uncommitted changes, so it stays.
 /// ```
 pub fn worktree_close_one_dirty(branch: &str, folder: &str) -> String {
-    crate::active::message(1653, &[("branch", Arg::Str(branch)), ("folder", Arg::Str(folder))])
+    crate::active::message(1577, &[("branch", Arg::Str(branch)), ("folder", Arg::Str(folder))])
 }
 
 /// ```text
 /// Its worktree { $branch } at { $folder } was made by Wormhole. Close keeps it; Close and Remove Worktree deletes its folder (the branch stays).
 /// ```
 pub fn worktree_close_one_clean(branch: &str, folder: &str) -> String {
-    crate::active::message(1654, &[("branch", Arg::Str(branch)), ("folder", Arg::Str(folder))])
+    crate::active::message(1578, &[("branch", Arg::Str(branch)), ("folder", Arg::Str(folder))])
 }
 
 /// ```text
 /// Wormhole made the worktree { $names }.
 /// ```
 pub fn worktree_close_group_lead_one(names: &str) -> String {
-    crate::active::message(1657, &[("names", Arg::Str(names))])
+    crate::active::message(1581, &[("names", Arg::Str(names))])
 }
 
 /// ```text
 /// Wormhole made the worktrees { $names }.
 /// ```
 pub fn worktree_close_group_lead_many(names: &str) -> String {
-    crate::active::message(1658, &[("names", Arg::Str(names))])
+    crate::active::message(1582, &[("names", Arg::Str(names))])
 }
 
 /// ```text
 /// { $branch } at { $folder }
 /// ```
 pub fn worktree_close_entry(branch: &str, folder: &str) -> String {
-    crate::active::message(1662, &[("branch", Arg::Str(branch)), ("folder", Arg::Str(folder))])
+    crate::active::message(1586, &[("branch", Arg::Str(branch)), ("folder", Arg::Str(folder))])
 }
