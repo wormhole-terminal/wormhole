@@ -16,8 +16,12 @@
 //!   in a file beside what it protects (one per account, in a folder, when [`Purpose::dev_key_per_account`]),
 //!   which protects nothing and says so in its name, and never in the real data folder; a release
 //!   build deletes such a file it finds.
+//! - The Swift app's beta is an app of its own beside 1.x ([`Place`]): its items carry its own name, so it never
+//!   looks at one of 1.x's, and it never shows a Keychain dialog. What would have asked fails, and what the key
+//!   protects is not kept. A copy of it on a scratch data folder or a scratch home keeps its keys in a file, as a
+//!   development build does: a home without a Keychain is what the system asks about first.
 //!
-//! Reading a key may block, or show the system's prompt (a locked Keychain): call these off the main
+//! Reading a key may block, or in 1.x show the system's prompt (a locked Keychain): call these off the main
 //! thread.
 
 use std::path::{Path, PathBuf};
@@ -28,6 +32,8 @@ use zeroize::Zeroizing;
 
 use crate::platform::keychain;
 use crate::platform::paths;
+use crate::platform::user::UserId;
+use crate::storage::paths::{BETA_DIR_NAME, SWIFT_DEV_DIR_PREFIX, data_dir};
 
 /// The key's length: 256 bits.
 pub(crate) const KEY_LEN: usize = 32;
@@ -42,8 +48,8 @@ pub(crate) struct Purpose {
     pub(crate) what: &'static str,
     /// What a development build refuses to keep in the real data folder, for the same error.
     pub(crate) keeps: &'static str,
-    /// The Keychain item's service.
-    pub(crate) keychain_service: &'static str,
+    /// The Keychain item's service, after the name of the app it belongs to ([`Place::Keychain`]).
+    pub(crate) keychain_item: &'static str,
     /// The development build's key file, in the folder of what the key protects. For testing only.
     pub(crate) dev_key_file: &'static str,
     /// Whether each account has a key of its own in a development build too: then `dev_key_file` is a
@@ -97,42 +103,90 @@ pub(crate) fn uses_dev_key() -> bool {
     cfg!(debug_assertions) || cfg!(feature = "dev-key") || cfg!(test)
 }
 
+/// Where this process keeps its keys.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Place {
+    /// A file beside what the key protects.
+    File,
+    /// The login Keychain, in items named after `app`. `asks`: whether the system may show its dialogs.
+    Keychain { app: &'static str, asks: bool },
+}
+
+impl Place {
+    fn current() -> Self {
+        let own_home = paths::home().is_some_and(|home| UserId::current().listed_home() == Some(home));
+        Self::of(uses_dev_key(), &data_dir(), own_home)
+    }
+
+    /// The rule: `dev_key` is [`uses_dev_key`], `data_dir` the data folder, whose name says which app this is,
+    /// and `own_home` whether the home is the user's own and not a scratch one.
+    fn of(dev_key: bool, data_dir: &Path, own_home: bool) -> Self {
+        let name = data_dir.file_name().and_then(|name| name.to_str()).unwrap_or_default();
+        if dev_key || name.starts_with(SWIFT_DEV_DIR_PREFIX) {
+            return Self::File;
+        }
+        match name {
+            BETA_DIR_NAME if own_home => Self::Keychain { app: BETA_DIR_NAME, asks: false },
+            BETA_DIR_NAME => Self::File,
+            _ => Self::Keychain { app: "Wormhole", asks: true },
+        }
+    }
+}
+
+/// Whether this process keeps its keys in files: one left by another build is then in use, not a stray.
+pub(crate) fn keeps_files() -> bool {
+    Place::current() == Place::File
+}
+
+/// The Keychain items' service for `purpose`, with the system's dialogs off where this app shows none.
+fn service(purpose: &Purpose, app: &str, asks: bool) -> Result<String> {
+    if !asks {
+        keychain::never_ask().context("turning the Keychain's dialogs off")?;
+    }
+    Ok(format!("{app} {}", purpose.keychain_item))
+}
+
 /// The key of `purpose` kept under `account` (Keychain) or in `dir` (development build), made on
 /// first use.
 pub(crate) fn open(purpose: &Purpose, dir: &Path, account: &str) -> Result<Key> {
-    if uses_dev_key() { dev_key_file(purpose, dir, account) } else { keychain_key(purpose, account) }
+    match Place::current() {
+        Place::File => dev_key_file(purpose, dir, account),
+        Place::Keychain { app, asks } => keychain_key(purpose, &service(purpose, app, asks)?, account),
+    }
 }
 
 /// The same key, but never made: `None` when there is none. For checking something against it,
 /// where a key that isn't there yet means there is nothing to check, and a read must not leave items
 /// behind in the user's Keychain for any account a file names.
 pub(crate) fn find(purpose: &Purpose, dir: &Path, account: &str) -> Result<Option<Key>> {
-    if uses_dev_key() { find_dev_key_file(purpose, dir, account) } else { find_keychain(purpose, account) }
+    match Place::current() {
+        Place::File => find_dev_key_file(purpose, dir, account),
+        Place::Keychain { app, asks } => find_keychain(purpose, &service(purpose, app, asks)?, account),
+    }
 }
 
 /// Throw the key away.
 pub(crate) fn forget(purpose: &Purpose, dir: &Path, account: &str) -> Result<()> {
-    if uses_dev_key() {
-        forget_dev_key_file(purpose, dir, account)
-    } else {
-        forget_keychain(purpose, account)
+    match Place::current() {
+        Place::File => forget_dev_key_file(purpose, dir, account),
+        Place::Keychain { app, asks } => forget_keychain(purpose, &service(purpose, app, asks)?, account),
     }
 }
 
 /// The key kept under `account` in the login Keychain, made there on first use.
-fn keychain_key(purpose: &Purpose, account: &str) -> Result<Key> {
-    match find_keychain(purpose, account) {
+fn keychain_key(purpose: &Purpose, service: &str, account: &str) -> Result<Key> {
+    match find_keychain(purpose, service, account) {
         Ok(Some(key)) => Ok(key),
         Ok(None) => {
             let key = new_key()?;
-            match keychain::add(purpose.keychain_service, account, key.as_ref()) {
+            match keychain::add(service, account, key.as_ref()) {
                 Ok(()) => {
                     tracing::info!("made a {} in the Keychain", purpose.what);
                     Ok(key)
                 }
                 // Made by someone else in between: theirs is the one, never overwritten.
                 Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {
-                    find_keychain(purpose, account)?
+                    find_keychain(purpose, service, account)?
                         .with_context(|| format!("the Keychain has a {} that can't be read", purpose.what))
                 }
                 Err(err) => bail!("keeping a new {} in the Keychain: {err}", purpose.what),
@@ -142,8 +196,8 @@ fn keychain_key(purpose: &Purpose, account: &str) -> Result<Key> {
     }
 }
 
-fn find_keychain(purpose: &Purpose, account: &str) -> Result<Option<Key>> {
-    match keychain::find(purpose.keychain_service, account) {
+fn find_keychain(purpose: &Purpose, service: &str, account: &str) -> Result<Option<Key>> {
+    match keychain::find(service, account) {
         Ok(Some(found)) => to_key(found.as_slice(), &format!("the Keychain's {}", purpose.what)).map(Some),
         Ok(None) => Ok(None),
         // Denied, cancelled, a locked Keychain.
@@ -151,9 +205,8 @@ fn find_keychain(purpose: &Purpose, account: &str) -> Result<Option<Key>> {
     }
 }
 
-fn forget_keychain(purpose: &Purpose, account: &str) -> Result<()> {
-    keychain::delete(purpose.keychain_service, account)
-        .map_err(|err| anyhow!("deleting the {}: {err}", purpose.what))
+fn forget_keychain(purpose: &Purpose, service: &str, account: &str) -> Result<()> {
+    keychain::delete(service, account).map_err(|err| anyhow!("deleting the {}: {err}", purpose.what))
 }
 
 fn to_key(bytes: &[u8], what: &str) -> Result<Key> {
@@ -260,15 +313,17 @@ fn remove_if_there(path: &Path) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    use std::path::Path;
+
     use super::{
-        InRealDataFolder, Purpose, dev_key_file, find, forget, is_random_id, random_id, real_data_dir,
-        remove_stray_dev_key, uses_dev_key,
+        InRealDataFolder, Place, Purpose, dev_key_file, find, forget, is_random_id, random_id, real_data_dir,
+        remove_stray_dev_key, service, uses_dev_key,
     };
 
     const PURPOSE: Purpose = Purpose {
         what: "test key",
         keeps: "test data",
-        keychain_service: "Wormhole test key (never made)",
+        keychain_item: "test key (never made)",
         dev_key_file: "test-key.dev-only",
         dev_key_per_account: false,
     };
@@ -279,6 +334,41 @@ mod tests {
     #[test]
     fn a_test_build_never_reaches_the_keychain() {
         assert!(uses_dev_key(), "not even one built with --release");
+    }
+
+    /// (development build, data folder's name, the user's own home) and where the keys are.
+    #[test]
+    fn each_app_has_a_place_of_its_own_and_a_test_copy_never_reaches_the_keychain() {
+        let release = Place::Keychain { app: "Wormhole", asks: true };
+        let beta = Place::Keychain { app: "Wormhole Beta", asks: false };
+        let rows = [
+            (false, "Wormhole", true, release),
+            // A 1.x run with a folder of its own (`WORMHOLE_DATA_DIR`) is 1.x, as it always was.
+            (false, "elsewhere", true, release),
+            (false, "Wormhole Beta", true, beta),
+            // The shipped beta driven by a test: on a scratch folder, or in a scratch home.
+            (false, "Wormhole-swift-check", true, Place::File),
+            (false, "Wormhole-swift-check", false, Place::File),
+            (false, "Wormhole Beta", false, Place::File),
+            (true, "Wormhole", true, Place::File),
+            (true, "Wormhole Beta", true, Place::File),
+        ];
+        for (dev_key, name, own_home, place) in rows {
+            let dir = Path::new("/Users/someone/Library/Application Support").join(name);
+            assert_eq!(Place::of(dev_key, &dir, own_home), place, "{dev_key} {name} {own_home}");
+        }
+    }
+
+    /// 1.x's names are in people's Keychains: another spelling would lose their saved text. The beta's are
+    /// never one of them.
+    #[test]
+    fn the_items_are_named_after_their_app() {
+        let text = Purpose { keychain_item: "saved terminal text", ..PURPOSE };
+        assert_eq!(service(&text, "Wormhole", true).expect("a name"), "Wormhole saved terminal text");
+        assert_eq!(
+            service(&text, "Wormhole Beta", true).expect("a name"),
+            "Wormhole Beta saved terminal text"
+        );
     }
 
     #[test]

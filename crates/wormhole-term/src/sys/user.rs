@@ -4,6 +4,7 @@
 
 use std::fmt;
 use std::fs::Metadata;
+use std::path::PathBuf;
 
 use super::unix::user as os;
 
@@ -21,6 +22,12 @@ impl UserId {
     /// The owner of a file or folder.
     pub fn owner_of(meta: &Metadata) -> Self {
         Self(os::owner(meta))
+    }
+
+    /// The home folder the system lists for this user, whatever `$HOME` says (`paths::home` follows `$HOME`):
+    /// the two differ in a test instance with a scratch home.
+    pub fn listed_home(self) -> Option<PathBuf> {
+        os::listed_home(self.0)
     }
 
     /// A user the system reported as its raw id (a socket's peer).
@@ -44,6 +51,13 @@ mod tests {
         let dir = tempfile::tempdir().expect("a temp dir");
         let meta = std::fs::metadata(dir.path()).expect("exists");
         assert_eq!(UserId::owner_of(&meta), UserId::current());
+    }
+
+    #[test]
+    fn the_listed_home_is_a_folder_and_an_unknown_user_has_none() {
+        let home = UserId::current().listed_home().expect("this user is listed");
+        assert!(home.is_absolute(), "{}", home.display());
+        assert_eq!(UserId::from_raw(u32::MAX - 7).listed_home(), None);
     }
 
     #[test]

@@ -31,7 +31,7 @@ use crate::storage::secret_key::{self, Key, Purpose};
 pub(super) const PURPOSE: Purpose = Purpose {
     what: "Probe approval key",
     keeps: "Probe approvals",
-    keychain_service: "Wormhole Probe approvals",
+    keychain_item: "Probe approvals",
     dev_key_file: "probe-approval-keys.dev-only",
     dev_key_per_account: true,
 };
@@ -85,7 +85,7 @@ const FORMAT_2_DEV_KEY: Purpose =
 /// A release build deletes the development build's key folder it finds beside the approvals: those keys
 /// protect nothing. Format 2's key file goes in any build.
 pub(super) fn remove_stray_dev_keys(dir: &Path) {
-    if !secret_key::uses_dev_key() {
+    if !secret_key::keeps_files() {
         secret_key::remove_stray_dev_key(&PURPOSE, dir);
     }
     secret_key::remove_stray_dev_key(&FORMAT_2_DEV_KEY, dir);

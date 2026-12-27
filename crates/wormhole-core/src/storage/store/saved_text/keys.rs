@@ -12,11 +12,11 @@ use crate::storage::secret_key::Purpose;
 /// text it seals keeps nothing from anyone who can read the folder.
 pub(crate) const DEV_KEY_FILE: &str = "scrollback-key.dev-only";
 
-/// The saved text's key: the Keychain item's service is this, its account the profile's random id.
+/// The saved text's key: the Keychain item's service is the app's name and this, its account the profile's random id.
 pub(super) const PURPOSE: Purpose = Purpose {
     what: "saved text key",
     keeps: "terminal text",
-    keychain_service: "Wormhole saved terminal text",
+    keychain_item: "saved terminal text",
     dev_key_file: DEV_KEY_FILE,
     dev_key_per_account: false,
 };

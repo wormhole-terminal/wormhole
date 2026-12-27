@@ -52,7 +52,8 @@ tree-sitter-yaml = "0.7"
 [features]
 # On by default, which is every dev and test build: Probe approvals, the saved text's key and the other sealed stores
 # keep their keys in files of the data folder, never in the login Keychain, so an experiment leaves nothing in anyone's
-# Keychain. The shipped build is made with `--no-default-features`: its keys are in the Keychain, as 1.x's are.
+# Keychain. The shipped build is made with `--no-default-features`: its keys are in the Keychain, in items of the
+# beta's own (never 1.x's), unless it runs on a `Wormhole-swift*` folder or in a scratch home, as a test does.
 # `isolation` ties the two together: a library that keeps keys in files only opens `Wormhole-swift*` folders.
 default = ["dev-key"]
 dev-key = ["wormhole-core/dev-key"]

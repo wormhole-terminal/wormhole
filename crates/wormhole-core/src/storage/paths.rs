@@ -95,6 +95,13 @@ pub(crate) fn data_dir_name() -> &'static str {
     "Wormhole"
 }
 
+/// The beta's data folder in Application Support (`DATA_DIR_NAME` in `packaging/beta.env`): the Swift app
+/// passes it as `WORMHOLE_DATA_DIR`.
+pub const BETA_DIR_NAME: &str = "Wormhole Beta";
+
+/// What the Swift app's development and test data folders are named, as a prefix.
+pub const SWIFT_DEV_DIR_PREFIX: &str = "Wormhole-swift";
+
 /// The single-instance lock's file at the top of a data folder: the running instance holds a lock
 /// on it (`ipc::instance`).
 pub(crate) const INSTANCE_LOCK_FILE: &str = "instance.lock";

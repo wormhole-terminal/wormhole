@@ -241,7 +241,7 @@ pub(super) fn fingerprint(text: &str) -> u64 {
 /// keeps no text and everything else works. Errors from here never carry SQLite's codes out, so
 /// they can't pass for the main database being damaged.
 pub(super) fn attach(conn: &Connection, dir: &Path, platform: &dyn Platform) -> Result<()> {
-    if !secret_key::uses_dev_key() {
+    if !secret_key::keeps_files() {
         secret_key::remove_stray_dev_key(&keys::PURPOSE, dir);
     }
     let path = dir.join(FILE);

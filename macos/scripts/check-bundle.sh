@@ -11,7 +11,7 @@
 # must have loaded the keymap, the themes, the icons and the intro's shaders (each comes from a resource bundle, and an
 # accessor that cannot find its bundle ends the app), found JetBrains Mono (not Menlo), started a session host from beside its
 # own executable (a shipped library ignores WORMHOLE_HOST_BIN) and quit cleanly, leaving no host. The saved terminal text, whose
-# key a shipped library keeps in the Keychain, is off in the scratch config.json, so no Keychain prompt can come of this.
+# key a shipped library keeps in a file on a folder such as this one, never in the Keychain, is off in the scratch config.json.
 # On the runner this is what proves the resource accessor: the build system's own cannot be tested here without it.
 # The shaders are three separate facts (`intro-support`, DRIVING.md), and the output says which were shown: the sources found in
 # the copy's own resources (always required), compiled (needs a Metal device) and the intro played (needs them compiled and a

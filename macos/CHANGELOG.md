@@ -22,5 +22,7 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html); 
 
 - Changing a setting, dragging a slider or picking a colour no longer freezes the windows while Settings or Theme Studio is
   open.
+- Wormhole Beta no longer asks for the Keychain: the key it keeps your terminals' text with is its own, apart from
+  Wormhole 1.x's, and a key it can't read means the text isn't kept instead of a dialog.
 
 [Unreleased]: https://github.com/wormhole-terminal/wormhole/commits/main

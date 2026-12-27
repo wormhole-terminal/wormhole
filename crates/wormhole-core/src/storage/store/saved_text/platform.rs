@@ -26,7 +26,7 @@ pub(crate) trait Platform: Send + Sync {
     fn exclude_from_backup(&self, path: &Path) -> Result<()>;
 }
 
-/// The real thing: the Keychain, or the development key file (see [`secret_key::uses_dev_key`]).
+/// The real thing: the Keychain, or the development key file (see [`secret_key::keeps_files`]).
 pub(crate) struct System;
 
 /// Each account's key, or why there is none, once per process: another store of the same profile,

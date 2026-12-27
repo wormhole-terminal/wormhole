@@ -5,7 +5,8 @@
 //! Two kinds of folder are accepted, one per identity of the app (`macos/swift/Sources/Wormhole/Isolation.swift` is
 //! the Swift half of the same rule):
 //!
-//! - a folder named `Wormhole-swift*`: dev builds and tests, whose keys are in files and whose homes are confined;
+//! - a folder named `Wormhole-swift*`: dev builds and tests, whose keys are in files (in a shipped library too:
+//!   core's `storage::secret_key` goes by the same folder names) and whose homes are confined;
 //! - the beta's own, [`BETA_FOLDER`], and only in a library that keeps no keys in files. A library that does (a dev
 //!   build) must never be given the folder of a person's real beta: its sealed stores would keep their keys beside
 //!   what they protect, and a shipped library that wrongly kept the `dev-key` feature fails at its first launch
@@ -16,11 +17,11 @@ use std::path::Path;
 use crate::error::FfiError;
 
 /// What a dev or test data folder is named, as a prefix (`Wormhole-swift`, `Wormhole-swift-test`).
-const FOLDER_PREFIX: &str = "Wormhole-swift";
+const FOLDER_PREFIX: &str = wormhole_core::storage::paths::SWIFT_DEV_DIR_PREFIX;
 
 /// The beta's data folder in Application Support, whole name (`DATA_DIR_NAME` in `packaging/beta.env`, which a test
 /// compares with it).
-pub(crate) const BETA_FOLDER: &str = "Wormhole Beta";
+pub(crate) const BETA_FOLDER: &str = wormhole_core::storage::paths::BETA_DIR_NAME;
 
 /// Whether this library keeps its keys in files instead of the Keychain: what core decides with the same two
 /// conditions (`storage::secret_key::uses_dev_key`: a debug build, or its `dev-key` feature, which this crate's own

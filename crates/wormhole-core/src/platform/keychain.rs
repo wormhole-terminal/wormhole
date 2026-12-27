@@ -15,6 +15,13 @@ use super::linux::keychain as os;
 #[cfg(target_os = "macos")]
 use super::macos::keychain as os;
 
+/// From now on, and for the rest of this process, the Keychain never shows a dialog: what would have asked
+/// (another app's item, a locked Keychain, none at all) fails instead. An error: the system refused, so a
+/// call could still ask.
+pub fn never_ask() -> io::Result<()> {
+    os::never_ask()
+}
+
 /// The secret under `service` and `account`; `None` when there is none.
 pub fn find(service: &str, account: &str) -> io::Result<Option<Zeroizing<Vec<u8>>>> {
     os::find(service, account)
