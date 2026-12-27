@@ -72,18 +72,16 @@ final class FileTests: XCTestCase {
         XCTAssertTrue(file.json().contains("\"bold\": true") && !file.json().contains("color"))
     }
 
-    func testAPairKeepsAppearanceValuesInTheirVersionAndSharedOnesAtTheTop() throws {
+    func testAValueSetInAPairIsItsVersionsAlone() throws {
         var file = try ThemeFile(
-            parsing: "{ \"name\": \"S\", \"extends\": \"Nord\", \"variants\": [{ \"name\": \"Light\" }, { \"name\": \"Dark\" }] }")
-        XCTAssertTrue(file.isPair)
+            parsing: "{ \"name\": \"S\", \"extends\": \"Nord\", \"ui\": { \"primary\": \"#111111\" }, \"variants\": [{ \"name\": \"Light\" }, { \"name\": \"Dark\" }] }")
         XCTAssertEqual(file.themeName(version: "Dark"), "S Dark")
-        file.set("surface.panel", "#222222", version: "Dark", group: "Surfaces")
-        file.set("primary", "#ff6600", version: "Dark", group: "Primary")
-        XCTAssertEqual(file.own("surface.panel", at: .version, version: "Dark"), "#222222")
-        XCTAssertNil(file.own("surface.panel", in: "Light"), "the other version does not see it")
-        XCTAssertEqual(file.own("primary", at: .top, version: "Dark"), "#ff6600", "the primary is shared")
-        file.move("surface.panel", to: .top, version: "Dark")
-        XCTAssertEqual(file.own("surface.panel", in: "Light"), "#222222")
+        file.set("primary", "#ff6600", version: "Dark")
+        XCTAssertEqual(file.own("primary", in: "Dark"), "#ff6600")
+        XCTAssertEqual(file.own("primary", in: "Light"), "#111111", "the other keeps what both had")
+        file.set("primary", nil, version: "Dark")
+        XCTAssertNil(file.own("primary", in: "Dark"), "taken out, not back to the shared one")
+        XCTAssertEqual(file.own("primary", in: "Light"), "#111111")
     }
 
     func testAFileThatIsNotAnObjectIsRefused() {

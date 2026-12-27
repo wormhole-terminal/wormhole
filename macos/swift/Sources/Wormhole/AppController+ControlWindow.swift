@@ -162,8 +162,9 @@ extension AppController {
     }
 
     /// A window as it is drawn (the workspace's, or the one with this title), for a person who cannot capture the screen: the content view cached into a PNG.
-    func windowShot(to path: String, titled title: String? = nil) -> String {
-        let shown = title.flatMap { wanted in NSApp.windows.first { $0.title == wanted } } ?? window
+    func windowShot(to path: String, titled title: String? = nil, sheet: Bool = false) -> String {
+        let named = title.flatMap { wanted in NSApp.windows.first { $0.title == wanted } } ?? window
+        let shown = sheet ? named?.attachedSheet ?? named : named
         guard let view = shown?.contentView, let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
             return "error: no window"
         }

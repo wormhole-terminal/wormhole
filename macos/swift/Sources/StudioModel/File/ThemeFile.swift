@@ -36,6 +36,9 @@ public struct ThemeFile: Sendable, Equatable {
         return stated.flatMap(ThemeAppearance.init(rawValue:))
     }
 
+    /// States the appearance of a theme of one version.
+    mutating func state(_ appearance: ThemeAppearance) { root["appearance"] = .string(appearance.rawValue) }
+
     /// The names of the versions of a theme that ships several ("Light", "Dark"); empty for one theme.
     public var versions: [String] { (root["variants"]?.array ?? []).compactMap { $0.object?["name"]?.string } }
     public var isPair: Bool { versions.count > 1 }

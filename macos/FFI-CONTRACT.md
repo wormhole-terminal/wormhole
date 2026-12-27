@@ -1595,21 +1595,19 @@ All additive; the core decides, Swift asks.
   caps (`FfiThemeFolder`).
 - `studio_completions(text, caret: u32, target) -> StudioCompletions?`: core's expression completions for a value typed for the token `target`.
   `caret` and the returned `start` / `end` are UTF-8 byte offsets; `items` are `{label, insert, function}` (best first, at most 8). None while the
-  caret is not after a name, for a `#` colour, a number, or a name that already exists (Return then applies it). Swift offers them under the field
-  with ↑ ↓, ⇥ and ↩ taking the row, Esc closing the list.
+  caret is not after a name, for a `#` colour, a number, or a name that already exists (Return then applies it). Swift does not call it since the
+  Studio has no expression field.
 - `studio_contrast(themes_dir, text, shown: String?, increase_contrast: bool) -> StudioContrast` (throws `FfiError::Theme`): the theme `text`
   (the shown appearance of a pair), as Increase Contrast shows it when asked, measured once: `checks` is every pair of core's `CONTRAST_PAIRS`
   (`contrast_checks`, `{fg, bg, underlay, ratio, min}`), `issues` the ones that fall short, each `{fg, bg, underlay, ratio, min, fix:
   {token, expression, label}?, follows: String?}` from core's `contrast_issues`: the fix wraps what the person typed (`readable(<it>,
   <backgrounds>, <min>)`), follows tokens that merely name a failing one (`follows`: that token's fix clears this pair too), spots cycles, and
-  has none for the terminal palette's own pair. The Studio asks once per change of the draft (`StudioDocument.contrast`) and the list's marks,
-  the Low filter, the editor's Contrast section and the card all read that one answer; Swift keeps no pair table or ratio maths. The Studio
+  has none for the terminal palette's own pair. The Studio asks once per change of the draft (`StudioDocument.contrast`) and marks the
+  texts that are hard to read in Fine-Tune from that one answer; Swift keeps no pair table of its own. The Studio
   applies a fix only when the person presses it.
 - `studio_token_uses() -> [StudioTokenUse]`: core's `TOKEN_USES` in its order, each `{id, label, area, tokens}` (`area` is `sidebar`, `panel`,
-  `chrome`, `settings`, `ambient`, or `all` for core's `Basics`; `terminal.*` / `syntax.*` stand for a family). What the Studio's "Used by", a
-  metric's "n uses", the gallery header's count and the token list's area filter tell, as in the GPUI Studio (`FfiTokenUses`,
-  `GalleryKnowledge(uses:)`). The gallery's outlines follow `GalleryUses.swift` instead, generated from what the Swift views really draw
-  (`macos/scripts/gen-gallery-uses.py`).
+  `chrome`, `settings`, `ambient`, or `all` for core's `Basics`; `terminal.*` / `syntax.*` stand for a family). Swift does not call it: the inspect mode's notes follow
+  `ComponentTokens.swift`, generated from what the Swift views really draw (`macos/scripts/gen-component-tokens.py`).
 - `cli_is_command(arguments) -> bool` (wave 13): whether the core answers the command line itself (`ipc::command`: `hook`, `statusline`,
   `welcome`, a control verb, a leading `--help` or `-h`). The Swift `main` asks it for a first word with a dash, so `wh --help` is the
   control line's usage and the app keeps no list of verbs; `cli_exit_code` then runs it.

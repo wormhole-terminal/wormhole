@@ -31,6 +31,13 @@ final class SchemaHidingTests: XCTestCase {
         XCTAssertFalse(hidden.groups.contains { $0.title == group.title })
     }
 
+    func testACheckboxGoesByItsKeyAndTheOthersOfItsRowStay() throws {
+        guard case .checkboxes(let boxes) = try XCTUnwrap(SettingsSchema.bundled.hiding(["studio_translucent"]).entry("translucent")).entry.control else {
+            return XCTFail("the row is checkboxes")
+        }
+        XCTAssertEqual(boxes.map(\.key), ["settings_translucent", "hosts_translucent"])
+    }
+
     func testHidingNothingIsTheSameSchema() {
         XCTAssertEqual(SettingsSchema.bundled.hiding([]).sections, SettingsSchema.bundled.sections)
     }

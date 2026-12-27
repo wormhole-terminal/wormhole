@@ -13,10 +13,10 @@ public enum StudioQuestions {
     public static var asker: (@MainActor (_ title: String, _ detail: String, _ buttons: [String]) async -> Int)?
 
     /// "Do you want to save the changes to “name”?": Save, Don't Save, Cancel.
-    static func unsaved(name: String, changes: Int, opening next: String? = nil, on window: NSWindow?) async -> Answer {
+    static func unsaved(name: String, opening next: String? = nil, on window: NSWindow?) async -> Answer {
         let alert = NSAlert()
         alert.messageText = next.map { StudioWords.switchMessage(name, $0) } ?? StudioWords.closeMessage(name)
-        alert.informativeText = StudioWords.closeDetail(changes)
+        alert.informativeText = StudioWords.closeDetail
         alert.addButton(withTitle: StudioWords.saveShort)
         alert.addButton(withTitle: StudioWords.dontSave)
         alert.addButton(withTitle: StudioWords.cancel)

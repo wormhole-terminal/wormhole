@@ -36,14 +36,6 @@ enum TokenPath: Equatable {
         case .metric(let key): ("metrics", v1 ? StudioKeys.new("metrics", key) : key)
         }
     }
-
-    /// Shape and syntax are shared by a theme's appearances; so is the primary colour (`token_scope`).
-    func isShared(group: String?) -> Bool {
-        switch self {
-        case .metric, .syntax: true
-        default: group == "Primary"  // text: a token group's name as core's catalog spells it, a key and not a label
-        }
-    }
 }
 
 extension String {

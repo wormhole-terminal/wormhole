@@ -5,9 +5,9 @@ import Testing
 /// itself set, so this reads the Studio window's attached sheet (`windows`: `sheet=true`) while Browse All Versions is up,
 /// and that Done takes it down.
 extension EndToEnd {
-    /// The Studio window's line of `windows` (`Theme Studio … visible=… sheet=… edited=…`).
+    /// The Studio window's line of `windows`, called what its theme is (`Mine … visible=… sheet=… edited=…`).
     private static func studioWindow(_ windows: String) -> String? {
-        windows.split(separator: "\n").map(String.init).first { $0.contains("Studio") }
+        windows.split(separator: "\n").map(String.init).first { $0.hasPrefix("Mine ") }
     }
 
     @Test("Browse All Versions puts a sheet on the Studio window, with the saves behind the file; Done takes the sheet down")

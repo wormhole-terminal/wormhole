@@ -76,9 +76,10 @@ extension AppController {
     private var pointerWindow: NSWindow? { drivenWindow ?? window }
 
     /// The window `pointer-window <title>` named: by its title, or `popover` for the one a popover (the font picker, a row's
-    /// description) shows its content in, which has no title.
+    /// description) shows its content in, which has no title, or `Theme Studio`, whose window is called what its theme is.
     var drivenWindow: NSWindow? {
         injector.target ?? injector.windowTitle.flatMap { title in
+            title == "Theme Studio" ? studio.session?.window :
             NSApp.windows.first { title == "popover" ? String(describing: type(of: $0)).contains("Popover") : $0.title == title }
         }
     }

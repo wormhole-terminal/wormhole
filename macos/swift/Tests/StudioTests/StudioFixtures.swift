@@ -18,9 +18,9 @@ struct StudioFixtures {
         store.systemAppearance = .dark
     }
 
-    var environment: StudioEnvironment { StudioEnvironment(resolver: MockResolver(), folder: folder, knowledge: GalleryKnowledge()) }
+    var environment: StudioEnvironment { StudioEnvironment(resolver: MockResolver(), folder: folder) }
 
-    func opening(_ name: String, from file: ThemeFile? = nil) throws -> StudioDocument {
+    func opening(_ name: String) throws -> StudioDocument {
         try StudioDocument.open(theme: name, environment: environment, store: store)
     }
 

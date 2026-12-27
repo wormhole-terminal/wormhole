@@ -16,7 +16,7 @@ enum LookSettings {
     /// The keys the theme store is made from (`ThemeSync.apply`).
     static let themeKeys = [
         "theme", "theme_light", "theme_mode", "theme_primary", "primary_color", "branch_color", "branch_color_custom", "borders",
-        "settings_text_size", "ui_font_family", "ui_font_size", "settings_translucent", "studio_translucent", "hosts_translucent",
+        "settings_text_size", "ui_font_family", "ui_font_size", "settings_translucent", "hosts_translucent",
         "opacity", "blur",
     ]
 

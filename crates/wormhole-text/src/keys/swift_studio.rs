@@ -6,260 +6,381 @@
 use crate::key::Key;
 use crate::args::Arg;
 
-/// "More ways to save"
-pub const STUDIO_SAVE_MORE: Key = Key::new(1793);
 /// "Theme name"
-pub const STUDIO_NAME_FIELD: Key = Key::new(1794);
-/// "Tokens"
-pub const STUDIO_LIST_LABEL: Key = Key::new(1795);
-/// "Clear the filter"
-pub const STUDIO_FILTER_CLEAR: Key = Key::new(1796);
-/// "Token editor"
-pub const STUDIO_EDITOR_LABEL: Key = Key::new(1797);
-/// "From the terminal's palette. Typing a value overrides it."
-pub const STUDIO_RULE_PALETTE_SHORT: Key = Key::new(1798);
+pub const STUDIO_NAME_FIELD: Key = Key::new(1793);
 /// "A theme in use falls back to the default theme, and unsaved edits are dropped."
-pub const STUDIO_TRASH_DETAIL: Key = Key::new(1799);
-/// "expanded"
-pub const STUDIO_BAND_EXPANDED: Key = Key::new(1800);
-/// "collapsed"
-pub const STUDIO_BAND_COLLAPSED: Key = Key::new(1801);
-/// "falls short of a contrast minimum"
-pub const STUDIO_ROW_LOW_HINT: Key = Key::new(1803);
-/// "passes"
-pub const STUDIO_CONTRAST_PASSES: Key = Key::new(1804);
-/// "falls short"
-pub const STUDIO_CONTRAST_FALLS_SHORT: Key = Key::new(1805);
+pub const STUDIO_TRASH_DETAIL: Key = Key::new(1794);
 /// "A theme file is at most 256 KiB."
-pub const STUDIO_FOLDER_TOO_LARGE: Key = Key::new(1807);
-/// "Gallery"
-pub const STUDIO_GALLERY_LABEL: Key = Key::new(1809);
-/// "Show the part of the app"
-pub const STUDIO_GALLERY_AREAS: Key = Key::new(1810);
-/// "uses the selected token"
-pub const STUDIO_GALLERY_USES_SELECTED: Key = Key::new(1811);
-/// "Show the palette"
-pub const STUDIO_GALLERY_SHOW_PALETTE: Key = Key::new(1812);
-/// "Show the shortcut sheet"
-pub const STUDIO_GALLERY_SHOW_SHEET: Key = Key::new(1813);
-/// "Turn the counts over"
-pub const STUDIO_GALLERY_TURN_COUNT: Key = Key::new(1814);
-/// "Play a status change"
-pub const STUDIO_GALLERY_PLAY_STATUS: Key = Key::new(1815);
-/// "A count turns over by the system’s own transition, which cannot be held half way: before and after."
-pub const STUDIO_GALLERY_COUNTS_BEFORE_AFTER: Key = Key::new(1816);
-/// "macOS draws tooltips; a theme does not change them."
-pub const STUDIO_GALLERY_SYSTEM_TOOLTIP: Key = Key::new(1817);
-/// "Rest the pointer here"
-pub const STUDIO_GALLERY_TOOLTIP_HERE: Key = Key::new(1818);
-/// "A tooltip explains a control"
-pub const STUDIO_GALLERY_TOOLTIP_SAMPLE: Key = Key::new(1819);
-/// "macOS draws menus; a theme does not change them."
-pub const STUDIO_GALLERY_SYSTEM_MENU: Key = Key::new(1820);
-/// "Open a menu"
-pub const STUDIO_GALLERY_SHOW_MENU: Key = Key::new(1821);
-/// "macOS draws questions as its own alerts; a theme does not change them."
-pub const STUDIO_GALLERY_SYSTEM_DIALOG: Key = Key::new(1822);
-/// "Show a question"
-pub const STUDIO_GALLERY_SHOW_DIALOG: Key = Key::new(1823);
-/// "macOS draws the scroll bars; a theme does not change them."
-pub const STUDIO_GALLERY_SYSTEM_SCROLLBAR: Key = Key::new(1824);
-/// "About Wormhole is the system’s own panel; a theme does not change it."
-pub const STUDIO_GALLERY_SYSTEM_ABOUT: Key = Key::new(1825);
-/// "Show About Wormhole"
-pub const STUDIO_GALLERY_SHOW_ABOUT: Key = Key::new(1826);
-/// "Custom"
-pub const SETTINGS_FONTS_SOURCE_CUSTOM: Key = Key::new(1827);
-/// "Installed"
-pub const SETTINGS_FONTS_SOURCE_INSTALLED: Key = Key::new(1828);
-/// "Recent"
-pub const SETTINGS_FONTS_RECENT: Key = Key::new(1829);
-/// "monospace"
-pub const SETTINGS_FONTS_MONOSPACE_TAG: Key = Key::new(1830);
-/// "Show all fonts to include proportional ones"
-pub const SETTINGS_FONTS_SHOW_ALL_HINT: Key = Key::new(1832);
-/// "Font list"
-pub const SETTINGS_FONTS_PICKER: Key = Key::new(1833);
+pub const STUDIO_FOLDER_TOO_LARGE: Key = Key::new(1795);
+/// "New Theme"
+pub const STUDIO_NEW_THEME: Key = Key::new(1797);
+/// "From Scratch…"
+pub const STUDIO_NEW_FROM_SCRATCH: Key = Key::new(1798);
+/// "From a Theme…"
+pub const STUDIO_NEW_FROM_THEME: Key = Key::new(1799);
 /// "Preview"
-pub const SETTINGS_FONTS_PREVIEW: Key = Key::new(1834);
-/// "Glyphs this font draws itself"
-pub const SETTINGS_FONTS_COVERAGE: Key = Key::new(1835);
-/// "falls back to another font"
-pub const SETTINGS_FONTS_FALLS_BACK: Key = Key::new(1836);
-/// "drawn by this font"
-pub const SETTINGS_FONTS_DRAWN: Key = Key::new(1837);
-/// "Box drawing"
-pub const SETTINGS_FONTS_BOX_DRAWING: Key = Key::new(1838);
-/// "Powerline"
-pub const SETTINGS_FONTS_POWERLINE: Key = Key::new(1839);
-/// "Nerd icons"
-pub const SETTINGS_FONTS_NERD_ICONS: Key = Key::new(1840);
-/// "Wide characters"
-pub const SETTINGS_FONTS_WIDE: Key = Key::new(1841);
-/// "Bold"
-pub const SETTINGS_FONTS_BOLD: Key = Key::new(1842);
-/// "Italic"
-pub const SETTINGS_FONTS_ITALIC: Key = Key::new(1843);
-/// "No bold face: bold text will be drawn heavier by the system"
-pub const SETTINGS_FONTS_NO_BOLD: Key = Key::new(1844);
-/// "No italic face: italic text will be slanted by the system"
-pub const SETTINGS_FONTS_NO_ITALIC: Key = Key::new(1845);
+pub const STUDIO_PREVIEW_MENU: Key = Key::new(1800);
+/// "Sidebar"
+pub const STUDIO_PREVIEW_SIDEBAR: Key = Key::new(1801);
+/// "Right Panel"
+pub const STUDIO_PREVIEW_PANEL: Key = Key::new(1802);
+/// "Right Panel Shows"
+pub const STUDIO_PREVIEW_PANEL_SHOWS: Key = Key::new(1803);
+/// "More"
+pub const STUDIO_MORE: Key = Key::new(1804);
+/// "Use This Theme"
+pub const STUDIO_USE_THEME: Key = Key::new(1805);
+/// "Based on"
+pub const STUDIO_BASED_ON: Key = Key::new(1806);
+/// "Nothing, made from scratch"
+pub const STUDIO_BASED_ON_NOTHING: Key = Key::new(1807);
+/// "Colours"
+pub const STUDIO_SECTION_COLORS: Key = Key::new(1808);
+/// "Terminal colours"
+pub const STUDIO_SECTION_TERMINAL: Key = Key::new(1809);
+/// "Soft"
+pub const STUDIO_CONTRAST_SOFT: Key = Key::new(1810);
+/// "Strong"
+pub const STUDIO_CONTRAST_STRONG: Key = Key::new(1811);
+/// "Muted"
+pub const STUDIO_STRENGTH_MUTED: Key = Key::new(1812);
+/// "Vivid"
+pub const STUDIO_STRENGTH_VIVID: Key = Key::new(1813);
+/// "Shape"
+pub const STUDIO_SECTION_SHAPE: Key = Key::new(1814);
+/// "Square"
+pub const STUDIO_CORNERS_SQUARE: Key = Key::new(1815);
+/// "Round"
+pub const STUDIO_CORNERS_ROUND: Key = Key::new(1816);
+/// "The terminal’s 16 colours"
+pub const STUDIO_SIXTEEN_COLORS: Key = Key::new(1817);
+/// "Every single colour"
+pub const STUDIO_EVERY_COLOR: Key = Key::new(1818);
+/// "Open Fine-Tune"
+pub const STUDIO_OPEN_FINE_TUNE: Key = Key::new(1819);
+/// "A theme that follows another version sets only what you change here."
+pub const STUDIO_FOLLOWS_NOTE: Key = Key::new(1820);
+/// "Everything else in the app follows these settings."
+pub const STUDIO_WORKED_OUT_NOTE: Key = Key::new(1821);
+/// "Back to the worked-out value"
+pub const STUDIO_RESET_HINT: Key = Key::new(1822);
+/// "Background"
+pub const STUDIO_WINDOW_BACKGROUND: Key = Key::new(1823);
+/// "Sidebar"
+pub const STUDIO_WINDOW_SIDEBAR: Key = Key::new(1824);
 /// "Terminal"
-pub const TERMINAL_ACCESSIBILITY_LABEL: Key = Key::new(1846);
-/// "Scrollback"
-pub const TERMINAL_ACCESSIBILITY_SCROLLBACK: Key = Key::new(1847);
-/// "Select Output"
-pub const TERMINAL_MENU_SELECT_OUTPUT: Key = Key::new(1848);
-/// "prompt"
-pub const SPOKEN_BLOCK_PROMPT: Key = Key::new(1850);
-/// "running"
-pub const SPOKEN_BLOCK_RUNNING: Key = Key::new(1851);
-/// "finished"
-pub const SPOKEN_BLOCK_FINISHED: Key = Key::new(1852);
-/// "empty prompt"
-pub const SPOKEN_BLOCK_EMPTY: Key = Key::new(1853);
-/// "Find"
-pub const TERMINAL_FIND_PLACEHOLDER: Key = Key::new(1855);
-/// "Not a valid pattern"
-pub const TERMINAL_FIND_INVALID: Key = Key::new(1856);
-/// "No results"
-pub const TERMINAL_FIND_NO_RESULTS: Key = Key::new(1857);
-/// "Previous match (⇧⌘G)"
-pub const TERMINAL_FIND_PREVIOUS: Key = Key::new(1859);
-/// "Next match (⌘G)"
-pub const TERMINAL_FIND_NEXT: Key = Key::new(1860);
-/// "Close find (esc)"
-pub const TERMINAL_FIND_CLOSE: Key = Key::new(1861);
-/// "Match case"
-pub const TERMINAL_FIND_MATCH_CASE: Key = Key::new(1862);
-/// "Whole word"
-pub const TERMINAL_FIND_WHOLE_WORD: Key = Key::new(1863);
-/// "Regular expression"
-pub const TERMINAL_FIND_REGEX: Key = Key::new(1864);
-/// "Minimap"
-pub const TERMINAL_MINIMAP: Key = Key::new(1865);
-/// "Terminal"
-pub const TERMINAL_EXPORT_DEFAULT_NAME: Key = Key::new(1867);
-/// "Allow once"
-pub const TERMINAL_CLIPBOARD_ONCE: Key = Key::new(1868);
-/// "Give it the clipboard's text this time"
-pub const TERMINAL_CLIPBOARD_ONCE_HELP: Key = Key::new(1869);
-/// "Always"
-pub const TERMINAL_CLIPBOARD_ALWAYS: Key = Key::new(1870);
-/// "Always for this terminal"
-pub const TERMINAL_CLIPBOARD_ALWAYS_LONG: Key = Key::new(1871);
-/// "Give it the clipboard whenever it asks, until this terminal closes"
-pub const TERMINAL_CLIPBOARD_ALWAYS_HELP: Key = Key::new(1872);
-/// "Deny"
-pub const TERMINAL_CLIPBOARD_DENY: Key = Key::new(1873);
-/// "Give it nothing"
-pub const TERMINAL_CLIPBOARD_DENY_HELP: Key = Key::new(1874);
-/// "This terminal ended unexpectedly"
-pub const TERMINAL_EXITED_LOST: Key = Key::new(1875);
-/// "Restart"
-pub const TERMINAL_EXITED_RESTART: Key = Key::new(1878);
-/// "Close terminal"
-pub const TERMINAL_EXITED_CLOSE: Key = Key::new(1879);
-/// "Dismiss"
-pub const TERMINAL_HOST_NOTICE_DISMISS: Key = Key::new(1880);
-/// "Control"
-pub const KEYCAP_CONTROL: Key = Key::new(1881);
-/// "Option"
-pub const KEYCAP_OPTION: Key = Key::new(1882);
-/// "Shift"
-pub const KEYCAP_SHIFT: Key = Key::new(1883);
-/// "Command"
-pub const KEYCAP_COMMAND: Key = Key::new(1884);
-/// "Up arrow"
-pub const KEYCAP_UP_ARROW: Key = Key::new(1885);
-/// "Down arrow"
-pub const KEYCAP_DOWN_ARROW: Key = Key::new(1886);
-/// "Left arrow"
-pub const KEYCAP_LEFT_ARROW: Key = Key::new(1887);
-/// "Right arrow"
-pub const KEYCAP_RIGHT_ARROW: Key = Key::new(1888);
-/// "Delete"
-pub const KEYCAP_DELETE: Key = Key::new(1889);
-/// "Return"
-pub const KEYCAP_RETURN: Key = Key::new(1890);
-/// "Escape"
-pub const KEYCAP_ESCAPE: Key = Key::new(1891);
-/// "Tab"
-pub const KEYCAP_TAB: Key = Key::new(1892);
+pub const STUDIO_WINDOW_TERMINAL: Key = Key::new(1825);
+/// "More"
+pub const STUDIO_WINDOW_MORE: Key = Key::new(1826);
+/// "Text size"
+pub const STUDIO_WINDOW_TEXT_SIZE: Key = Key::new(1827);
+/// "These are your own settings. They change your windows right away and stay the same with every theme."
+pub const STUDIO_WINDOW_NOTE: Key = Key::new(1828);
+/// "Search colours"
+pub const STUDIO_FINE_SEARCH: Key = Key::new(1829);
 /// "Changed"
-pub const STUDIO_CHANGED_DOT: Key = Key::new(1893);
-/// "function"
-pub const STUDIO_COMPLETION_FUNCTION: Key = Key::new(1894);
-
-/// ```text
-/// { $count ->
-///     [one] 1 falls short of a contrast minimum
-///    *[other] { $count } fall short of a contrast minimum
-/// }
-/// ```
-pub fn studio_band_low_hint(count: i64) -> String {
-    crate::active::message(1802, &[("count", Arg::Int(count))])
-}
-
-/// ```text
-/// { $ratio } to 1, minimum { $min }
-/// ```
-pub fn studio_contrast_ratio_spoken(ratio: &str, min: &str) -> String {
-    crate::active::message(1806, &[("ratio", Arg::Str(ratio)), ("min", Arg::Str(min))])
-}
+pub const STUDIO_FINE_CHANGED: Key = Key::new(1830);
+/// "Show only what you set by hand"
+pub const STUDIO_FINE_CHANGED_HINT: Key = Key::new(1831);
+/// "Nothing changed by hand"
+pub const STUDIO_FINE_NOTHING: Key = Key::new(1832);
+/// "Set a colour here and it stays as it is, whatever the settings say."
+pub const STUDIO_FINE_NOTHING_NOTE: Key = Key::new(1833);
+/// "Hard to read here. Click to fix it."
+pub const STUDIO_FINE_LOW_CONTRAST: Key = Key::new(1834);
+/// "Pick two colours. The rest is worked out from them, and you can change all of it later."
+pub const STUDIO_NEW_SCRATCH_NOTE: Key = Key::new(1835);
+/// "You get a copy to change. The original stays as it is."
+pub const STUDIO_NEW_COPY_NOTE: Key = Key::new(1836);
+/// "Search themes"
+pub const STUDIO_NEW_SEARCH: Key = Key::new(1837);
+/// "My Theme"
+pub const STUDIO_NEW_DEFAULT_NAME: Key = Key::new(1838);
+/// "Create"
+pub const STUDIO_NEW_CREATE: Key = Key::new(1839);
+/// "Preview background"
+pub const STUDIO_BACKDROPS: Key = Key::new(1840);
+/// "Your changes are lost if you don’t save them."
+pub const STUDIO_UNSAVED_LOST: Key = Key::new(1841);
+/// "From Scratch"
+pub const STUDIO_START_SCRATCH: Key = Key::new(1842);
+/// "From a Theme"
+pub const STUDIO_START_THEME: Key = Key::new(1843);
+/// "Theme"
+pub const STUDIO_TAB_THEME: Key = Key::new(1844);
+/// "Window"
+pub const STUDIO_TAB_WINDOW: Key = Key::new(1845);
+/// "Fine-Tune"
+pub const STUDIO_TAB_FINE: Key = Key::new(1846);
+/// "Theme’s own"
+pub const STUDIO_STYLE_OWN: Key = Key::new(1847);
+/// "Balanced"
+pub const STUDIO_STYLE_BALANCED: Key = Key::new(1848);
+/// "Pastel"
+pub const STUDIO_STYLE_PASTEL: Key = Key::new(1849);
+/// "Neon"
+pub const STUDIO_STYLE_NEON: Key = Key::new(1850);
+/// "Earthy"
+pub const STUDIO_STYLE_EARTHY: Key = Key::new(1851);
+/// "One colour"
+pub const STUDIO_STYLE_MONO: Key = Key::new(1852);
+/// "Grey"
+pub const STUDIO_BACKDROP_GREY: Key = Key::new(1853);
+/// "Black"
+pub const STUDIO_BACKDROP_BLACK: Key = Key::new(1854);
+/// "White"
+pub const STUDIO_BACKDROP_WHITE: Key = Key::new(1855);
+/// "Dunes"
+pub const STUDIO_BACKDROP_DUNES: Key = Key::new(1856);
+/// "Currents"
+pub const STUDIO_BACKDROP_CURRENTS: Key = Key::new(1857);
+/// "Shapes"
+pub const STUDIO_BACKDROP_SHAPES: Key = Key::new(1858);
+/// "None"
+pub const STUDIO_LINES_NONE: Key = Key::new(1859);
+/// "Thin"
+pub const STUDIO_LINES_THIN: Key = Key::new(1860);
+/// "Bold"
+pub const STUDIO_LINES_BOLD: Key = Key::new(1861);
+/// "Black"
+pub const STUDIO_ANSI_BLACK: Key = Key::new(1862);
+/// "Red"
+pub const STUDIO_ANSI_RED: Key = Key::new(1863);
+/// "Green"
+pub const STUDIO_ANSI_GREEN: Key = Key::new(1864);
+/// "Yellow"
+pub const STUDIO_ANSI_YELLOW: Key = Key::new(1865);
+/// "Blue"
+pub const STUDIO_ANSI_BLUE: Key = Key::new(1866);
+/// "Magenta"
+pub const STUDIO_ANSI_MAGENTA: Key = Key::new(1867);
+/// "Cyan"
+pub const STUDIO_ANSI_CYAN: Key = Key::new(1868);
+/// "White"
+pub const STUDIO_ANSI_WHITE: Key = Key::new(1869);
+/// "Follows Light"
+pub const STUDIO_FOLLOWS_LIGHT: Key = Key::new(1874);
+/// "Follows Dark"
+pub const STUDIO_FOLLOWS_DARK: Key = Key::new(1875);
+/// "Reset All Colours"
+pub const STUDIO_UNDO_RESET_ALL: Key = Key::new(1876);
+/// "Background"
+pub const STUDIO_SETTING_BACKGROUND: Key = Key::new(1877);
+/// "Accent"
+pub const STUDIO_SETTING_ACCENT: Key = Key::new(1878);
+/// "Text"
+pub const STUDIO_SETTING_TEXT: Key = Key::new(1879);
+/// "Branch names"
+pub const STUDIO_SETTING_BRANCH: Key = Key::new(1880);
+/// "Style"
+pub const STUDIO_SETTING_STYLE: Key = Key::new(1881);
+/// "Contrast"
+pub const STUDIO_SETTING_CONTRAST: Key = Key::new(1882);
+/// "Strength"
+pub const STUDIO_SETTING_STRENGTH: Key = Key::new(1883);
+/// "Corners"
+pub const STUDIO_SETTING_CORNERS: Key = Key::new(1884);
+/// "Lines"
+pub const STUDIO_SETTING_LINES: Key = Key::new(1885);
+/// "Custom"
+pub const SETTINGS_FONTS_SOURCE_CUSTOM: Key = Key::new(1886);
+/// "Installed"
+pub const SETTINGS_FONTS_SOURCE_INSTALLED: Key = Key::new(1887);
+/// "Recent"
+pub const SETTINGS_FONTS_RECENT: Key = Key::new(1888);
+/// "monospace"
+pub const SETTINGS_FONTS_MONOSPACE_TAG: Key = Key::new(1889);
+/// "Show all fonts to include proportional ones"
+pub const SETTINGS_FONTS_SHOW_ALL_HINT: Key = Key::new(1891);
+/// "Font list"
+pub const SETTINGS_FONTS_PICKER: Key = Key::new(1892);
+/// "Preview"
+pub const SETTINGS_FONTS_PREVIEW: Key = Key::new(1893);
+/// "Glyphs this font draws itself"
+pub const SETTINGS_FONTS_COVERAGE: Key = Key::new(1894);
+/// "falls back to another font"
+pub const SETTINGS_FONTS_FALLS_BACK: Key = Key::new(1895);
+/// "drawn by this font"
+pub const SETTINGS_FONTS_DRAWN: Key = Key::new(1896);
+/// "Box drawing"
+pub const SETTINGS_FONTS_BOX_DRAWING: Key = Key::new(1897);
+/// "Powerline"
+pub const SETTINGS_FONTS_POWERLINE: Key = Key::new(1898);
+/// "Nerd icons"
+pub const SETTINGS_FONTS_NERD_ICONS: Key = Key::new(1899);
+/// "Wide characters"
+pub const SETTINGS_FONTS_WIDE: Key = Key::new(1900);
+/// "Bold"
+pub const SETTINGS_FONTS_BOLD: Key = Key::new(1901);
+/// "Italic"
+pub const SETTINGS_FONTS_ITALIC: Key = Key::new(1902);
+/// "No bold face: bold text will be drawn heavier by the system"
+pub const SETTINGS_FONTS_NO_BOLD: Key = Key::new(1903);
+/// "No italic face: italic text will be slanted by the system"
+pub const SETTINGS_FONTS_NO_ITALIC: Key = Key::new(1904);
+/// "Terminal"
+pub const TERMINAL_ACCESSIBILITY_LABEL: Key = Key::new(1905);
+/// "Scrollback"
+pub const TERMINAL_ACCESSIBILITY_SCROLLBACK: Key = Key::new(1906);
+/// "Select Output"
+pub const TERMINAL_MENU_SELECT_OUTPUT: Key = Key::new(1907);
+/// "prompt"
+pub const SPOKEN_BLOCK_PROMPT: Key = Key::new(1909);
+/// "running"
+pub const SPOKEN_BLOCK_RUNNING: Key = Key::new(1910);
+/// "finished"
+pub const SPOKEN_BLOCK_FINISHED: Key = Key::new(1911);
+/// "empty prompt"
+pub const SPOKEN_BLOCK_EMPTY: Key = Key::new(1912);
+/// "Find"
+pub const TERMINAL_FIND_PLACEHOLDER: Key = Key::new(1914);
+/// "Not a valid pattern"
+pub const TERMINAL_FIND_INVALID: Key = Key::new(1915);
+/// "No results"
+pub const TERMINAL_FIND_NO_RESULTS: Key = Key::new(1916);
+/// "Previous match (⇧⌘G)"
+pub const TERMINAL_FIND_PREVIOUS: Key = Key::new(1918);
+/// "Next match (⌘G)"
+pub const TERMINAL_FIND_NEXT: Key = Key::new(1919);
+/// "Close find (esc)"
+pub const TERMINAL_FIND_CLOSE: Key = Key::new(1920);
+/// "Match case"
+pub const TERMINAL_FIND_MATCH_CASE: Key = Key::new(1921);
+/// "Whole word"
+pub const TERMINAL_FIND_WHOLE_WORD: Key = Key::new(1922);
+/// "Regular expression"
+pub const TERMINAL_FIND_REGEX: Key = Key::new(1923);
+/// "Minimap"
+pub const TERMINAL_MINIMAP: Key = Key::new(1924);
+/// "Terminal"
+pub const TERMINAL_EXPORT_DEFAULT_NAME: Key = Key::new(1926);
+/// "Allow once"
+pub const TERMINAL_CLIPBOARD_ONCE: Key = Key::new(1927);
+/// "Give it the clipboard's text this time"
+pub const TERMINAL_CLIPBOARD_ONCE_HELP: Key = Key::new(1928);
+/// "Always"
+pub const TERMINAL_CLIPBOARD_ALWAYS: Key = Key::new(1929);
+/// "Always for this terminal"
+pub const TERMINAL_CLIPBOARD_ALWAYS_LONG: Key = Key::new(1930);
+/// "Give it the clipboard whenever it asks, until this terminal closes"
+pub const TERMINAL_CLIPBOARD_ALWAYS_HELP: Key = Key::new(1931);
+/// "Deny"
+pub const TERMINAL_CLIPBOARD_DENY: Key = Key::new(1932);
+/// "Give it nothing"
+pub const TERMINAL_CLIPBOARD_DENY_HELP: Key = Key::new(1933);
+/// "This terminal ended unexpectedly"
+pub const TERMINAL_EXITED_LOST: Key = Key::new(1934);
+/// "Restart"
+pub const TERMINAL_EXITED_RESTART: Key = Key::new(1937);
+/// "Close terminal"
+pub const TERMINAL_EXITED_CLOSE: Key = Key::new(1938);
+/// "Dismiss"
+pub const TERMINAL_HOST_NOTICE_DISMISS: Key = Key::new(1939);
+/// "Control"
+pub const KEYCAP_CONTROL: Key = Key::new(1940);
+/// "Option"
+pub const KEYCAP_OPTION: Key = Key::new(1941);
+/// "Shift"
+pub const KEYCAP_SHIFT: Key = Key::new(1942);
+/// "Command"
+pub const KEYCAP_COMMAND: Key = Key::new(1943);
+/// "Up arrow"
+pub const KEYCAP_UP_ARROW: Key = Key::new(1944);
+/// "Down arrow"
+pub const KEYCAP_DOWN_ARROW: Key = Key::new(1945);
+/// "Left arrow"
+pub const KEYCAP_LEFT_ARROW: Key = Key::new(1946);
+/// "Right arrow"
+pub const KEYCAP_RIGHT_ARROW: Key = Key::new(1947);
+/// "Delete"
+pub const KEYCAP_DELETE: Key = Key::new(1948);
+/// "Return"
+pub const KEYCAP_RETURN: Key = Key::new(1949);
+/// "Escape"
+pub const KEYCAP_ESCAPE: Key = Key::new(1950);
+/// "Tab"
+pub const KEYCAP_TAB: Key = Key::new(1951);
 
 /// ```text
 /// { $name } is a link, which is never followed.
 /// ```
 pub fn studio_folder_link(name: &str) -> String {
-    crate::active::message(1808, &[("name", Arg::Str(name))])
+    crate::active::message(1796, &[("name", Arg::Str(name))])
+}
+
+/// ```text
+/// Bright { $name }
+/// ```
+pub fn studio_ansi_bright(name: &str) -> String {
+    crate::active::message(1870, &[("name", Arg::Str(name))])
+}
+
+/// ```text
+/// { $value } pt
+/// ```
+pub fn studio_points(value: &str) -> String {
+    crate::active::message(1871, &[("value", Arg::Str(value))])
+}
+
+/// ```text
+/// Search { $count } values
+/// ```
+pub fn studio_fine_search_count(count: &str) -> String {
+    crate::active::message(1872, &[("count", Arg::Str(count))])
+}
+
+/// ```text
+/// Reset All ({ $count })
+/// ```
+pub fn studio_fine_reset_all(count: &str) -> String {
+    crate::active::message(1873, &[("count", Arg::Str(count))])
 }
 
 /// ```text
 /// No font has these words in its name: “{ $query }”
 /// ```
 pub fn settings_fonts_no_matches(query: &str) -> String {
-    crate::active::message(1831, &[("query", Arg::Str(query))])
+    crate::active::message(1890, &[("query", Arg::Str(query))])
 }
 
 /// ```text
 /// exit { $code }
 /// ```
 pub fn terminal_block_exit(code: &str) -> String {
-    crate::active::message(1849, &[("code", Arg::Str(code))])
+    crate::active::message(1908, &[("code", Arg::Str(code))])
 }
 
 /// ```text
 /// failed with exit code { $code }
 /// ```
 pub fn spoken_block_failed(code: &str) -> String {
-    crate::active::message(1854, &[("code", Arg::Str(code))])
+    crate::active::message(1913, &[("code", Arg::Str(code))])
 }
 
 /// ```text
 /// { $at } of { $total }
 /// ```
 pub fn terminal_find_count(at: &str, total: &str) -> String {
-    crate::active::message(1858, &[("at", Arg::Str(at)), ("total", Arg::Str(total))])
+    crate::active::message(1917, &[("at", Arg::Str(at)), ("total", Arg::Str(total))])
 }
 
 /// ```text
 /// line { $line } of { $total }
 /// ```
 pub fn terminal_minimap_value(line: &str, total: &str) -> String {
-    crate::active::message(1866, &[("line", Arg::Str(line)), ("total", Arg::Str(total))])
+    crate::active::message(1925, &[("line", Arg::Str(line)), ("total", Arg::Str(total))])
 }
 
 /// ```text
 /// { $shell } exited
 /// ```
 pub fn terminal_exited(shell: &str) -> String {
-    crate::active::message(1876, &[("shell", Arg::Str(shell))])
+    crate::active::message(1935, &[("shell", Arg::Str(shell))])
 }
 
 /// ```text
 /// { $shell } exited with code { $code }
 /// ```
 pub fn terminal_exited_code(shell: &str, code: &str) -> String {
-    crate::active::message(1877, &[("shell", Arg::Str(shell)), ("code", Arg::Str(code))])
+    crate::active::message(1936, &[("shell", Arg::Str(shell)), ("code", Arg::Str(code))])
 }

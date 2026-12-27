@@ -9,8 +9,6 @@ public struct StudioCoreCalls: Sendable, Equatable {
     public var contrasts = 0
     /// Whether the theme a copy came from has changed.
     public var updateChecks = 0
-    /// The completion list for the text in the value field.
-    public var completions = 0
 
     public init() {}
 
@@ -20,7 +18,6 @@ public struct StudioCoreCalls: Sendable, Equatable {
         calls.resolves = after.resolves - before.resolves
         calls.contrasts = after.contrasts - before.contrasts
         calls.updateChecks = after.updateChecks - before.updateChecks
-        calls.completions = after.completions - before.completions
         return calls
     }
 }

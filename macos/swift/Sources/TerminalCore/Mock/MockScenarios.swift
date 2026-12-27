@@ -35,6 +35,8 @@ public enum MockScenario: String, Sendable, CaseIterable {
     case styles
     /// The gallery on top and scrolling text in a region below it: partial damage, the way a TUI does it.
     case mixed
+    /// A shell at work, static: a prompt, git, code, tests. What the Theme Studio's preview shows.
+    case session
 
     /// Rows above the scroll region in `mixed`.
     static let galleryRows = 16
@@ -50,6 +52,8 @@ public enum MockScenario: String, Sendable, CaseIterable {
         case .styles:
             MockStyles.draw(into: &screen)
             screen.cursorVisible = false
+        case .session:
+            MockSession.draw(into: &screen)
         case .text:
             screen.cursorRow = screen.rows - 1
         case .cursor:
@@ -68,6 +72,7 @@ public enum MockScenario: String, Sendable, CaseIterable {
         case .matrix: MockMatrix.step(&screen, rng: &rng, tick: tick)
         case .unicode: MockGallery.spinner(&screen, tick: tick)
         case .styles: break
+        case .session: MockSession.draw(into: &screen)  // again, for a grid that was resized
         case .cursor: MockCursorStorm.step(&screen, rng: &rng, tick: tick)
         case .mixed:
             MockGallery.spinner(&screen, tick: tick)

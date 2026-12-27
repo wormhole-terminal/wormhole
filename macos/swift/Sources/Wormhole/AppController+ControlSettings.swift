@@ -151,7 +151,7 @@ extension AppController {
                 await probes.approve()
                 reply("probe-approve \(argument) \(probes.list?.rows.first { $0.id == argument }?.state.rawValue ?? "?") \(probes.open?.error ?? "")")
             }
-        case "studio": studio.show(); reply("studio")
+        case "studio": studio.show(app: self); reply("studio")
         case "folders": folderPicking.open(); reply("folders")
         case "fonts":
             let fonts = terminalLook.fonts

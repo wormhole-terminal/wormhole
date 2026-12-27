@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 extension EndToEnd {
-    @Test("the Studio marks, filters and lists one contrast answer, and a renamed theme keeps its saved versions")
+    @Test("the Studio counts what is hard to read, and a renamed theme keeps its saved versions")
     @MainActor func studio() async throws {
         try await Instance.with { app in
             // A theme of the person's own in the older format and with no id: its first save converts it.
@@ -13,20 +13,15 @@ extension EndToEnd {
             await app.until("state") { $0.contains("\nstudio dirty=") }
             app.expect(await app.later("studio-open own:Mine", answer: "studio-open own:Mine"), contains: "name=Mine")
 
-            // Muted text too dark on Nord: core's one report marks the token (the Low count), the Low filter keeps it and
-            // the card lists its pair.
+            // Muted text too dark on Nord: core's report counts it, and the value is one set by hand.
             await app.send(["studio-select text.muted"])
             let set = await app.reply("studio-set #333847")
             app.expect(set, contains: "ok=true")
-            let low = set.range(of: "low: ").map { Int(set[$0.upperBound...].prefix { $0.isNumber }) ?? 0 } ?? 0
-            app.expect(low > 0, "the token is counted as falling short:\n\(set)")
-            app.expect(await app.reply("studio-filter low muted"), contains: "shown=1")
-            let report = await app.reply("studio-do state")
-            app.expect((Int(Instance.value("issues", in: report) ?? "") ?? 0) > 0, "the card lists the pair:\n\(report)")
-            app.expect(await app.reply("state"), contains: "token=text.muted origin=yours")
+            app.expect((Int(Instance.value("low", in: set) ?? "") ?? 0) > 0, "the token is counted as falling short:\n\(set)")
+            app.expect(await app.reply("state"), contains: "token=text.muted byhand=1")
 
             // Renamed and saved: the theme keeps the id it answered to, so the original kept by the save is still listed.
-            await app.send(["studio-filter all", "studio-rename Dawn"])
+            await app.send(["studio-rename Dawn"])
             let saved = await app.later("studio-save", answer: "studio-save")
             app.expect(saved, contains: "name=Dawn")
             app.expect(saved, contains: "dirty=false")
@@ -43,7 +38,7 @@ extension EndToEnd {
         }
     }
 
-    @Test("a theme of one appearance becomes a pair, as one undo step; the Low filter and a pair's chip answer")
+    @Test("a theme of one appearance becomes a pair, as one undo step")
     @MainActor func studioPair() async throws {
         try await Instance.with { app in
             await app.send(["studio"])
@@ -60,10 +55,6 @@ extension EndToEnd {
             app.expect(await app.reply("studio-theme-menu"), contains: "addable=-")
 
             app.expect(await app.reply("studio-appearance light"), contains: "studio-appearance light")
-            app.expect(await app.reply("studio-chip primary"), contains: "place=")
-            let low = await app.reply("studio-filter low")
-            app.expect(Instance.value("shown", in: low) != nil, "the Low filter says how many it shows:\n\(low)")
-            app.expect(await app.reply("studio-filter all"), contains: "shown=")
         }
     }
 

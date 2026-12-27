@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One command for the Swift port's static checks, no builds: rules, layers, gallery, parity data, the intro verdict, size, budgets.
+# One command for the Swift port's static checks, no builds: rules, layers, marks, parity data, the intro verdict, size, budgets.
 #   macos/scripts/quality.sh            # table; exit 1 when rules, layers or parity --check fail
 #   macos/scripts/quality.sh --strict   # also fail on budgets above standards-allow.json
 #   macos/scripts/quality.sh --guards   # also run the frame's work guards (perf-guards.sh: a heavy debug build, then
@@ -14,8 +14,8 @@ rules=$(py rules.py); rc=$?; [ $rc -ne 0 ] && status=1
 row rules "$([ $rc -eq 0 ] && echo ok || echo FAIL)" "$(echo "$rules" | tail -1)"
 layers=$(py layers.py); rc=$?; [ $rc -ne 0 ] && status=1
 row layers "$([ $rc -eq 0 ] && echo ok || echo FAIL)" "$(echo "$layers" | tail -1)"
-gallery=$(py gallery.py); rc=$?; [ $rc -ne 0 ] && status=1
-row gallery "$([ $rc -eq 0 ] && echo ok || echo FAIL)" "$(echo "$gallery" | tail -1)"
+marks=$(py marks.py); rc=$?; [ $rc -ne 0 ] && status=1
+row marks "$([ $rc -eq 0 ] && echo ok || echo FAIL)" "$(echo "$marks" | tail -1)"
 words=$(py words.py); rc=$?; [ $rc -ne 0 ] && status=1
 row words "$([ $rc -eq 0 ] && echo ok || echo FAIL)" "$(echo "$words" | tail -1)"
 parity=$(py parity.py --check); rc=$?; [ $rc -ne 0 ] && status=1
@@ -32,6 +32,6 @@ if [ $guards -eq 1 ]; then
   row guards "$([ $rc -eq 0 ] && echo ok || echo FAIL)" "$(echo "$perf" | tail -1 | sed 's/^perf-guards: //')"
 fi
 if [ $status -ne 0 ]; then
-  echo; { echo "$rules"; echo "$layers"; echo "$gallery"; echo "$words"; echo "$parity"; echo "$intro"; echo "$budgets"; echo "${perf:-}"; } | grep -vE '^(macos/ rules: ok|layers:|ok:|standards:)' | head -20
+  echo; { echo "$rules"; echo "$layers"; echo "$marks"; echo "$words"; echo "$parity"; echo "$intro"; echo "$budgets"; echo "${perf:-}"; } | grep -vE '^(macos/ rules: ok|layers:|ok:|standards:)' | head -20
 fi
 exit $status

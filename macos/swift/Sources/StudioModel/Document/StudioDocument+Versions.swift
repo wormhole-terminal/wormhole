@@ -56,6 +56,6 @@ extension StudioDocument {
     /// Loads a save as unsaved edits.
     public func restore(_ row: VersionRow) {
         guard let target = row.file, row.id != nil else { return }
-        _ = try? take(StudioText.undoRestore) { $0 = target }
+        _ = try? replace(StudioText.undoRestore, with: target)
     }
 }

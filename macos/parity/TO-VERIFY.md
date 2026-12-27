@@ -1815,10 +1815,6 @@ New commands (`DRIVING.md`, wave 12): `colour-count`, `marked` (`Driving/AppCont
 
 | row | scenario | what it proves | reads what |
 |---|---|---|---|
-| SD02 | StudioGallery/galleryFollowsATokenEdit | `sidebar.row.selected` set to a colour no theme has fills the sidebar specimens; Undo takes it out | the Studio window's own picture, gallery column only (`colour-count`) |
-| SD02 | StudioGallery/galleryRightPanelFollows | the Diff specimen's added lines take a new `diff.added.background` (the wheel brings it into view) | same, after `studio-scroll` steps |
-| SD02 | StudioGallery/galleryOutlinesWhatTheTokenDraws | selecting a token draws the dashed primary outline round what it is drawn on (more primary pixels than with nothing selected) | same |
-| SD02 | StudioGallery/galleryClickSelectsAnAnsiSlot | a click where an ANSI slot is drawn (found by its colour) selects `terminal.ansi.5` | `colour-count … click`, then `state`'s studio line |
 | SD01 | StudioExport/studioExport | Copy JSON to the instance's file, the clipboard untouched; Export suggests `dusk-mine.json`, writes the theme without `version`, notice `exported(`; the next export starts in that folder, a relaunch too | `<data>/studio-out/*`, `pasteboard`, `studio-out … from=` (the core's `studio_export_dir`) |
 | SD03 | ThemeChoice/themeCardClickChoosesAndPersists | a click on a dark-shelf card writes `theme`, the window takes it, the card is the one pick; all three after a relaunch | `config.json`, `state` `theme=`, `theme-cards`, `get theme` |
 | S01 | SidebarFace/agentTileWearsItsBrand | Claude's tile is #d97757, a shell's is not | `marked status.tile` + `colour-count` in each tile |

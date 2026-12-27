@@ -14,7 +14,7 @@ extension StudioDocument {
         if let found = locate(name, environment: environment, store: store), editable(found.file) {
             return try open(file: found.file, text: found.text, subject: .own(found.url), shown: found.shown, environment: environment, store: store)
         }
-        return try untitled(from: name, environment: environment, store: store)
+        return try copy(of: name, environment: environment, store: store)
     }
 
     /// The theme menu's choice of one of the person's themes, by its file.
@@ -22,29 +22,38 @@ extension StudioDocument {
         let text = try environment.folder.read(url)
         let file = named(try ThemeFile(parsing: text), stem: url.deletingPathExtension().lastPathComponent)
         guard editable(file) else {
-            return try untitled(from: file.name ?? "", environment: environment, store: store)
+            return try copy(of: file.name ?? "", environment: environment, store: store)
         }
         return try open(file: file, text: text, subject: .own(url), shown: nil, environment: environment, store: store)
     }
 
-    /// The menu's New Theme: a neutral palette of the appearance in use, nothing under it.
-    public static func new(dark: Bool, environment: StudioEnvironment, store: ThemeStore) throws -> StudioDocument {
-        let name = StudioText.untitled
-        guard let files = environment.files, let file = try? ThemeFile(parsing: files.newTheme(dark: dark, name: name)) else {
-            return try StudioDocument(file: ThemeFile(name: name), subject: .untitled(from: ""), environment: environment, store: store)
-        }
-        return try StudioDocument(file: file, subject: .untitled(from: ""), environment: environment, store: store)
+    /// A new theme made of two colours, everything else worked out from them, called `name` when the person chose one.
+    public static func new(background: RGB, accent: RGB, name: String?, environment: StudioEnvironment, store: ThemeStore) throws -> StudioDocument {
+        let title = name ?? StudioText.untitled
+        let file = try environment.files.map { try ThemeFile(parsing: $0.newTheme(dark: !background.isLight, name: title)) } ?? ThemeFile(name: title)
+        let document = try StudioDocument(file: file, subject: .untitled(from: ""), named: name != nil, environment: environment, store: store)
+        document.isFromScratch = true
+        document.begin { ($0.background, $0.accent, $0.style) = (background, accent, .balanced) }
+        return document
     }
 
-    /// A new theme that starts out as `base` (a built-in's name, or the file of a theme of the person's): "Untitled
-    /// (from <base>)", and no file yet.
-    public static func untitled(from base: String, display: String? = nil, environment: StudioEnvironment, store: ThemeStore) throws -> StudioDocument {
-        let name = StudioText.untitledFrom(display ?? base)
-        if let files = environment.files, let text = files.copyTheme(from: base, name: name), let file = try? ThemeFile(parsing: text) {
-            return try StudioDocument(file: file, subject: .untitled(from: display ?? base), environment: environment, store: store, report: StudioFileRead(version: 1))
+    /// The settings a theme is made with: where its undo history starts.
+    private func begin(_ settings: (inout RecipeSettings) -> Void) {
+        var made = recipe
+        made.change(nil) { settings(&$0.settings) }
+        _ = try? take("", made)
+        history = UndoStack(start: recipe)
+    }
+
+    /// A new theme that starts out as `base` (a built-in's name, or the file of a theme of the person's), and no file yet:
+    /// called `name` when the person chose one, else "Untitled (from <base>)".
+    public static func copy(of base: String, display: String? = nil, name: String? = nil, environment: StudioEnvironment, store: ThemeStore) throws -> StudioDocument {
+        let title = name ?? StudioText.untitledFrom(display ?? base)
+        if let files = environment.files, let text = files.copyTheme(from: base, name: title), let file = try? ThemeFile(parsing: text) {
+            return try StudioDocument(file: file, subject: .untitled(from: display ?? base), named: name != nil, environment: environment, store: store, report: StudioFileRead(version: 1))
         }
-        let file = ThemeFile(name: StudioText.customName(base), extends: base)
-        return try StudioDocument(file: file, subject: .untitled(from: base), environment: environment, store: store)
+        let file = ThemeFile(name: name ?? StudioText.customName(base), extends: base)
+        return try StudioDocument(file: file, subject: .untitled(from: base), named: name != nil, environment: environment, store: store)
     }
 
     private static func open(

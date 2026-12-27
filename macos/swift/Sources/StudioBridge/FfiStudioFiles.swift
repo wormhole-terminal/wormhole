@@ -50,21 +50,6 @@ public struct FfiStudioFiles: StudioFiles {
 
     public func export(_ text: String, shown: String?) throws -> String { try studioExport(themesDir: directory, text: text, shown: shown) }
 
-    public func themeList() -> ThemeList {
-        let list = studioThemeList(themesDir: directory)
-        func choices(_ list: [StudioThemeChoice]) -> [ThemeChoice] { list.map { ThemeChoice(name: $0.name, value: $0.value) } }
-        return ThemeList(
-            own: choices(list.own),
-            builtins: list.builtins.map { ThemeFamily(name: $0.name, wormhole: $0.wormhole, choices: choices($0.choices)) })
-    }
-
-    public func completions(_ text: String, caret: Int, target: String) -> FieldCompletions? {
-        guard let found = studioCompletions(text: text, caret: UInt32(clamping: caret), target: target) else { return nil }
-        return FieldCompletions(
-            range: Int(found.start)..<Int(found.end),
-            items: found.items.map { FieldCompletion(label: $0.label, insert: $0.insert, function: $0.function) })
-    }
-
     public func contrast(_ text: String, shown: String?, increaseContrast: Bool) throws -> ContrastReport {
         let found = try studioContrast(themesDir: directory, text: text, shown: shown, increaseContrast: increaseContrast)
         return ContrastReport(

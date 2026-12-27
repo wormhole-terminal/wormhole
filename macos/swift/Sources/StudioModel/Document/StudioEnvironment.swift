@@ -1,4 +1,4 @@
-// What a Studio is given: Rust's resolver and token knowledge, the themes folder, the store whose windows
+// What a Studio is given: Rust's resolver, the themes folder, the store whose windows
 // preview the draft, and the contrast and look the person has. All seams, so a test brings a mock of each.
 
 import DesignSystem
@@ -7,7 +7,6 @@ import Foundation
 public struct StudioEnvironment: Sendable {
     public var resolver: any ThemeResolving
     public var folder: any ThemeFolder
-    public var knowledge: any TokenKnowledge
     public var library: ThemeLibrary
     /// The core's theme file rules (formats, copies, pairs, updates); without them a draft stays in the older format.
     public var files: (any StudioFiles)?
@@ -15,10 +14,10 @@ public struct StudioEnvironment: Sendable {
     public var exportFolder: ExportFolder?
 
     public init(
-        resolver: any ThemeResolving, folder: any ThemeFolder, knowledge: any TokenKnowledge = CoreKnowledge(),
+        resolver: any ThemeResolving, folder: any ThemeFolder,
         library: ThemeLibrary = .bundled, files: (any StudioFiles)? = nil, exportFolder: ExportFolder? = nil
     ) {
-        (self.resolver, self.folder, self.knowledge, self.library) = (resolver, folder, knowledge, library)
+        (self.resolver, self.folder, self.library) = (resolver, folder, library)
         (self.files, self.exportFolder) = (files, exportFolder)
     }
 }

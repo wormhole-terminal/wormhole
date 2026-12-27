@@ -9,6 +9,9 @@ public enum StudioNames {
     /// What a new theme is called until it is named, and what a copy of another is.
     public static var untitled: String { StudioText.untitled }
     public static func untitled(from base: String) -> String { StudioText.untitledFrom(base) }
+    public static func copy(of name: String) -> String { StudioText.copyName(name) }
+    /// A setting's name, in the inspector and in what Undo says.
+    public static func setting(_ setting: ThemeSetting) -> String { StudioText.setting(setting) }
 }
 
 enum StudioText {
@@ -60,10 +63,23 @@ enum StudioText {
     static func trashFailed(_ name: String) -> String { text("settings-appearance-trash-failed", ["name": .text(name)], "“\(name)” could not be moved to the Trash.") }
     static func undoChange(_ token: String) -> String { text("studio-undo-change", ["token": .text(token)], "Change “\(token)”") }
     static func undoReset(_ token: String) -> String { text("studio-undo-reset", ["token": .text(token)], "Reset “\(token)”") }
+    static var undoResetAll: String { text("studio-undo-reset-all", "Reset All Colours") }
     static var undoRename: String { text("studio-undo-rename", "Rename") }
     static var undoRevert: String { text("studio-undo-revert", "Revert to Saved") }
     static var undoRestore: String { text("studio-undo-restore", "Restore Version") }
-    static func undoMove(_ token: String) -> String { text("studio-undo-move", ["token": .text(token)], "Move “\(token)”") }
+    static func setting(_ setting: ThemeSetting) -> String {
+        switch setting {
+        case .background: text("studio-setting-background", "Background")
+        case .accent: text("studio-setting-accent", "Accent")
+        case .text: text("studio-setting-text", "Text")
+        case .branch: text("studio-setting-branch", "Branch names")
+        case .style: text("studio-setting-style", "Style")
+        case .contrast: text("studio-setting-contrast", "Contrast")
+        case .vividness: text("studio-setting-strength", "Strength")
+        case .corners: text("studio-setting-corners", "Corners")
+        case .border: text("studio-setting-lines", "Lines")
+        }
+    }
     static var versionsFirst: String { text("studio-versions-first", "first save") }
     static var versionsCurrent: String { text("studio-versions-current", "current") }
     static var versionsJustNow: String { text("studio-versions-just-now", "just now") }

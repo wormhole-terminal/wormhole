@@ -27,10 +27,4 @@ public struct ContrastReport: Sendable, Equatable {
     public var issues: [ContrastIssue]
 
     public init(checks: [ContrastCheck] = [], issues: [ContrastIssue] = []) { (self.checks, self.issues) = (checks, issues) }
-
-    /// The tokens whose text falls short somewhere: the list marks them and filters by them.
-    public var lowTokens: Set<String> { Set(issues.map(\.check.fg)) }
-
-    /// Every pair `token` is part of, as the text or as the background (the editor's Contrast section).
-    public func checks(of token: String) -> [ContrastCheck] { checks.filter { $0.fg == token || $0.bg == token } }
 }

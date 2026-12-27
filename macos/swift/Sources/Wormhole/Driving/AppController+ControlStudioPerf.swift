@@ -1,10 +1,8 @@
 // text-file: a test driver's replies on the control folder, not interface text
 // `studio-perf <interaction> [n]`: what one step of a person's work in the Theme Studio costs the main thread. The
-// interactions: `open` (the window made and drawn; the Studio must be closed), `set` (the selected colour changed as a drag
-// in the colour picker changes it), `type` (a value typed into the field, a key at a time), `select` (another token),
-// `area` (the next area chip), `filter` (the token filter typed a letter at a time), `undo` (undo, then redo),
-// `appearance` (a pair's other appearance), `resize` (the window 120 points wider, then back), `scroll` (the gallery
-// turned 120 points, down for forty samples and up again) and `idle [seconds]` (nothing: what the open window costs by itself).
+// interactions: `open` (the window made and drawn; the Studio must be closed), `set` (the background changed as a drag in the
+// colour picker changes it), `undo` (undo, then redo), `appearance` (the theme's other appearance), `tab` (the inspector's next
+// tab), `resize` (the window 120 points wider, then back) and `idle [seconds]` (nothing: what the open window costs by itself).
 //
 // A sample is the step itself (`model`: the document, with the core's answers), then the window laid out (`update`:
 // SwiftUI evaluates again what the step invalidated), then drawn and committed (`draw`), each wall time on the main thread;
@@ -27,14 +25,14 @@ extension AppController {
     func runStudioPerf(_ argument: String) async {
         let words = argument.split(separator: " ").map(String.init)
         let count = max(2, words.dropFirst().first.flatMap { Int($0) } ?? 20)
-        guard let interaction = words.first else { return reply("error: studio-perf open|set|type|select|area|filter|undo|appearance|resize|scroll [n]") }
+        guard let interaction = words.first else { return reply("error: studio-perf open|set|undo|appearance|tab|resize|idle [n]") }
         if interaction == "open" { return await studioPerfOpen() }
         if interaction == "idle" { return await studioPerfIdle(seconds: Double(words.dropFirst().first ?? "") ?? 3) }
         guard let session = studio.session, let window = session.window, let content = window.contentView else {
             return reply("error: the Studio is not open (`studio`)")
         }
         guard let step = studioPerfStep(interaction, session: session, window: window, content: content) else {
-            return reply("error: studio-perf cannot \(interaction) here (a colour token selected? a pair open?)")
+            return reply("error: studio-perf cannot \(interaction) here")
         }
         var samples: [StudioPerfSample] = []
         let callsAtStart = session.document.coreCalls
@@ -70,7 +68,7 @@ extension AppController {
         guard !studio.isOpen else { return reply("error: the Studio is open; close it first (`studio-do close`)") }
         var opened: NSView?
         let sample = await studioPerfSample({ opened }) {
-            self.studio.show()
+            self.studio.show(app: self)
             opened = self.studio.session?.window?.contentView
         }
         guard let window = studio.session?.window else { return reply("error: the Studio did not open") }
@@ -99,42 +97,20 @@ extension AppController {
     /// What sample `index` of an interaction does; nil when the Studio cannot do it as it stands.
     private func studioPerfStep(_ interaction: String, session: StudioSession, window: NSWindow, content: NSView) -> ((Int) -> Void)? {
         let document = session.document
-        let centre = content.convert(NSPoint(x: content.bounds.midX, y: content.bounds.midY), to: nil)
         switch interaction {
         case "set":
-            guard let token = document.selected, !token.hasPrefix("metrics.") else { return nil }
             // A hue further each time, so every sample is a value the draft has not got.
-            return { index in document.set(token, to: String(format: "#%02x6f%02x", (index * 37) % 256, 255 - (index * 53) % 256), merging: true) }
-        case "type":
-            guard let token = document.selected, !token.hasPrefix("metrics.") else { return nil }
-            let typed = "mix(primary, surface.window, 30%)"
-            return { index in
-                let text = String(typed.prefix(index % typed.count + 1))
-                document.fieldText = text
-                document.validate(token, typing: text)
-            }
-        case "select":
-            let tokens = ["text.muted", "surface.panel", "terminal.ansi.4", "border", "primary"]
-            return { index in document.selected = tokens[index % tokens.count] }
-        case "area":
-            let areas = StudioArea.allCases
-            return { index in document.filter.area = areas[(index + 1) % areas.count] }
-        case "filter":
-            let typed = "surface"
-            return { index in document.filter.query = String(typed.prefix((index + 1) % (typed.count + 1))) }
+            return { index in document.change(.background) { $0.background = RGB(0.1, 0.1, Double(index * 53 % 64) / 256) } }
         case "undo":
             guard document.undoDepth > 0 else { return nil }
             return { index in if index.isMultiple(of: 2) { document.undo() } else { document.redo() } }
-        case "appearance":
-            let versions = document.file.versions
-            guard versions.count == 2 else { return nil }
-            return { _ in document.switchVersion(to: versions.first { $0 != document.shown } ?? versions[0]) }
+        case "appearance": return { _ in document.show(document.appearance == .dark ? .light : .dark) }
+        case "tab":
+            let tabs = StudioTab.allCases
+            return { index in session.tab = tabs[(index + 1) % tabs.count] }
         case "resize":
             let size = content.bounds.size
             return { index in window.setContentSize(NSSize(width: size.width + (index.isMultiple(of: 2) ? 120 : 0), height: size.height)) }
-        case "scroll":
-            // Down for the first half of the samples and up for the rest: the specimens that come into view are built.
-            return { [injector] index in _ = injector.scroll(centre, in: window, dy: index < 40 ? 120 : -120) }
         default:
             return nil
         }
@@ -168,5 +144,5 @@ private struct StudioPerfSample {
 }
 
 extension StudioCoreCalls {
-    fileprivate var words: String { "resolve:\(resolves),contrast:\(contrasts),update:\(updateChecks),complete:\(completions)" }
+    fileprivate var words: String { "resolve:\(resolves),contrast:\(contrasts),update:\(updateChecks)" }
 }

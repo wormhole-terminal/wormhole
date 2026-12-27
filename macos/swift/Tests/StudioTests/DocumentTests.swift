@@ -58,26 +58,25 @@ final class DocumentTests: XCTestCase {
         let doc = try fixtures.opening("Nord")
         doc.set("primary", to: "#ff6600")
         XCTAssertFalse(doc.set("primary", to: "primery"))
-        XCTAssertEqual(doc.fieldError?.message, "Unknown token “primery” at 1:1.")
+        XCTAssertEqual(doc.problem, "Unknown token “primery” at 1:1.")
         XCTAssertEqual(doc.file.own("primary"), "#ff6600")
         XCTAssertTrue(doc.set("primary", to: "#00ff88"))
-        XCTAssertNil(doc.fieldError)
+        XCTAssertNil(doc.problem)
     }
 
     func testAMetricMustBeANumberOfPixels() throws {
         let doc = try fixtures.opening("Nord")
         XCTAssertFalse(doc.set("metrics.radius", to: "round"))
-        XCTAssertEqual(doc.fieldError?.message, "metrics.radius: “round” is not a number of pixels")
+        XCTAssertEqual(doc.problem, "metrics.radius: “round” is not a number of pixels")
         XCTAssertTrue(doc.set("metrics.radius", to: "9px"))
-        XCTAssertEqual(doc.row(for: "metrics.radius").text, "9px")
+        XCTAssertEqual(doc.tokens.metrics.radius, 9)
     }
 
     func testEmptyResetsToTheRule() throws {
         let doc = try fixtures.opening("Nord")
         doc.set("primary", to: "#ff6600")
-        XCTAssertEqual(doc.origin(of: "primary"), .yours)
         XCTAssertTrue(doc.set("primary", to: "  "))
-        XCTAssertEqual(doc.origin(of: "primary"), .workedOut)
+        XCTAssertNil(doc.file.own("primary"))
         XCTAssertEqual(doc.undoLabel, "Reset “primary”")
     }
 
@@ -156,8 +155,6 @@ final class DocumentTests: XCTestCase {
         let doc = try fixtures.opening("Soltari")
         XCTAssertEqual(doc.subject, .own(fixtures.folder.directory.appendingPathComponent("Soltari.json")))
         XCTAssertEqual(doc.tokens.rgba(named: "primary")?.hex, "#ff6600")
-        XCTAssertEqual(doc.origin(of: "primary"), .yours)
-        XCTAssertEqual(doc.counts.yours, 1)
         doc.close()
         XCTAssertNil(fixtures.store.preview, "closing puts the person's pick back")
     }

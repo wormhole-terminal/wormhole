@@ -7,57 +7,57 @@ use crate::key::Key;
 use crate::args::Arg;
 
 /// "Copy"
-pub const TERMINAL_MENU_COPY: Key = Key::new(2105);
+pub const TERMINAL_MENU_COPY: Key = Key::new(2162);
 /// "Paste"
-pub const TERMINAL_MENU_PASTE: Key = Key::new(2106);
+pub const TERMINAL_MENU_PASTE: Key = Key::new(2163);
 /// "Select All"
-pub const TERMINAL_MENU_SELECT_ALL: Key = Key::new(2107);
+pub const TERMINAL_MENU_SELECT_ALL: Key = Key::new(2164);
 /// "Find…"
-pub const TERMINAL_MENU_FIND: Key = Key::new(2108);
+pub const TERMINAL_MENU_FIND: Key = Key::new(2165);
 /// "Open Link"
-pub const TERMINAL_MENU_OPEN_LINK: Key = Key::new(2109);
+pub const TERMINAL_MENU_OPEN_LINK: Key = Key::new(2166);
 /// "Copy Link"
-pub const TERMINAL_MENU_COPY_LINK: Key = Key::new(2110);
+pub const TERMINAL_MENU_COPY_LINK: Key = Key::new(2167);
 /// "Copy Command"
-pub const TERMINAL_MENU_COPY_COMMAND: Key = Key::new(2111);
+pub const TERMINAL_MENU_COPY_COMMAND: Key = Key::new(2168);
 /// "Copy Output"
-pub const TERMINAL_MENU_COPY_OUTPUT: Key = Key::new(2112);
+pub const TERMINAL_MENU_COPY_OUTPUT: Key = Key::new(2169);
 /// "Put Command at Prompt"
-pub const TERMINAL_MENU_PUT_COMMAND_AT_PROMPT: Key = Key::new(2113);
+pub const TERMINAL_MENU_PUT_COMMAND_AT_PROMPT: Key = Key::new(2170);
 /// "Fold Output"
-pub const TERMINAL_MENU_FOLD_OUTPUT: Key = Key::new(2114);
+pub const TERMINAL_MENU_FOLD_OUTPUT: Key = Key::new(2171);
 /// "Split Right"
-pub const TERMINAL_MENU_SPLIT_RIGHT: Key = Key::new(2115);
+pub const TERMINAL_MENU_SPLIT_RIGHT: Key = Key::new(2172);
 /// "Split Down"
-pub const TERMINAL_MENU_SPLIT_DOWN: Key = Key::new(2116);
+pub const TERMINAL_MENU_SPLIT_DOWN: Key = Key::new(2173);
 /// "Clear Buffer"
-pub const TERMINAL_MENU_CLEAR: Key = Key::new(2117);
+pub const TERMINAL_MENU_CLEAR: Key = Key::new(2174);
 /// "A program"
-pub const TERMINAL_PROGRAM_UNNAMED: Key = Key::new(2118);
+pub const TERMINAL_PROGRAM_UNNAMED: Key = Key::new(2175);
 /// "Paused"
-pub const TERMINAL_PROGRESS_PAUSED: Key = Key::new(2121);
+pub const TERMINAL_PROGRESS_PAUSED: Key = Key::new(2178);
 /// "Error"
-pub const TERMINAL_PROGRESS_ERROR: Key = Key::new(2122);
+pub const TERMINAL_PROGRESS_ERROR: Key = Key::new(2179);
 
 /// ```text
 /// { $columns } × { $rows }
 /// ```
 pub fn terminal_size_readout(columns: &str, rows: &str) -> String {
-    crate::active::message(2104, &[("columns", Arg::Str(columns)), ("rows", Arg::Str(rows))])
+    crate::active::message(2161, &[("columns", Arg::Str(columns)), ("rows", Arg::Str(rows))])
 }
 
 /// ```text
 /// { $program } wants to read the clipboard
 /// ```
 pub fn terminal_clipboard_ask(program: &str) -> String {
-    crate::active::message(2119, &[("program", Arg::Str(program))])
+    crate::active::message(2176, &[("program", Arg::Str(program))])
 }
 
 /// ```text
 /// restored { $year }-{ $month }-{ $day } { $hour }:{ $minute }
 /// ```
 pub fn terminal_restored_at(year: &str, month: &str, day: &str, hour: &str, minute: &str) -> String {
-    crate::active::message(2120, &[("year", Arg::Str(year)), ("month", Arg::Str(month)), ("day", Arg::Str(day)), ("hour", Arg::Str(hour)), ("minute", Arg::Str(minute))])
+    crate::active::message(2177, &[("year", Arg::Str(year)), ("month", Arg::Str(month)), ("day", Arg::Str(day)), ("hour", Arg::Str(hour)), ("minute", Arg::Str(minute))])
 }
 
 /// ```text
@@ -67,28 +67,28 @@ pub fn terminal_restored_at(year: &str, month: &str, day: &str, hour: &str, minu
 /// }
 /// ```
 pub fn terminal_fold_hidden(count: i64) -> String {
-    crate::active::message(2123, &[("count", Arg::Int(count))])
+    crate::active::message(2180, &[("count", Arg::Int(count))])
 }
 
 /// ```text
 /// { $line } · { $label }
 /// ```
 pub fn terminal_fold_labelled(line: &str, label: &str) -> String {
-    crate::active::message(2124, &[("line", Arg::Str(line)), ("label", Arg::Str(label))])
+    crate::active::message(2181, &[("line", Arg::Str(line)), ("label", Arg::Str(label))])
 }
 
 /// ```text
 /// { $line } by { $probe }, { $label }
 /// ```
 pub fn terminal_fold_spoken_by(line: &str, probe: &str, label: &str) -> String {
-    crate::active::message(2125, &[("line", Arg::Str(line)), ("probe", Arg::Str(probe)), ("label", Arg::Str(label))])
+    crate::active::message(2182, &[("line", Arg::Str(line)), ("probe", Arg::Str(probe)), ("label", Arg::Str(label))])
 }
 
 /// ```text
 /// Folded by { $probe }
 /// ```
 pub fn terminal_fold_tooltip_by(probe: &str) -> String {
-    crate::active::message(2126, &[("probe", Arg::Str(probe))])
+    crate::active::message(2183, &[("probe", Arg::Str(probe))])
 }
 
 /// ```text
@@ -98,14 +98,14 @@ pub fn terminal_fold_tooltip_by(probe: &str) -> String {
 /// }
 /// ```
 pub fn terminal_fold_matches(count: i64) -> String {
-    crate::active::message(2127, &[("count", Arg::Int(count))])
+    crate::active::message(2184, &[("count", Arg::Int(count))])
 }
 
 /// ```text
 /// { $line } · { $matches }
 /// ```
 pub fn terminal_fold_with_matches(line: &str, matches: &str) -> String {
-    crate::active::message(2128, &[("line", Arg::Str(line)), ("matches", Arg::Str(matches))])
+    crate::active::message(2185, &[("line", Arg::Str(line)), ("matches", Arg::Str(matches))])
 }
 
 /// ```text
@@ -115,5 +115,5 @@ pub fn terminal_fold_with_matches(line: &str, matches: &str) -> String {
 /// }
 /// ```
 pub fn terminal_fold_shown(count: i64) -> String {
-    crate::active::message(2129, &[("count", Arg::Int(count))])
+    crate::active::message(2186, &[("count", Arg::Int(count))])
 }

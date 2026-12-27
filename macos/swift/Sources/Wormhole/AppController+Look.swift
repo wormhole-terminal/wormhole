@@ -112,7 +112,7 @@ extension AppController {
             panel changes_tree=\(panel.changesTree) group_untracked=\(panel.groupUntracked) diff_split=\(panel.diffSplit) diff_wrap=\(panel.diffWrap)
             icon_animations=\(look.iconAnimations)
             sidebar scope=\(sidebar.changesScope.rawValue) status_dot=\(sidebar.showsStatus) cmd_hints=\(sidebar.showsCommandHints) numbers_follow_list=\(hub.state.layout?.numbersFollowList.description ?? "-")
-            secondary_windows settings=\(secondary.settings) studio=\(secondary.studio) hosts=\(secondary.hosts) opacity=\(secondary.opacity) blur=\(secondary.blur)
+            secondary_windows settings=\(secondary.settings) hosts=\(secondary.hosts) opacity=\(secondary.opacity) blur=\(secondary.blur)
             row_counts \(hub.state.sections.flatMap(\.rows).map { "\($0.terminal.id):number=\($0.number.map(String.init) ?? "-"),pinned=\($0.terminal.isPinned),changes=\($0.terminal.changeCount),repo_files=\($0.terminal.repoFiles.map(String.init) ?? "-")" }.joined(separator: " "))
             """
     }

@@ -6,54 +6,54 @@
 use crate::key::Key;
 
 /// "Folder"
-pub const TITLE_ROW_PART_FOLDER: Key = Key::new(2130);
+pub const TITLE_ROW_PART_FOLDER: Key = Key::new(2187);
 /// "Branch"
-pub const TITLE_ROW_PART_BRANCH: Key = Key::new(2131);
+pub const TITLE_ROW_PART_BRANCH: Key = Key::new(2188);
 /// "Branch status"
-pub const TITLE_ROW_PART_BRANCH_STATUS: Key = Key::new(2132);
+pub const TITLE_ROW_PART_BRANCH_STATUS: Key = Key::new(2189);
 /// "Terminal name"
-pub const TITLE_ROW_PART_TERMINAL: Key = Key::new(2133);
+pub const TITLE_ROW_PART_TERMINAL: Key = Key::new(2190);
 /// "Terminal status"
-pub const TITLE_ROW_PART_TERMINAL_STATUS: Key = Key::new(2134);
+pub const TITLE_ROW_PART_TERMINAL_STATUS: Key = Key::new(2191);
 /// "Flexible space"
-pub const TITLE_ROW_PART_SPACE: Key = Key::new(2135);
+pub const TITLE_ROW_PART_SPACE: Key = Key::new(2192);
 /// "Parts above it sit at the left, parts below it at the right"
-pub const TITLE_ROW_PART_SPACE_DESCRIPTION: Key = Key::new(2136);
+pub const TITLE_ROW_PART_SPACE_DESCRIPTION: Key = Key::new(2193);
 /// "Agent model and context"
-pub const TITLE_ROW_PART_AGENT_GAUGE: Key = Key::new(2137);
+pub const TITLE_ROW_PART_AGENT_GAUGE: Key = Key::new(2194);
 /// "Open ports"
-pub const TITLE_ROW_PART_PORTS: Key = Key::new(2138);
+pub const TITLE_ROW_PART_PORTS: Key = Key::new(2195);
 /// "Pull request"
-pub const TITLE_ROW_PART_PULL_REQUEST: Key = Key::new(2139);
+pub const TITLE_ROW_PART_PULL_REQUEST: Key = Key::new(2196);
 /// "Open in…"
-pub const TITLE_ROW_PART_OPEN_IN: Key = Key::new(2140);
+pub const TITLE_ROW_PART_OPEN_IN: Key = Key::new(2197);
 /// "Split buttons"
-pub const TITLE_ROW_PART_SPLITS: Key = Key::new(2141);
+pub const TITLE_ROW_PART_SPLITS: Key = Key::new(2198);
 /// "Show in title row"
-pub const TITLE_ROW_MENU_HEADER: Key = Key::new(2142);
+pub const TITLE_ROW_MENU_HEADER: Key = Key::new(2199);
 /// "Reset title row"
-pub const TITLE_ROW_MENU_RESET: Key = Key::new(2143);
+pub const TITLE_ROW_MENU_RESET: Key = Key::new(2200);
 /// "Customize title row…"
-pub const TITLE_ROW_MENU_CUSTOMIZE: Key = Key::new(2144);
+pub const TITLE_ROW_MENU_CUSTOMIZE: Key = Key::new(2201);
 /// "Open in, split"
-pub const TITLE_ROW_MORE_OPEN_IN_SPLIT: Key = Key::new(2145);
+pub const TITLE_ROW_MORE_OPEN_IN_SPLIT: Key = Key::new(2202);
 /// "Open in"
-pub const TITLE_ROW_MORE_OPEN_IN: Key = Key::new(2146);
+pub const TITLE_ROW_MORE_OPEN_IN: Key = Key::new(2203);
 /// "Split"
-pub const TITLE_ROW_MORE_SPLIT: Key = Key::new(2147);
+pub const TITLE_ROW_MORE_SPLIT: Key = Key::new(2204);
 /// "Left side"
-pub const TITLE_ROW_LEFT_SIDE: Key = Key::new(2148);
+pub const TITLE_ROW_LEFT_SIDE: Key = Key::new(2205);
 /// "Right side"
-pub const TITLE_ROW_RIGHT_SIDE: Key = Key::new(2149);
+pub const TITLE_ROW_RIGHT_SIDE: Key = Key::new(2206);
 /// "Hidden"
-pub const TITLE_ROW_HIDDEN: Key = Key::new(2150);
+pub const TITLE_ROW_HIDDEN: Key = Key::new(2207);
 /// "The status bar shows it while it's on"
-pub const TITLE_ROW_STATUS_IN_BAR: Key = Key::new(2151);
+pub const TITLE_ROW_STATUS_IN_BAR: Key = Key::new(2208);
 /// "Open in Finder"
-pub const TITLE_ROW_PATH_OPEN_IN_FINDER: Key = Key::new(2152);
+pub const TITLE_ROW_PATH_OPEN_IN_FINDER: Key = Key::new(2209);
 /// "Copy path"
-pub const TITLE_ROW_PATH_COPY: Key = Key::new(2153);
+pub const TITLE_ROW_PATH_COPY: Key = Key::new(2210);
 /// "Copied"
-pub const TITLE_ROW_PATH_COPIED: Key = Key::new(2154);
+pub const TITLE_ROW_PATH_COPIED: Key = Key::new(2211);
 /// "Path copied"
-pub const TITLE_ROW_PATH_SPOKEN_COPIED: Key = Key::new(2155);
+pub const TITLE_ROW_PATH_SPOKEN_COPIED: Key = Key::new(2212);

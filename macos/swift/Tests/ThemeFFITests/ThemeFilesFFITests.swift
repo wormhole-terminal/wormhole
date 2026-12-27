@@ -64,8 +64,7 @@ final class ThemeFilesFFITests: XCTestCase {
 
     private func environment() -> StudioEnvironment {
         StudioEnvironment(
-            resolver: FfiThemeResolver(), folder: FfiThemeFolder(directory: folder), knowledge: GalleryKnowledge(),
-            files: FfiStudioFiles(directory: folder))
+            resolver: FfiThemeResolver(), folder: FfiThemeFolder(directory: folder), files: FfiStudioFiles(directory: folder))
     }
 
     // MARK: The folder and the editor's help, through core
@@ -81,29 +80,89 @@ final class ThemeFilesFFITests: XCTestCase {
         XCTAssertEqual(themes.files().map(\.lastPathComponent), ["Mine.json"])
     }
 
-    func testCoreOffersFunctionsAndNamesAtTheCaretAndFixesAPairThatFallsShort() throws {
-        let files = FfiStudioFiles(directory: folder)
-        let found = try XCTUnwrap(files.completions("mix(pri", caret: 7, target: "primary.hover"))
-        XCTAssertEqual(found.range, 4..<7)
-        XCTAssertTrue(found.items.contains { $0.label == "primary" && !$0.function })
-        XCTAssertNil(files.completions("primary", caret: 7, target: "primary.hover"), "a finished name offers nothing")
-        let weak = "{ \"name\": \"Weak\", \"extends\": \"Nord\", \"ui\": { \"text.muted\": \"#333847\" } }"
-        let report = try files.contrast(weak, shown: nil, increaseContrast: false)
-        let issue = try XCTUnwrap(report.issues.first { $0.check.fg == "text.muted" })
-        XCTAssertTrue(try XCTUnwrap(issue.fix).expression.hasPrefix("readable(#333847"))
-        // One answer: the row is marked and the editor's section lists the same pair, failing.
-        XCTAssertTrue(report.lowTokens.contains("text.muted"))
-        XCTAssertTrue(report.checks(of: "text.muted").contains { $0.bg == issue.check.bg && !$0.passes })
-        XCTAssertEqual(Set(report.checks.filter { !$0.passes }.map(\.fg)), report.lowTokens)
+    func testAPairThatFallsShortComesWithCoresFixAndTheFixClearsIt() throws {
+        let doc = try StudioDocument.open(theme: "Nord", environment: environment(), store: store())
+        XCTAssertTrue(doc.set("text.muted", to: "#333847"))
+        let fix = try XCTUnwrap(doc.contrastFix(for: "text.muted"))
+        XCTAssertTrue(fix.expression.hasPrefix("readable(#333847"))
+        XCTAssertTrue(doc.set("text.muted", to: fix.expression))
+        XCTAssertNil(doc.contrastFix(for: "text.muted"))
     }
 
-    func testUsedByIsCoresTableAndTheOutlinesAreWhatTheViewsDraw() {
-        let core = FfiTokenUses.all()
-        XCTAssertTrue(core.contains { $0.id == "dialog" }, "core lists the dialog, which macOS draws here")
-        let knowledge = GalleryKnowledge(uses: core)
-        XCTAssertEqual(knowledge.uses, core)
-        XCTAssertFalse(knowledge.drawn.contains { $0.id == "dialog" }, "the gallery outlines only what its views draw")
-        XCTAssertTrue(knowledge.drawn.first { $0.id == "neutral.chip" }?.draws(with: "metrics.radius_chip") == true, "the shared chip's corners")
+    // MARK: The few settings on core's rules
+
+    func testAThemeFromTwoColoursIsReadableInBothAppearances() throws {
+        let store = store()
+        for background in try ["#141a26", "#000000", "#231815", "#ffffff", "#f3f7f2"].map({ try XCTUnwrap(RGB($0)) }) {
+            for accent in ["#4c9dff", "#f2b84b", "#ff5c8a"].compactMap(RGB.init).map({ $0.accent(on: background) }) {
+                let doc = try StudioDocument.new(
+                    background: background, accent: accent, name: nil, environment: environment(), store: store)
+                XCTAssertEqual(doc.tokens.rgba(named: "primary")?.hex, accent.hex)
+                for appearance in [doc.appearance, doc.appearance == .dark ? .light : .dark] {
+                    doc.show(appearance)
+                    XCTAssertEqual(doc.appearance, appearance)
+                    XCTAssertEqual(doc.contrast.issues.map(\.check), [], "\(background.hex) with \(accent.hex), \(appearance)")
+                }
+            }
+        }
+    }
+
+    func testTheOtherAppearanceFollowsUntilItIsChangedItself() throws {
+        let doc = try StudioDocument.open(theme: "Wormhole Dark", environment: environment(), store: store())
+        doc.change(.accent) { $0.accent = RGB(hex: 0xff7a4d) }
+        doc.show(.light)
+        XCTAssertTrue(doc.follows)
+        let followed = try XCTUnwrap(doc.tokens.rgba(named: "primary"))
+        XCTAssertEqual(RGB(followed).hex, RGB(hex: 0xff7a4d).accent(on: .white).hex, "the same accent, dark enough for light")
+        doc.change(.accent) { $0.accent = RGB(hex: 0x008844) }
+        XCTAssertFalse(doc.follows)
+        doc.show(.dark)
+        XCTAssertEqual(doc.tokens.rgba(named: "primary")?.hex, "#ff7a4d")
+    }
+
+    func testAThemeMadeLightByItsBackgroundIsALightThemeAndItsOtherVersionIsDark() throws {
+        let doc = try StudioDocument.new(
+            background: RGB(hex: 0x141a26), accent: RGB(hex: 0x0070e0), name: "Paper", environment: environment(), store: store())
+        doc.change(.background) { $0.background = .white }
+        XCTAssertEqual(doc.appearance, .light)
+        doc.show(.dark)
+        XCTAssertEqual(doc.appearance, .dark)
+        XCTAssertEqual(RGB(doc.tokens.terminal.background).isLight, false)
+        doc.show(.light)
+        XCTAssertEqual(doc.tokens.terminal.background.hex, "#ffffff")
+        doc.undo()
+        doc.undo()
+        XCTAssertEqual(doc.appearance, .dark)
+    }
+
+    func testAVersionUnderAnotherNameIsFoundByItsAppearance() throws {
+        let doc = try StudioDocument.open(theme: "Wormhole Dark", environment: environment(), store: store())
+        doc.show(.light)
+        doc.rename("Family")
+        let file = try doc.save()
+        let text = try String(contentsOf: file, encoding: .utf8).replacingOccurrences(of: "\"name\": \"light\"", with: "\"name\": \"paper\"")
+        try text.write(to: file, atomically: true, encoding: .utf8)
+        let again = try StudioDocument.open(file: file, environment: environment(), store: store())
+        again.show(.dark)
+        XCTAssertEqual(again.shown, "dark")
+        XCTAssertTrue(again.offers(.light))
+        again.show(.light)
+        XCTAssertEqual(again.shown, "paper")
+    }
+
+    func testCornersAndLinesOfOneAppearanceAreSavedAndReadBack() throws {
+        let store = store()
+        let doc = try StudioDocument.open(theme: "Wormhole Dark", environment: environment(), store: store)
+        doc.show(.light)
+        let radius = doc.tokens.metrics.radius
+        doc.change(.corners) { $0.corners = 2 }
+        doc.change(.border) { $0.border = 2 }
+        doc.rename("Round")
+        let again = try StudioDocument.open(file: try doc.save(), environment: environment(), store: store)
+        again.show(.light)
+        XCTAssertEqual(again.tokens.metrics.radius, radius * 2)
+        again.show(.dark)
+        XCTAssertEqual(again.tokens.metrics.radius, radius)
     }
 
     // MARK: Picks (audit gap 7)
@@ -146,15 +205,13 @@ final class ThemeFilesFFITests: XCTestCase {
         XCTAssertTrue(doc.file.isV1)
         XCTAssertEqual(doc.name, "Untitled (from Nord)")
         XCTAssertFalse(doc.isDirty)
-        XCTAssertEqual(doc.origin(of: "terminal.background"), .base)
         XCTAssertEqual(doc.update.from, "Nord")
         XCTAssertTrue(doc.set("primary", to: "#ff6600"))
-        XCTAssertEqual(doc.origin(of: "primary"), .yours)
         XCTAssertEqual(doc.file.own("primary"), "#ff6600")
         XCTAssertTrue(doc.set("terminal.cursor_text", to: "#010101"), "a key version 1 spells differently")
         XCTAssertTrue(doc.file.root["terminal"]?.object?["cursor.text"] != nil)
-        doc.reset("primary")
-        XCTAssertNotEqual(doc.origin(of: "primary"), .yours)
+        doc.reset(["primary"])
+        XCTAssertNil(doc.file.own("primary"))
     }
 
     func testSavingANewCopyWritesVersionOneWithAnIdAndSetsThePickOnce() throws {
@@ -173,8 +230,7 @@ final class ThemeFilesFFITests: XCTestCase {
         // Opened again, it is edited in place, whatever format wrote it.
         let again = try StudioDocument.open(theme: "Dusk", environment: environment(), store: store)
         XCTAssertEqual(again.subject, .own(url))
-        XCTAssertEqual(again.origin(of: "primary"), .yours)
-        XCTAssertEqual(again.origin(of: "terminal.background"), .base)
+        XCTAssertEqual(again.file.own("primary"), "#ff6600")
     }
 
     func testAnOlderFileIsEditedInPlaceAndConvertedByItsFirstSave() throws {
@@ -207,7 +263,7 @@ final class ThemeFilesFFITests: XCTestCase {
         var stale = doc.file
         stale.root["base"] = .object(
             (stale.root["base"]?.object ?? [:]).merging(["ui": .object(["primary": .string("#010203")])]) { _, new in new })
-        try doc.take("stale") { $0 = stale }
+        try doc.replace("stale", with: stale)
         let rows = try XCTUnwrap(doc.updateRows())
         XCTAssertTrue(rows.changes.contains { $0.key == "ui.primary" && $0.old == "#010203" })
         doc.applyUpdate()

@@ -53,13 +53,4 @@ final class OutputsTests: XCTestCase {
         XCTAssertEqual(studio.document.notice, .copiedJSON(note: nil))
         XCTAssertEqual(NSPasteboard.general.changeCount, before)
     }
-
-    func testEverySpecimenHasItsOwnContentAndAnArea() {
-        let ids = GalleryCatalog.specimens.map(\.id)
-        XCTAssertEqual(Set(ids).count, ids.count)
-        // The GPUI gallery's topics (`studio/gallery/`), each as a specimen of its own.
-        for topic in ["sidebar", "tiles", "changes", "diff", "chrome", "find", "panes", "chips", "labels", "shape", "controls", "buttons", "inputs", "menus", "windows", "palette", "terminal", "code", "type", "metrics"] {
-            XCTAssertTrue(ids.contains(topic), topic)
-        }
-    }
 }

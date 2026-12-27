@@ -11,7 +11,10 @@ extension StudioDocument {
     public func refreshInUse() {
         let pick = store.shownPick
         switch subject {
-        case .untitled(let from): inUse = !isDirty && pick.caseInsensitiveCompare(from) == .orderedSame
+        case .untitled(let from):
+            // A pick of a bundled theme may be its id ("wormhole.dark").
+            let picked = environment.library.theme(id: pick)?.name ?? pick
+            inUse = !isDirty && picked.caseInsensitiveCompare(from) == .orderedSame
         case .own(let url):
             let id = file.id
             inUse = store.picks?.selects(pick, path: url.path) == true

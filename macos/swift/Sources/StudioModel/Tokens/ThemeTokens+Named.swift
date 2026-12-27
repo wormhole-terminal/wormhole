@@ -4,6 +4,21 @@
 import DesignSystem
 
 extension ThemeTokens {
+    /// A shape's measure in points by its token name; nil for a colour.
+    public func metric(_ token: String) -> Double? {
+        guard case .metric(let key) = TokenPath(token) else { return nil }
+        return switch key {
+        case "radius_sm": metrics.radiusSm
+        case "radius_chip": metrics.radiusChip
+        case "radius": metrics.radius
+        case "radius_lg": metrics.radiusLg
+        case "border_width": metrics.borderWidth
+        case "divider_width": metrics.dividerWidth
+        case "focus_ring_width": metrics.focusRingWidth
+        default: nil
+        }
+    }
+
     public func colorValue(of token: String) -> RGBA? {
         switch TokenPath(token) {
         case .ansi(let slot): return terminal.ansi[slot]

@@ -75,9 +75,12 @@ final class AppController: NSObject, NSApplicationDelegate {
     /// The chip that follows a terminal dragged out of its window, and the growth the next window opens with (`TearOff/`).
     let tearChip = TearOffChip()
     var growing: TearOffGrow.Start?
-    /// The fonts and colours every terminal is drawn with: Settings' and the theme's.
+    /// The fonts and colours every terminal is drawn with, the Studio's sample ones too: Settings' and the theme's.
     private(set) lazy var terminalLook = TerminalLook(
-        terminals: { [weak self] in self?.sessions.map(\.hub.terminals) ?? [] }, engineProfile: windowsHost.profile)
+        terminals: { [weak self] in
+            guard let self else { return [] }
+            return sessions.map(\.hub.terminals) + [studio.stage?.terminals].compactMap { $0 }
+        }, engineProfile: windowsHost.profile)
     /// The settings the window follows, whether or not the Settings window is open: the core's when real.
     lazy var settingsModel = AppSettings.makeModel(app: self)
     private(set) lazy var studio = StudioLauncher(

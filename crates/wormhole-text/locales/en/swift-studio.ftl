@@ -1,40 +1,12 @@
 # Words of the Swift app's Theme Studio, font picker, terminal view and key caps that the GPUI app has no line for.
 # The ids follow the areas of the other catalogs (`studio-`, `terminal-`, `notice-`, `settings-fonts-`).
 
-## Theme Studio: the theme menu, the token editor and the token list
+## Theme Studio
 
-studio-save-more = More ways to save
 studio-name-field = Theme name
-studio-list-label = Tokens
-studio-filter-clear = Clear the filter
-studio-editor-label = Token editor
-
-# The rule line of a token that follows the terminal's palette (the GPUI app names the theme: studio-rule-palette).
-studio-rule-palette-short = From the terminal's palette. Typing a value overrides it.
 
 # The question before a theme file goes to the Trash; the first line is settings-appearance-trash-message.
 studio-trash-detail = A theme in use falls back to the default theme, and unsaved edits are dropped.
-
-# What VoiceOver says of a group of tokens in the list: whether it is open.
-studio-band-expanded = expanded
-studio-band-collapsed = collapsed
-
-# VoiceOver's hint on a group of tokens. { $count } is how many fall short of a contrast minimum.
-studio-band-low-hint = { $count ->
-    [one] 1 falls short of a contrast minimum
-   *[other] { $count } fall short of a contrast minimum
-}
-
-# VoiceOver's hint on one token of the list.
-studio-row-low-hint = falls short of a contrast minimum
-
-## Theme Studio: contrast
-
-studio-contrast-passes = passes
-studio-contrast-falls-short = falls short
-
-# What VoiceOver says of a contrast check's value. { $ratio } is the contrast, { $min } the minimum.
-studio-contrast-ratio-spoken = { $ratio } to 1, minimum { $min }
 
 ## Theme Studio: theme files
 
@@ -43,31 +15,113 @@ studio-folder-too-large = A theme file is at most 256 KiB.
 # { $name } is the file's name.
 studio-folder-link = { $name } is a link, which is never followed.
 
-## Theme Studio: the gallery
+## Theme Studio: The toolbar
+studio-new-theme = New Theme
+studio-new-from-scratch = From Scratch…
+studio-new-from-theme = From a Theme…
+studio-preview-menu = Preview
+studio-preview-sidebar = Sidebar
+studio-preview-panel = Right Panel
+studio-preview-panel-shows = Right Panel Shows
+studio-more = More
+studio-use-theme = Use This Theme
 
-studio-gallery-label = Gallery
-studio-gallery-areas = Show the part of the app
+## Theme Studio: The Theme tab
+studio-based-on = Based on
+studio-based-on-nothing = Nothing, made from scratch
+studio-section-colors = Colours
+studio-section-terminal = Terminal colours
+studio-contrast-soft = Soft
+studio-contrast-strong = Strong
+studio-strength-muted = Muted
+studio-strength-vivid = Vivid
+studio-section-shape = Shape
+studio-corners-square = Square
+studio-corners-round = Round
+studio-sixteen-colors = The terminal’s 16 colours
+studio-every-color = Every single colour
+studio-open-fine-tune = Open Fine-Tune
+studio-follows-note = A theme that follows another version sets only what you change here.
+studio-worked-out-note = Everything else in the app follows these settings.
+studio-reset-hint = Back to the worked-out value
 
-# VoiceOver's value of a specimen that draws the selected token.
-studio-gallery-uses-selected = uses the selected token
-studio-gallery-show-palette = Show the palette
-studio-gallery-show-sheet = Show the shortcut sheet
-studio-gallery-turn-count = Turn the counts over
-studio-gallery-play-status = Play a status change
-# Over the counts the gallery cannot hold part-way, shown as they are before and after.
-studio-gallery-counts-before-after = A count turns over by the system’s own transition, which cannot be held half way: before and after.
+## Theme Studio: The Window tab
+studio-window-background = Background
+studio-window-sidebar = Sidebar
+studio-window-terminal = Terminal
+studio-window-more = More
+studio-window-text-size = Text size
+studio-window-note = These are your own settings. They change your windows right away and stay the same with every theme.
 
-# Under a control of the gallery that macOS draws, not the theme.
-studio-gallery-system-tooltip = macOS draws tooltips; a theme does not change them.
-studio-gallery-tooltip-here = Rest the pointer here
-studio-gallery-tooltip-sample = A tooltip explains a control
-studio-gallery-system-menu = macOS draws menus; a theme does not change them.
-studio-gallery-show-menu = Open a menu
-studio-gallery-system-dialog = macOS draws questions as its own alerts; a theme does not change them.
-studio-gallery-show-dialog = Show a question
-studio-gallery-system-scrollbar = macOS draws the scroll bars; a theme does not change them.
-studio-gallery-system-about = About Wormhole is the system’s own panel; a theme does not change it.
-studio-gallery-show-about = Show About Wormhole
+## Theme Studio: Fine-Tune
+studio-fine-search = Search colours
+studio-fine-changed = Changed
+studio-fine-changed-hint = Show only what you set by hand
+studio-fine-nothing = Nothing changed by hand
+studio-fine-nothing-note = Set a colour here and it stays as it is, whatever the settings say.
+studio-fine-low-contrast = Hard to read here. Click to fix it.
+
+## Theme Studio: New Theme
+studio-new-scratch-note = Pick two colours. The rest is worked out from them, and you can change all of it later.
+studio-new-copy-note = You get a copy to change. The original stays as it is.
+studio-new-search = Search themes
+studio-new-default-name = My Theme
+studio-new-create = Create
+studio-backdrops = Preview background
+studio-unsaved-lost = Your changes are lost if you don’t save them.
+
+## Theme Studio: the choices
+studio-start-scratch = From Scratch
+studio-start-theme = From a Theme
+studio-tab-theme = Theme
+studio-tab-window = Window
+studio-tab-fine = Fine-Tune
+studio-style-own = Theme’s own
+studio-style-balanced = Balanced
+studio-style-pastel = Pastel
+studio-style-neon = Neon
+studio-style-earthy = Earthy
+studio-style-mono = One colour
+studio-backdrop-grey = Grey
+studio-backdrop-black = Black
+studio-backdrop-white = White
+studio-backdrop-dunes = Dunes
+studio-backdrop-currents = Currents
+studio-backdrop-shapes = Shapes
+studio-lines-none = None
+studio-lines-thin = Thin
+studio-lines-bold = Bold
+studio-ansi-black = Black
+studio-ansi-red = Red
+studio-ansi-green = Green
+studio-ansi-yellow = Yellow
+studio-ansi-blue = Blue
+studio-ansi-magenta = Magenta
+studio-ansi-cyan = Cyan
+studio-ansi-white = White
+# { $name } is one of the eight colours above.
+studio-ansi-bright = Bright { $name }
+# { $value } is a size.
+studio-points = { $value } pt
+# { $count } is how many values there are.
+studio-fine-search-count = Search { $count } values
+# { $count } is how many were set by hand.
+studio-fine-reset-all = Reset All ({ $count })
+# The line under the window's title: this appearance is worked out from the other one.
+studio-follows-light = Follows Light
+studio-follows-dark = Follows Dark
+
+## Theme Studio: the settings, as the inspector and Undo name them
+studio-undo-reset-all = Reset All Colours
+studio-setting-background = Background
+studio-setting-accent = Accent
+studio-setting-text = Text
+studio-setting-branch = Branch names
+studio-setting-style = Style
+studio-setting-contrast = Contrast
+studio-setting-strength = Strength
+studio-setting-corners = Corners
+studio-setting-lines = Lines
 
 ## The font picker
 
@@ -179,7 +233,3 @@ keycap-delete = Delete
 keycap-return = Return
 keycap-escape = Escape
 keycap-tab = Tab
-studio-changed-dot = Changed
-
-# The faint word beside a function in the expression field's list of names (a colour says its group there).
-studio-completion-function = function

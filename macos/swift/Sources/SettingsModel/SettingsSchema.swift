@@ -15,7 +15,7 @@ public struct SettingsSchema: Sendable {
         public let keys: [String]
         /// A warning that stays on the page instead of behind the (i).
         public let visibleHint: Bool
-        public let control: ControlSpec
+        public fileprivate(set) var control: ControlSpec
         /// The optional feature the row is about (`notes`), so a window with it off can hide the row.
         public let feature: String?
         public let visibleWhen: [Condition]?
@@ -72,11 +72,15 @@ public struct SettingsSchema: Sendable {
 
     /// These pages without the rows `ids` name: a build that has no use for a row (the beta has one update channel and must not
     /// install a global command line tool) never shows it, and search never finds it, since both read this schema. A group
-    /// that loses every row goes with them: its title would stand over nothing.
+    /// that loses every row goes with them: its title would stand over nothing. A checkbox among several goes by its own key.
     public func hiding(_ ids: Set<String>) -> SettingsSchema {
         guard !ids.isEmpty else { return self }
         func kept(_ group: Group) -> Group? {
-            let entries = group.entries.filter { !ids.contains($0.id) }
+            var entries = group.entries.filter { !ids.contains($0.id) }
+            for index in entries.indices {
+                guard case .checkboxes(let boxes) = entries[index].control else { continue }
+                entries[index].control = .checkboxes(boxes.filter { !ids.contains($0.key) })
+            }
             guard !entries.isEmpty || group.entries.isEmpty else { return nil }
             return Group(title: group.title, blurb: group.blurb, aside: group.aside, entries: entries)
         }

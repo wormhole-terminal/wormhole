@@ -91,15 +91,15 @@ system panel. Start a normal (not `--background`) instance as in the setup above
 
 24. Press ⌥⌘, (View ▸ Theme Studio) with the Studio closed, then again with it open. **Expect** the window to open and then to close (with the
     "Do you want to save the changes" sheet when there are edits), not to come forward.
-25. Click the theme's name in the Studio's title row. **Expect** the menu: Your Themes (the one being edited checked), New Theme…, New Theme From ▸ (yours, then Wormhole ▸ and the families, a family
-    with a light and a dark one as a submenu), Duplicate “name” (⇧⌘S), Rename…, Move to Trash… (own file only), Add Light or Dark Appearance
-    (a single theme only), Update from X… (greyed "Up to date with X" or "X is unavailable" when there is nothing to do), Revert to Saved, Revert To ▸ Browse All Versions….
-26. Change a token's value, open the Edit menu. **Expect** "Undo Change “primary”"; ⌘Z undoes it and the item then reads "Redo Change “primary”"
+25. Click New Theme in the Studio's toolbar. **Expect** a menu: From Scratch… and From a Theme… (a sheet: two colours and a sample, or the
+    themes, yours first and searchable; a name; Create opens it), Duplicate “name” (⇧⌘S), and Your Themes (the one being edited checked).
+    The … menu has Use, Revert to Saved, Versions…, Update from X… (only when X changed), Export JSON…, Copy JSON and Move to Trash….
+26. Change a value in Fine-Tune, open the Edit menu. **Expect** "Undo Change “primary”"; ⌘Z undoes it and the item then reads "Redo Change “primary”"
     (inside a text field ⌘Z is the field's own).
 27. Export JSON… and save into a new folder, then Export JSON… again. **Expect** the second panel to start in that folder, also after
     quitting and starting the app again.
-28. Open a theme that is not in use (New Theme From ▸ Nord, with Wormhole Dark picked). **Expect** a "Preview" chip with Use beside the title:
-    Use saves (it asks for a name first) and makes the theme the pick of its appearance in Settings → Appearance.
+28. Make a theme from one that is not in use (From a Theme… ▸ Nord, with Wormhole Dark picked), then … ▸ Use. **Expect** the theme to be saved
+    (it asks for a name first when it has none) and to be the pick of its appearance in Settings → Appearance.
 29. Put a Zed icon theme folder in the data folder's `icon-themes/`, turn on the Icon themes feature flag and pick it under Settings → Appearance →
     File icon theme. **Expect** the Files tab and the Changes rows to draw its icons, "None" to draw the system's symbols, and the bundled
     Wormhole Icons again with the flag off.

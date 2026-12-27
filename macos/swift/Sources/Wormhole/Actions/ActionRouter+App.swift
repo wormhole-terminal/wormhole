@@ -23,7 +23,7 @@ extension ActionRouter {
             "checkForUpdates": { [unowned self] in app.aux.showUpdates() },
             "licenses": { [unowned self] in app.aux.showLicenses() },
             "sessionHosts": { [unowned self] in app.aux.showHosts() },
-            "themeStudio": { [unowned self] in app.studio.toggle() },
+            "themeStudio": { [unowned self] in app.studio.toggle(app: app) },
             "openFolder": { [unowned self] in app.openFolder() },
             "showLogs": { [unowned self] in app.showLogs() },
             "quitAndEndAll": { [unowned self] in app.quit(endAll: true) },

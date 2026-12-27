@@ -14,6 +14,8 @@ and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html); 
   and what runs in each terminal on its row, coding agents among it.
 - Wormhole Beta installs beside Wormhole 1.x, with its own settings and data: it doesn't read or change
   anything of 1.x's. It updates itself from the beta channel.
+- Theme Studio makes a theme from a few choices, two colours to start with, and shows it on the whole window as you
+  go. Fine-Tune has every single colour for when you want it.
 - It needs macOS 26 or later.
 
 [Unreleased]: https://github.com/wormhole-terminal/wormhole/commits/main

@@ -4,7 +4,6 @@
 import AuxModel
 import Foundation
 import SettingsModel
-import StudioModel
 #if WITH_UNIFFI
     import AuxBridge
 #endif
@@ -61,27 +60,5 @@ extension AppController {
             self.reply("probe \(argument): rows=\(probes.list?.rows.map { "\($0.id):\($0.state)" } ?? []) sheet=\(probes.open.map { "\($0.sheet)" } ?? "none") notice=\(probes.notice ?? "-")")
         }
         return true
-    }
-
-    /// `studio-do state|area <name>|select <token>|set <token> <value>|reset <token>|rename <name>|undo|redo|save|revert|versions` on the open Studio's draft.
-    private func runStudio(_ argument: String) {
-        guard let document = studio.document else { return reply("error: the Studio is not open (`studio`)") }
-        let words = argument.split(separator: " ", maxSplits: 2).map(String.init)
-        if runStudioSession(words) { return }
-        var said = ""
-        switch words.first {
-        case "set": said = " ok=\(words.count == 3 && document.set(words[1], to: words[2]))"
-        case "reset": said = " ok=\(words.count > 1 && document.reset(words[1]))"
-        case "rename": document.rename(words.dropFirst().joined(separator: " "))
-        case "area": document.filter.area = words.count > 1 ? StudioArea(rawValue: words[1]) ?? .all : .all
-        case "select": document.selected = words.count > 1 ? words[1] : nil
-        case "undo": document.undo()
-        case "redo": document.redo()
-        case "revert": document.revertToSaved()
-        case "save": said = (try? document.save()).map { " saved=\($0.path)" } ?? " save failed"
-        case "versions": said = " versions=\(document.versionRows().count)"
-        default: break
-        }
-        reply("studio-do \(argument)\(said): name=\(document.name) dirty=\(document.isDirty) changes=\(document.changeCount) counts=\(document.counts) issues=\(document.contrastIssues.count) undo=\(document.undoLabel ?? "-") redo=\(document.redoLabel ?? "-")")
     }
 }

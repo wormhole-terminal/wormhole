@@ -113,9 +113,9 @@ private struct PanelTabButton: View {
 
 extension PanelTab {
     /// The tabs in the GPUI app's order, which the model's own order (the enum's) is not.
-    static let barOrder: [PanelTab] = [.changes, .history, .usage, .files]
+    public static let barOrder: [PanelTab] = [.changes, .history, .usage, .files]
 
-    var title: String { rawValue.capitalized }
+    public var title: String { rawValue.capitalized }
 
     /// Lucide's git-compare, git-commit-horizontal, gauge and folder-tree, as the GPUI app's tabs draw them.
     var lucide: Lucide? {

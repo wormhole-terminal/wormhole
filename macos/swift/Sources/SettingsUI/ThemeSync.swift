@@ -12,7 +12,6 @@ public enum ThemeSync {
         store.textScale = SettingsMetric.textScale(values["settings_text_size"]?.string)
         var secondary = SecondaryLook()
         secondary.settings = values["settings_translucent"]?.bool ?? true
-        secondary.studio = values["studio_translucent"]?.bool ?? true
         secondary.hosts = values["hosts_translucent"]?.bool ?? true
         secondary.opacity = values["opacity"]?.number.map { min(max($0, 0.3), 1) } ?? 0.8
         secondary.blur = values["blur"]?.bool ?? true

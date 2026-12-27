@@ -45,23 +45,24 @@ extension StudioDocument {
     }
 
     private func writeOwn(_ url: URL, check: Bool) throws -> URL {
-        var draft = file
+        var next = recipe
         var converted = false
         // A theme with no id stored keeps the one it answered to (core's `save_id` keeps the file's own), so a rename
         // does not leave its earlier saves under an id it no longer has.
-        if draft.isV1, draft.id == nil, let files = environment.files { draft.id = files.newID(name: name, itself: url) }
-        if !draft.isV1, let files = environment.files {
+        if next.start.isV1, next.start.id == nil, let files = environment.files { next.start.id = files.newID(name: name, itself: url) }
+        if !next.start.isV1, let files = environment.files {
             // The first save of a theme in the older format writes the new one: nothing on screen may change.
             let id = files.newID(name: name, itself: url)
-            guard let text = try? files.convert(file.json(), id: id), let made = try? ThemeFile(parsing: text) else { throw SaveError.convert }
-            (draft, converted) = (made, true)
+            guard let text = try? files.convert(next.start.json(), id: id), let made = try? ThemeFile(parsing: text) else { throw SaveError.convert }
+            (next.start, converted) = (made, true)
         }
+        let draft = try file(of: next)
         if check, let disk, (try? folder.read(url)) != disk { throw SaveError.changedOnDisk }
         let was = saved.name
         let text = try canonical(draft)
         let lostComments = Self.hasComments(disk ?? "")
         try folder.write(text, to: url)
-        file = draft
+        (recipe, file) = (next, draft)
         finish(url: url, text: text, new: false, converted: converted, lostComments: lostComments)
         if was != draft.name { renamePicks(from: was ?? "", url: url) }
         return url
@@ -72,13 +73,14 @@ extension StudioDocument {
         if known.versions.contains(name.lowercased()) { throw SaveError.nameTaken(name) }
         let same = known.themes[name.lowercased()]
         if same != nil, !replacing { throw SaveError.exists(name) }
-        var draft = file
-        if draft.isV1, draft.id == nil, let files = environment.files { draft.id = files.newID(name: name, itself: same) }
+        var next = recipe
+        if next.start.isV1, next.start.id == nil, let files = environment.files { next.start.id = files.newID(name: name, itself: same) }
+        let draft = try file(of: next)
         let target = same ?? freeFile(for: name)
         let text = try canonical(draft)
         let lostComments = same.flatMap { try? folder.read($0) }.map(Self.hasComments) ?? false
         try folder.write(text, to: target)
-        file = draft
+        (recipe, file) = (next, draft)
         finish(url: target, text: text, new: true, converted: false, lostComments: lostComments)
         return target
     }
@@ -104,8 +106,8 @@ extension StudioDocument {
         (disk, saved) = (text, file)
         store.reloadThemes()
         let set = pickAfterSave(url)
-        // The preview ends (the theme itself shows now); the next edit previews again.
-        store.preview = nil
+        // Every window goes on showing the theme while the Studio is open, whichever theme is the pick now.
+        store.preview = theme
         var line = set ? StudioText.savedAndSet(url.path) : StudioText.saved(url.path)
         if converted { line += " " + StudioText.savedConverted }
         if lostComments { line += " " + StudioText.savedComments }
@@ -197,7 +199,7 @@ extension StudioDocument {
         case SaveError.exists(let taken): notice = .failed(StudioText.nameTaken(taken))
         case SaveError.newer: notice = .failed(StudioText.newerFile)
         case SaveError.convert: notice = .failed(StudioText.convertFailed)
-        default: notice = .failed(StudioText.saveFailed((error as? LocalizedError)?.errorDescription ?? "\(error)"))
+        default: notice = .failed(StudioText.saveFailed(Self.reason(error)))
         }
     }
 
@@ -229,12 +231,4 @@ extension StudioDocument {
         }
         return false
     }
-}
-
-extension StudioDocument {
-    /// How many tokens differ from the file as saved, for "3 changes. Your changes are lost if you don't save them."
-    public var changeCount: Int { ThemeFile.changedTokens(saved, file, among: groups.flatMap(\.tokens)).count }
-
-    /// The resolved draft, to show in every window (after another theme was opened).
-    public var themePreview: Theme { theme }
 }

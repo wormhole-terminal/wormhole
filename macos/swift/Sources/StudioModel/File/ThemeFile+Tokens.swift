@@ -1,53 +1,38 @@
-// A token's value in a file, by name. In a pair of versions a value lives in exactly one of the top (both
-// versions) and the shown version: the token's own kind decides where a new one goes, and moving it between
-// them is one change (`studio/document/places.rs`). `group` is the token's catalogue group, which says
-// whether it is shared by default (the primary is; surfaces and text are not).
+// A token's value in a file, by name. In a pair a value at the top is both versions'; one set while a version is shown is that
+// version's alone, and the other keeps what it had.
 
 import Foundation
 
 extension ThemeFile {
-    /// Where a value is written.
-    public enum Place: Sendable, Equatable { case top, version }
-
     /// The value the file sets itself for `token` while `version` is edited: the version's, else the top's.
     public func own(_ token: String, in version: String? = nil) -> String? {
         let path = TokenPath(token)
         return versionIndex(version).flatMap { layer(at: $0).value(of: path) } ?? layer(at: nil).value(of: path)
     }
 
-    /// The value as it is in the top or the version alone.
-    public func own(_ token: String, at place: Place, version: String?) -> String? {
+    /// Sets (or with `nil` removes) the value for `version`.
+    public mutating func set(_ token: String, _ value: String?, version: String? = nil) {
         let path = TokenPath(token)
-        return layer(at: place == .top ? nil : versionIndex(version)).value(of: path)
-    }
-
-    /// Where `token`'s value is, or would go if it were set.
-    public func place(of token: String, version: String?, group: String?) -> Place {
-        guard isPair, let index = versionIndex(version) else { return .top }
-        let path = TokenPath(token)
-        if layer(at: index).value(of: path) != nil { return .version }
-        if layer(at: nil).value(of: path) != nil || path.isShared(group: group) { return .top }
-        return .version
-    }
-
-    /// Sets (or with `nil` removes) the value, where `place(of:)` says it lives.
-    public mutating func set(_ token: String, _ value: String?, version: String? = nil, group: String? = nil) {
-        let target = place(of: token, version: version, group: group)
-        write(token, value, at: target, version: version)
-    }
-
-    /// Moves a value between "both versions" and "this version only", keeping what it is.
-    public mutating func move(_ token: String, to place: Place, version: String?) {
-        let current = self.place(of: token, version: version, group: nil)
-        guard current != place, let value = own(token, at: current, version: version) else { return }
-        write(token, nil, at: current, version: version)
-        write(token, value, at: place, version: version)
-    }
-
-    private mutating func write(_ token: String, _ value: String?, at place: Place, version: String?) {
-        let index = place == .top ? nil : versionIndex(version)
+        var top = layer(at: nil)
+        guard let index = versionIndex(version) else {
+            top.set(path, value)
+            return store(top, at: nil)
+        }
         var target = layer(at: index)
-        target.set(TokenPath(token), value)
+        if let shared = top[path] {
+            // A style keeps its bold and italic in the version too.
+            if target[path] == nil { target[path] = shared }
+            if value == nil {
+                for other in versions.indices where other != index {
+                    var layer = layer(at: other)
+                    if layer[path] == nil { layer[path] = shared; store(layer, at: other) }
+                }
+                top = layer(at: nil)
+                top[path] = nil
+                store(top, at: nil)
+            }
+        }
+        target.set(path, value)
         store(target, at: index)
     }
 

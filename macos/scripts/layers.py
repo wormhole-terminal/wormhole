@@ -41,7 +41,7 @@ TABLE: dict[str, tuple[str, int]] = {
     "SidebarUI": ("ui", 0), "FontPickerUI": ("ui", 0), "PanelUI": ("ui", 1), "PaletteUI": ("ui", 1), "PanesUI": ("ui", 1),
     "SettingsUI": ("ui", 2), "PlatformUI": ("ui", 1), "AuxWindows": ("ui", 1), "TerminalUI": ("ui", 1),
     "TerminalMetal": ("ui", 1),
-    "StudioUI": ("ui", 3), "WindowUI": ("ui", 4),
+    "WindowUI": ("ui", 3), "StudioUI": ("ui", 4),
     "WorkspaceBridge": ("bridge", 1), "FilesBridge": ("bridge", 1), "GitBridge": ("bridge", 1),
     "SettingsBridge": ("bridge", 1), "StudioBridge": ("bridge", 1), "AuxBridge": ("bridge", 1), "HookBridge": ("bridge", 1),
     "PlatformBridge": ("bridge", 1), "WordsBridge": ("bridge", 1), "WindowsBridge": ("bridge", 2),
@@ -125,7 +125,7 @@ def selftest() -> int:
     cases = [
         ("WorkspaceModel", "DesignSystem", True), ("PanelModel", "WorkspaceModel", False),
         ("PanelModel", "PaletteModel", True), ("SidebarUI", "PanelModel", False),
-        ("SidebarUI", "PanelUI", True), ("WindowUI", "StudioUI", False), ("StudioUI", "WindowUI", True),
+        ("SidebarUI", "PanelUI", True), ("StudioUI", "WindowUI", False), ("WindowUI", "StudioUI", True),
         ("PanelUI", "UniFFISource", True), ("FilesBridge", "PanelUI", True),
         ("WindowsBridge", "WorkspaceBridge", False), ("WorkspaceBridge", "WindowsBridge", True),
         ("Wormhole", "WindowUI", False), ("WindowUI", "Wormhole", True),

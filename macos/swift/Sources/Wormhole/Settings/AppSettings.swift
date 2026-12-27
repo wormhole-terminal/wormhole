@@ -21,7 +21,7 @@ enum AppSettings {
         #endif
         model.refreshNotify = { [weak app] in app?.notices?.rereadPermission() }
         model.onRecording = { [weak app] in app?.hotkey?.pause($0) }
-        model.openStudio = { [weak app] in app?.studio.show() }
+        model.openStudio = { [weak app] in app.map { $0.studio.show(app: $0) } }
         model.hotkeyError = { [weak app] in app?.hotkey?.error }
         model.leaveZen = { [weak app] in app?.setZen(false) }
         return model
@@ -32,11 +32,12 @@ enum AppSettings {
         /// the terminals are shown: they are the sidebar's list, whatever `terminals_in` holds in a config.json from the 1.x app.
         /// A row counts no notes and tasks, and there is no Project folders page: this app has neither. Nor does it offer the
         /// core's profiles, so the rows that name one and delete one are not there.
+        /// The Theme Studio is a window of the system's own look, so there is no choice of a see-through one.
         /// A build that baked its channel in (the beta) has one channel, so the row that picks it is not there, and must not
         /// install a global `wh`, which would replace the shipped app's (`/usr/local/bin/wh`): the Command line tool row is
         /// not there either.
         private static var hiddenRows: Set<String> {
-            let never: Set<String> = ["hotkey-action", "terminals-in", "sidebar-notes", "projects", "profile-name", "profile-delete"]
+            let never: Set<String> = ["hotkey-action", "terminals-in", "sidebar-notes", "projects", "profile-name", "profile-delete", "studio_translucent"]
             return AuxBridge.bakedChannel() == nil ? never : never.union(["update-channel", "cli-tool"])
         }
     #endif

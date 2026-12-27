@@ -1,7 +1,7 @@
 // text-file: a developer tool's note (inspect mode), English like the GPUI inspector's; never interface text
 // The note inspect mode copies, in the GPUI inspector's format (`inspector/edit.rs`): where the element is built and
 // what it is called, the line of code, then its size and style in the design system's terms, then the tokens it is
-// drawn with (the Studio gallery's table, core's `TOKEN_USES`):
+// drawn with (`ComponentTokens`):
 //
 //   SidebarUI/RowView.swift:42  sidebar.row
 //     Row(isSelected: selected, selection: space) {
@@ -13,7 +13,6 @@
 
 import DesignSystem
 import Foundation
-import StudioUI
 
 @MainActor
 enum InspectNote {
@@ -34,10 +33,8 @@ enum InspectNote {
         return element.site.style.isEmpty ? size : "\(size) · \(element.site.style)"
     }
 
-    /// The tokens the component `id` is drawn with; none for an element the gallery's table does not have.
-    static func tokens(of id: String) -> [String] { uses[id] ?? [] }
-
-    private static let uses = Dictionary(GalleryKnowledge().drawn.map { ($0.id, $0.tokens) }, uniquingKeysWith: { first, _ in first })
+    /// The tokens the component `id` is drawn with; none for an element the table does not have.
+    static func tokens(of id: String) -> [String] { ComponentTokens.all[id] ?? [] }
 
     /// Source files by `#fileID`, split into lines.
     private static var sources: [String: [String]?] = [:]

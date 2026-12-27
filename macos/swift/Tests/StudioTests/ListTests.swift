@@ -5,48 +5,14 @@ import XCTest
 
 @MainActor
 final class ListTests: XCTestCase {
-    func testEveryCatalogueTokenIsInExactlyOneBand() throws {
-        let groups = TokenGroup.all(syntaxRoots: CoreKnowledge().syntaxRoots(among: ThemeLibrary.bundled.themes[0].tokens().syntaxKeys))
+    func testEveryTokenIsInExactlyOneGroupTheTerminalsFirst() throws {
+        let theme = ThemeLibrary.bundled.themes[0]
+        let groups = TokenGroup.all(syntaxKeys: Array(theme.tokens().syntaxKeys))
         let listed = groups.flatMap(\.tokens)
         for info in ThemeLibrary.bundled.catalog { XCTAssertEqual(listed.filter { $0 == info.name }.count, 1, info.name) }
-        XCTAssertEqual(groups.map(\.name).suffix(3), ["Terminal", "Terminal ANSI", "Syntax"])
-        let syntax = try XCTUnwrap(groups.last).tokens
-        XCTAssertTrue(syntax.contains("syntax.keyword") && !syntax.contains("syntax.keyword.control"), "it follows keyword")
-    }
-
-    func testTheFilterKeepsWhatShowQueryAndAreaKeep() {
-        let groups = [TokenGroup(name: "Chrome", tokens: ["sidebar.row.selected", "band"]), TokenGroup(name: "Text", tokens: ["text.link"])]
-        let facts = TokenFilter.Facts(
-            origin: { $0 == "band" ? .yours : .workedOut }, low: { $0 == "text.link" },
-            inArea: { name, area in area == .sidebar && name.hasPrefix("sidebar") })
-        var filter = TokenFilter()
-        XCTAssertEqual(filter.visible(groups, facts: facts), groups)
-        filter.show = .yours
-        XCTAssertEqual(filter.visible(groups, facts: facts).map(\.tokens), [["band"]])
-        filter.show = .lowContrast
-        XCTAssertEqual(filter.visible(groups, facts: facts).map(\.tokens), [["text.link"]])
-        filter = TokenFilter()
-        filter.query = "ROW.SEL"
-        XCTAssertEqual(filter.visible(groups, facts: facts).map(\.tokens), [["sidebar.row.selected"]])
-        filter.query = "text"
-        XCTAssertEqual(filter.visible(groups, facts: facts).map(\.name), ["Text"], "a band's own name keeps all its tokens")
-        filter = TokenFilter()
-        filter.area = .sidebar
-        XCTAssertEqual(filter.visible(groups, facts: facts).map(\.tokens), [["sidebar.row.selected"]])
-        XCTAssertTrue(filter.isFiltering)
-    }
-
-    func testRulesAreCoresAndFollowersAreFoundFromThem() {
-        let knowledge = CoreKnowledge()
-        XCTAssertEqual(knowledge.rule(for: "state.selected", appearance: .dark), "primary / 14%")
-        XCTAssertEqual(knowledge.rule(for: "surface.panel", appearance: .light), "mix(surface.window, #000, 4%)")
-        XCTAssertEqual(knowledge.rule(for: "metrics.radius_chip", appearance: .dark), "radius_sm")
-        XCTAssertEqual(knowledge.rule(for: "agent.bell", appearance: .dark), "#ff9e64")
-        XCTAssertNil(knowledge.rule(for: "terminal.background", appearance: .dark))
-        let followers = knowledge.followers(of: "primary.hover", among: ["checkbox.checked", "primary", "agent.working"], appearance: .dark)
-        XCTAssertEqual(followers, [])
-        XCTAssertTrue(knowledge.followers(of: "primary", among: ["checkbox.checked", "state.selected", "surface.panel"], appearance: .dark)
-            .contains("checkbox.checked"))
+        XCTAssertEqual(Set(groups.map(\.id)).count, groups.count)
+        XCTAssertEqual(groups.first?.name, "Terminal")
+        XCTAssertEqual(groups.last?.name, "Syntax")
     }
 
     func testFileNames() {
@@ -56,23 +22,5 @@ final class ListTests: XCTestCase {
         XCTAssertEqual(ThemeFileNames.exportName("…"), "theme.json")
         XCTAssertEqual(ThemeFileNames.copyName("Dusk") { _ in false }, "Dusk copy")
         XCTAssertEqual(ThemeFileNames.copyName("Dusk") { $0 == "Dusk copy" || $0 == "Dusk copy 2" }, "Dusk copy 3")
-    }
-}
-
-final class CompletionTests: XCTestCase {
-    private let names = ["primary", "primary.hover", "surface.window", "surface.panel", "text.primary"]
-
-    func testATakenCompletionReplacesTheWordTheCaretIsInAndLeavesTheCaretAfterIt() {
-        let offered = FieldCompletions(range: 13..<23, items: [FieldCompletion(label: "surface.window", insert: "surface.window", function: false)])
-        let taken = offered.taking(offered.items[0], in: "mix(primary, surface.wi")
-        XCTAssertEqual(taken.text, "mix(primary, surface.window")
-        XCTAssertEqual(taken.caret, 27)
-    }
-
-    func testTheClosestNameForAMistake() {
-        XCTAssertEqual(NameCompletion.closest(to: "primery", among: names), "primary")
-        XCTAssertEqual(NameCompletion.closest(to: "surface.windw", among: names), "surface.window")
-        XCTAssertNil(NameCompletion.closest(to: "zzzzzz", among: names))
-        XCTAssertEqual(NameCompletion.unknownName(in: "Unknown token “primery” at 1:1."), "primery")
     }
 }

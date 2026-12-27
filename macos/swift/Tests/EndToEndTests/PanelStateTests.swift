@@ -58,19 +58,6 @@ extension EndToEnd {
         }
     }
 
-    @Test("Studio: mix(pri lists primary colours and the functions marked function; a finished name offers nothing (287, 1137)")
-    @MainActor func studioCompletions() async throws {
-        try await Instance.with { app in
-            await app.send(["studio"])
-            await app.until("studio-select primary") { !$0.hasPrefix("error") }
-            let list = Readout(await app.reply("studio-complete mix(pri"))
-            app.expect(list.all("item").contains { $0.label.hasPrefix("primary") }, "primary names:\n\(list.text)")
-            let functions = Readout(await app.reply("studio-complete mi"))
-            app.expect(functions.all("item").contains { $0.has("function") && $0.label.hasPrefix("mix(") }, "mix marked function:\n\(functions.text)")
-            app.expect(await app.reply("studio-complete primary"), contains: "items=0")
-        }
-    }
-
     @Test("with the status bar off the title row says working with its minutes; the bar on, it says nothing (805)")
     @MainActor func titleWords() async throws {
         try await Instance.with(shell: .agent("codex")) { app in

@@ -43,6 +43,7 @@ public struct UpdateCheck: Sendable, Equatable {
     }
 }
 
+/// A theme to open or to start from.
 public struct ThemeChoice: Sendable, Equatable, Identifiable {
     public var name: String
     /// The file of a theme of the person's, or the name of a built-in.
@@ -50,22 +51,6 @@ public struct ThemeChoice: Sendable, Equatable, Identifiable {
     public var id: String { value }
 
     public init(name: String, value: String) { (self.name, self.value) = (name, value) }
-}
-
-public struct ThemeFamily: Sendable, Equatable, Identifiable {
-    public var name: String
-    public var wormhole: Bool
-    public var choices: [ThemeChoice]
-    public var id: String { name }
-
-    public init(name: String, wormhole: Bool, choices: [ThemeChoice]) { (self.name, self.wormhole, self.choices) = (name, wormhole, choices) }
-}
-
-public struct ThemeList: Sendable, Equatable {
-    public var own: [ThemeChoice]
-    public var builtins: [ThemeFamily]
-
-    public init(own: [ThemeChoice] = [], builtins: [ThemeFamily] = []) { (self.own, self.builtins) = (own, builtins) }
 }
 
 public protocol StudioFiles: Sendable {
@@ -86,9 +71,6 @@ public protocol StudioFiles: Sendable {
     func updateApply(_ text: String, shown: String?) throws -> String
     /// The theme as Export and Copy JSON write it: the format every release reads.
     func export(_ text: String, shown: String?) throws -> String
-    func themeList() -> ThemeList
-    /// What fits the word at the UTF-8 offset `caret` of `text`, typed for the token `target`: core's names and functions.
-    func completions(_ text: String, caret: Int, target: String) -> FieldCompletions?
     /// Every contrast pair of the theme measured as the window shows it (Increase Contrast or not), and the ones that
     /// fall short with core's fix (it wraps what the person typed).
     func contrast(_ text: String, shown: String?, increaseContrast: Bool) throws -> ContrastReport

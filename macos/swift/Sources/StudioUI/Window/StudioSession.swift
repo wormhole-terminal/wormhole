@@ -7,10 +7,24 @@ import DesignSystem
 import Observation
 import StudioModel
 
+public enum StudioTab: String, CaseIterable, Identifiable, Sendable {
+    case theme, window, fine
+    public var id: Self { self }
+}
+
 @MainActor @Observable
 public final class StudioSession {
     public private(set) var document: StudioDocument
+    /// The inspector's tab.
+    public var tab = StudioTab.theme
+    /// The New Theme sheet, open on one of its two ways.
+    public var making: NewThemeStart?
+    /// The name field has the keyboard and waits for a name.
     public var renaming = false
+    /// What the name field holds while it is typed in: Save takes it without a Return.
+    var typedName: String?
+    /// The theme has edits, or its name field has: Save has something to do.
+    var hasEdits: Bool { document.isDirty || typedName.map { !$0.trimmingCharacters(in: .whitespaces).isEmpty && $0 != document.name } == true }
     /// The Update from… sheet is up.
     public var showsUpdate = false
     /// The Versions sheet (Browse All Versions…) is up.
@@ -29,43 +43,57 @@ public final class StudioSession {
         document = try StudioDocument.open(theme: theme, environment: environment, store: store)
     }
 
-    /// The themes the theme menu offers: the person's own, then the built-ins with a family's appearances together
-    /// (core's list); without the core, the same as flat lists.
-    public var themeList: ThemeList {
-        if let list = environment.files?.themeList() { return list }
-        let own = store.userThemes.map { ThemeChoice(name: $0.name, value: $0.path ?? $0.name) }
-        let builtins = environment.library.themes.map {
-            ThemeFamily(name: $0.name, wormhole: false, choices: [ThemeChoice(name: $0.name, value: $0.name)])
+    // MARK: Opening
+
+    /// The person's own themes, by name and file: a theme of two appearances once.
+    public var ownThemes: [ThemeChoice] {
+        store.userThemes.reduce(into: []) { list, theme in
+            guard let path = theme.path, theme.error == nil, !list.contains(where: { $0.value == path }) else { return }
+            list.append(ThemeChoice(name: store.userThemes.count { $0.path == path } > 1 ? family(at: path) ?? theme.name : theme.name, value: path))
         }
-        return ThemeList(own: own, builtins: builtins)
     }
 
-    // MARK: Opening
+    private func family(at path: String) -> String? {
+        (try? environment.folder.read(URL(fileURLWithPath: path))).flatMap { try? ThemeFile(parsing: $0) }?.name
+    }
+
+    /// What a new theme can start from: the person's own, then the app's with the ones most people know first.
+    var startingThemes: [StartingTheme] {
+        let own = store.userThemes.compactMap { summary in
+            store.userTheme(summary).map { StartingTheme(choice: ThemeChoice(name: summary.name, value: summary.id), theme: $0, isOwn: true) }
+        }
+        let rank = { StartingTheme.known.firstIndex(of: $0) ?? StartingTheme.known.count }
+        let builtins = environment.library.themes.map { StartingTheme(choice: ThemeChoice(name: $0.name, value: $0.name), theme: $0, isOwn: false) }
+        return own + builtins.sorted { rank($0.choice.name) < rank($1.choice.name) }
+    }
+
+    /// `name`, or with a number when a theme has it already.
+    func freeName(_ name: String) -> String {
+        let taken = Set((store.userThemes.map(\.name) + ownThemes.map(\.name) + environment.library.themes.flatMap { [$0.name, $0.family?.name ?? $0.name] }).map { $0.lowercased() })
+        return ([name] + (2...99).map { "\(name) \($0)" }).first { !taken.contains($0.lowercased()) } ?? name
+    }
 
     /// Opens another theme by its name, asking about unsaved edits first.
     public func open(_ name: String) async {
         await switchTo(name) { try StudioDocument.open(theme: name, environment: self.environment, store: self.store) }
     }
 
-    /// The menu's choice of one of the person's themes (by its file) or a built-in (by its name, as a copy to name).
-    public func open(_ choice: ThemeChoice, builtin: Bool) async {
-        await switchTo(choice.name) {
-            builtin
-                ? try StudioDocument.untitled(from: choice.value, environment: self.environment, store: self.store)
-                : try StudioDocument.open(file: URL(fileURLWithPath: choice.value), environment: self.environment, store: self.store)
+    /// One of the person's themes, by its file.
+    public func open(_ own: ThemeChoice) async {
+        await switchTo(own.name) { try StudioDocument.open(file: URL(fileURLWithPath: own.value), environment: self.environment, store: self.store) }
+    }
+
+    /// A new theme from two colours, with the name the person gave it.
+    public func openNew(background: RGB, accent: RGB, name: String? = nil) async {
+        await switchTo(name ?? StudioNames.untitled) {
+            try StudioDocument.new(background: background, accent: accent, name: name, environment: self.environment, store: self.store)
         }
     }
 
-    /// New Theme…: a neutral palette of the appearance in use. New Theme From ▸: a copy of a theme to start from.
-    public func openNew() async {
-        await switchTo(StudioNames.untitled) {
-            try StudioDocument.new(dark: self.store.shownAppearance == .dark, environment: self.environment, store: self.store)
-        }
-    }
-
-    public func newFrom(_ choice: ThemeChoice, builtin: Bool) async {
-        await switchTo(StudioNames.untitled(from: choice.name)) {
-            try StudioDocument.untitled(from: choice.value, display: choice.name, environment: self.environment, store: self.store)
+    /// A copy of a theme to start from: a built-in by its name, one of the person's by its id or file.
+    public func newFrom(_ choice: ThemeChoice, name: String? = nil) async {
+        await switchTo(name ?? StudioNames.untitled(from: choice.name)) {
+            try StudioDocument.copy(of: choice.value, display: choice.name, name: name, environment: self.environment, store: self.store)
         }
     }
 
@@ -78,29 +106,40 @@ public final class StudioSession {
         document.close()
         document = next
         store.preview = next.themePreview
-        renamed = false
+        (renaming, savingAfterRename) = (false, false)
     }
 
     // MARK: Saving
 
     public func save() async {
-        if case .untitled = document.subject, !renamed {
-            savingAfterRename = true
-            renaming = true
+        takeTypedName()
+        if !document.isNamed {
+            // The name is asked for where it is kept: in the Theme tab.
+            (tab, savingAfterRename, renaming) = (.theme, true, true)
             return
         }
         await write()
     }
 
-    /// The name was typed: the title row's field is done. A copy waiting to be saved is saved now.
+    /// The name field was left: what was typed is kept, and a save that waited for the name is let go.
+    func leaveName() {
+        (renaming, savingAfterRename) = (false, false)
+        takeTypedName()
+    }
+
+    private func takeTypedName() {
+        if let typedName, typedName != document.name { document.rename(typedName) }
+        typedName = nil
+    }
+
+    /// The name was typed. A copy waiting to be saved is saved now.
     public func finishRenaming(_ name: String) async {
         renaming = false
         document.rename(name)
-        renamed = true
-        if savingAfterRename { savingAfterRename = false; await write() }
+        let saves = savingAfterRename
+        savingAfterRename = false
+        if saves { await write() }
     }
-
-    private var renamed = false
 
     private func write(overwriting: Bool = false, replacing: Bool = false) async {
         do {
@@ -123,14 +162,12 @@ public final class StudioSession {
 
     /// The Preview chip's Use: the theme is made the pick of its appearance, saving first when there is something to save.
     public func use() async {
-        if document.isDirty || document.subject.url == nil {
+        if hasEdits || document.subject.url == nil {
             await save()
             guard !document.isDirty, !renaming, document.subject.url != nil else { return }
         }
         document.use()
     }
-
-    public func addAppearance(_ to: ThemeAppearance) { document.addAppearance(to) }
 
     /// Update from…: the sheet lists what changed in the source since the base was copied.
     public func askUpdate() { showsUpdate = document.updateRows() != nil }
@@ -158,8 +195,9 @@ public final class StudioSession {
 
     /// Asks what to do with unsaved edits; `true` when the caller may go on (saved, or dropped).
     private func settleEdits(opening: String? = nil) async -> Bool {
+        takeTypedName()
         guard document.isDirty else { return true }
-        switch await StudioQuestions.unsaved(name: document.name, changes: document.changeCount, opening: opening, on: window) {
+        switch await StudioQuestions.unsaved(name: document.name, opening: opening, on: window) {
         case .cancel: return false
         case .discard: return true
         case .save:
