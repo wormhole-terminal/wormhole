@@ -97,7 +97,7 @@ enum ComponentTokens {
         ],
         "settings.nav": [
             "metrics.border_width", "metrics.radius_sm", "primary", "status.danger", "status.success",
-            "status.warning", "text.muted", "text.primary", "tile.background", "tile.edge",
+            "status.warning", "tile.background", "tile.edge", "tile.mark",
         ],
         "setting.row": [
             "find.match", "status.success.text", "text.faint", "text.muted", "text.primary",
