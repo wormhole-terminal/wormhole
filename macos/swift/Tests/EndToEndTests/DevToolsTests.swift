@@ -13,7 +13,7 @@ extension EndToEnd {
             app.expect(await app.reply("delay soon"), contains: "error")
 
             // `cmd2` with one window: no such window, an error in that file and nothing done (never the window there is).
-            app.expect((await app.send(["state"], window: 2, awaitingWindow: true)).first ?? "", contains: "error: no window 2 (1 in sight)")
+            app.expect((await app.send(["state"], window: 2, awaitingWindow: true)).first ?? "", contains: "error: no window 2 (1 open)")
             app.expect(await app.reply("state", window: 1), contains: "terminals=1")
             await app.send(["new-window"])
             await app.until("sessions") { $0.split(separator: "\n").count == 2 }

@@ -19,7 +19,7 @@ extension EndToEnd {
             guard let terminal = (await app.rows()).selected else { return app.fail("a selected terminal") }
 
             // Spaces around it are the reply's to lose: the shell is given the command and nothing else.
-            _ = await app.reply("ambient-run reply \(terminal)    print reply-ran-$((6*7))   ")
+            _ = await app.reply("type-reply \(terminal)    print reply-ran-$((6*7))   ")
             let screen = await app.screen(showing: "reply-ran-42")
             app.expect(screen.contains("reply-ran-42"), "Return followed the reply, so it ran:\n\(screen)")
             let noted = (try? String(contentsOf: seen, encoding: .utf8)) ?? ""
